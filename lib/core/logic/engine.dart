@@ -174,7 +174,8 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   'qtc': (i){
     final qt=numVal(i,'qt'); final hr=numVal(i,'hr'); final rr=60/hr; final qtcB=qt/math.sqrt(rr); final qtcF=qt/math.pow(rr,1/3).toDouble();
     Severity sev= qtcB<440?Severity.normal: qtcB<460?Severity.borderline: qtcB<500?Severity.moderate:Severity.severe;
-    return CalcOutput(primary: {'label':'QTc (Bazett)','value':qtcB.round().toString(),'unit':'ms','severity':sev}, secondary: [{'label':'QTc (Fridericia)','value':qtcF.round().toString(),'unit':'ms'}], interpretation: "QTc \${qtcB.round()} ms.", details: [], formula: "QTc = QT / sqrt(RR)", bands: [band("Normal","< 440 ms",qtcB<440,Severity.normal),band("Borderline","440-460 ms",qtcB>=440&&qtcB<460,Severity.borderline),band("Prolonged","460-500 ms",qtcB>=460&&qtcB<500,Severity.moderate),band("High risk",">= 500 ms",qtcB>=500,Severity.severe)], notes: []);
+    final qB = qtcB.round(); final qF = qtcF.round();
+    return CalcOutput(primary: {'label':'QTc (Bazett)','value':qB.toString(),'unit':'ms','severity':sev}, secondary: [{'label':'QTc (Fridericia)','value':qF.toString(),'unit':'ms'}], interpretation: "QTc $qB ms (Bazett) / $qF ms (Fridericia) — ${qB>=500?"High risk — review QT-prolonging drugs & electrolytes": qB>=460?"Prolonged — monitor ECG": qB>=440?"Borderline":"Normal"} at HR ${hr.toInt()} bpm (RR ${r2(rr)} s).", details: [{'label':'Measured QT','value':"${qt.toInt()} ms"},{'label':'RR','value':"${r2(rr)} s"}], formula: "Bazett: QT/sqrt(RR); Fridericia: QT/RR¹ᐟ³ — RR=60/HR", bands: [band("Normal","< 440 ms",qtcB<440,Severity.normal),band("Borderline","440-460 ms",qtcB>=440&&qtcB<460,Severity.borderline),band("Prolonged","460-500 ms",qtcB>=460&&qtcB<500,Severity.moderate),band("High risk",">= 500 ms",qtcB>=500,Severity.severe)], notes: ["Bazett overcorrects at extremes; Fridericia preferred at high HR."]);
   },
   'heart': (i){
     final history=strVal(i,'history'); final ecg=strVal(i,'ecg'); final ageBand=strVal(i,'ageBand'); final rf=strVal(i,'riskFactors'); final trop=strVal(i,'troponin');
@@ -404,7 +405,8 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   },
   'gcs': (i){
     final eye=int.parse(strVal(i,'eye')); final verbal=int.parse(strVal(i,'verbal')); final motor=int.parse(strVal(i,'motor')); final gcs=eye+verbal+motor; Severity sev= gcs>=13?Severity.normal: gcs>=9?Severity.moderate:Severity.severe;
-    return CalcOutput(primary: {'label':'GCS','value':gcs.toString(),'severity':sev}, secondary: [], interpretation: "GCS \$gcs (E\$eye V\$verbal M\$motor).", details: [], formula: "GCS = E (1-4) + V (1-5) + M (1-6) -> 3-15", bands: [band("Mild","13-15",gcs>=13,Severity.normal),band("Moderate","9-12",gcs>=9&&gcs<=12,Severity.moderate),band("Severe","3-8",gcs<=8,Severity.severe)], notes: []);
+    final tier = gcs>=13?"Mild — routine neuro obs": gcs>=9?"Moderate — urgent evaluation":"Severe — coma, secure airway & CT head";
+    return CalcOutput(primary: {'label':'GCS','value':gcs.toString(),'severity':sev}, secondary: [{'label':'Eye','value':"$eye/4"},{'label':'Verbal','value':"$verbal/5"},{'label':'Motor','value':"$motor/6"}], interpretation: "GCS $gcs (E$eye V$verbal M$motor) — $tier.", details: [{'label':'Components','value':"E$eye + V$verbal + M$motor"}], formula: "GCS = E (1-4) + V (1-5) + M (1-6) → 3-15", bands: [band("Mild","13-15",gcs>=13,Severity.normal),band("Moderate","9-12",gcs>=9&&gcs<=12,Severity.moderate),band("Severe","3-8",gcs<=8,Severity.severe)], notes: ["GCS ≤8 = coma; reassess after resuscitation."]);
   },
   'news2': (i){
     final rr=numVal(i,'rr'); final spo2=numVal(i,'spo2'); final o2=strVal(i,'o2'); final temp=numVal(i,'temp'); final sbp=numVal(i,'sbp'); final hr=numVal(i,'hr'); final cons=strVal(i,'cons');

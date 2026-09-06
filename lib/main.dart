@@ -15,10 +15,12 @@ void main() async {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override Widget build(BuildContext context){
+    final store = context.watch<AppStore>();
     return MaterialApp(
-      title: 'CliniKit',
+      title: 'CliniKit — The Clinician\'s Toolkit',
       theme: lightTheme,
       darkTheme: darkTheme,
+      themeMode: store.themeMode,
       home: const AppShell(),
       debugShowCheckedModeBanner:false,
     );

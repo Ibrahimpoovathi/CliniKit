@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -7,6 +7,8 @@ class AppStore extends ChangeNotifier {
   Map<String,dynamic> patient = {};
   List<Map<String,dynamic>> history = [];
   List<Map<String,dynamic>> doseLog = [];
+  ThemeMode themeMode = ThemeMode.system;
+  String searchSort = 'popular'; // popular | name | category
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -15,9 +17,21 @@ class AppStore extends ChangeNotifier {
     final pat = p.getString('patient');
     if(pat!=null) try{ patient = Map<String,dynamic>.from(jsonDecode(pat)); }catch(_){}
     final hist = p.getString('history');
-    if(hist!=null) try{ history = List<Map<String,dynamic>>.from(jsonDecode(hist)); }catch(_){}
+    if(hist!=null) try{
+      final dec = jsonDecode(hist);
+      if(dec is List) history = dec.map((e)=> Map<String,dynamic>.from(e as Map)).toList();
+    }catch(_){}
     final dlog = p.getString('doseLog');
-    if(dlog!=null) try{ doseLog = List<Map<String,dynamic>>.from(jsonDecode(dlog)); }catch(_){}
+    if(dlog!=null) try{
+      final dec = jsonDecode(dlog);
+      if(dec is List) doseLog = dec.map((e)=> Map<String,dynamic>.from(e as Map)).toList();
+    }catch(_){}
+    final tm = p.getString('themeMode');
+    if(tm=='light') themeMode=ThemeMode.light;
+    else if(tm=='dark') themeMode=ThemeMode.dark;
+    else themeMode=ThemeMode.system;
+    final ss = p.getString('searchSort');
+    if(ss!=null) searchSort=ss;
     notifyListeners();
   }
   Future<void> _save() async {
@@ -26,10 +40,22 @@ class AppStore extends ChangeNotifier {
     p.setString('patient', jsonEncode(patient));
     p.setString('history', jsonEncode(history.take(50).toList()));
     p.setString('doseLog', jsonEncode(doseLog.take(50).toList()));
+    p.setString('themeMode', themeMode==ThemeMode.dark?'dark': themeMode==ThemeMode.light?'light':'system');
+    p.setString('searchSort', searchSort);
   }
   void toggleFavorite(String id){ if(favorites.contains(id)) favorites.remove(id); else favorites.add(id); _save(); notifyListeners(); }
   void setPatient(Map<String,dynamic> v){ patient.addAll(v); _save(); notifyListeners(); }
   void addHistory(Map<String,dynamic> e){ history.insert(0,e); if(history.length>50) history=history.sublist(0,50); _save(); notifyListeners(); }
   void addDoseLog(Map<String,dynamic> e){ doseLog.insert(0,e); if(doseLog.length>50) doseLog=doseLog.sublist(0,50); _save(); notifyListeners(); }
   void clearHistory(){ history.clear(); _save(); notifyListeners(); }
+  void clearDoseLog(){ doseLog.clear(); _save(); notifyListeners(); }
+  void setThemeMode(ThemeMode m){ themeMode=m; _save(); notifyListeners(); }
+  void setSearchSort(String v){ searchSort=v; _save(); notifyListeners(); }
+  Map<String,int> historyCountByCategory(){
+    final map=<String,int>{};
+    for(final h in history){ final c=(h['category']??'').toString(); map[c]=(map[c]??0)+1; }
+    return map;
+  }
+  String exportHistoryJson()=> jsonEncode(history);
+  String exportDoseLogJson()=> jsonEncode(doseLog);
 }
