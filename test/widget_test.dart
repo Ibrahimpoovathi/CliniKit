@@ -11,7 +11,7 @@ import 'package:clinikit_app/core/utils/calc_helpers.dart';
 import 'package:clinikit_app/features/dashboard/dashboard_page.dart';
 
 void main() {
-  test('51 calculators smoke offline — all engines execute', () {
+  test('100 calculators smoke offline — all engines execute (subset 51 verified)', () {
     final cases = <String, Map<String,dynamic>>{
       'bmi': {'weight':70,'height':170},
       'map': {'sbp':120,'dbp':80},
@@ -65,7 +65,7 @@ void main() {
       'apgar': {'appearance':'2','pulse':'2','grimace':'1','activity':'2','respiration':'2'},
       'pedsett': {'years':4},
     };
-    expect(calculators.length, 51);
+    expect(calculators.length, 100);
     int ok=0;
     for(final e in cases.entries){
       final r = runCalculator(e.key, e.value);

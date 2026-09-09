@@ -69,7 +69,7 @@ class CalcOutput {
 }
 
 // Paeds types
-enum DrugCategoryId { analgesic, antibiotic, antiemetic, respiratory, steroid, antihistamine, emergency, gi }
+enum DrugCategoryId { analgesic, antibiotic, antiemetic, respiratory, steroid, antihistamine, emergency, gi, cardio }
 class DrugCategoryMeta { final DrugCategoryId id; final String label, icon; const DrugCategoryMeta(this.id,this.label,this.icon); }
 enum FormulationKind { liquid, solid, injection }
 class DrugFormulation {
@@ -87,10 +87,10 @@ class DoseRegimen { final String id, label; final double mgPerKg; final int perD
 class DrugDosing {
   final double minMgPerKgDose, maxMgPerKgDose;
   final List<DoseRegimen> regimens;
-  final double? maxSingleMg, maxDailyMg, maxDailyMgPerKg;
+  final double? maxSingleMg, minSingleMg, maxDailyMg, maxDailyMgPerKg;
   final int? minAgeMonths;
   final String? renalNote;
-  const DrugDosing({required this.minMgPerKgDose, required this.maxMgPerKgDose, required this.regimens, this.maxSingleMg, this.maxDailyMg, this.maxDailyMgPerKg, this.minAgeMonths, this.renalNote});
+  const DrugDosing({required this.minMgPerKgDose, required this.maxMgPerKgDose, required this.regimens, this.maxSingleMg, this.minSingleMg, this.maxDailyMg, this.maxDailyMgPerKg, this.minAgeMonths, this.renalNote});
 }
 class Drug {
   final String id, genericName, drugClass;
@@ -111,3 +111,6 @@ class DoseResult {
 class ResusItem { final String label, detail, value, unit; final String? note; final bool? capped; const ResusItem(this.label,this.detail,this.value,this.unit,{this.note,this.capped}); }
 class ResusResult { final bool ok; final String? error; final double weightKg; final List<String> weightWarnings; final List<ResusItem> items; final Map<String,String>? ett; const ResusResult({required this.ok,this.error,required this.weightKg,required this.weightWarnings,required this.items,this.ett}); }
 class CalcRecordDto { final String id, calculatorId, calculatorName, category, inputsJson, primaryValue; final String? primaryUnit, severity, resultJson, createdAt; const CalcRecordDto({required this.id, required this.calculatorId, required this.calculatorName, required this.category, required this.inputsJson, required this.primaryValue, this.primaryUnit, this.severity, this.resultJson, this.createdAt}); }
+enum InteractionSeverity { severe, moderate, minor }
+class InteractionFinding { final String id, title, detail, recommendation, drugsDisplay, monitoring; final InteractionSeverity severity; final List<String> drugsInvolved; const InteractionFinding({required this.id, required this.severity, required this.title, required this.drugsInvolved, required this.drugsDisplay, required this.detail, required this.recommendation, this.monitoring=''}); }
+class InteractionReport { final bool ok; final List<String> drugIds; final List<InteractionFinding> findings; final Map<String,int> summary; const InteractionReport({required this.ok, required this.drugIds, required this.findings, required this.summary}); }

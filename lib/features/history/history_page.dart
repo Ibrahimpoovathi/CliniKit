@@ -7,9 +7,10 @@ class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});
   @override Widget build(BuildContext context){
     final store = context.watch<AppStore>();
+    final cs = Theme.of(context).colorScheme;
     return ListView(padding: const EdgeInsets.all(16), children:[
       Row(children:[
-        Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(12)), child: Icon(Icons.history_rounded, color: Theme.of(context).colorScheme.primary)),
+        Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(12)), child: Icon(Icons.history_rounded, color: cs.primary)),
         const SizedBox(width:12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
           Text('History & Logs', style: Theme.of(context).textTheme.titleLarge),
@@ -33,9 +34,9 @@ class HistoryPage extends StatelessWidget {
       _Section(title: 'Paediatric Doses', count: store.doseLog.length, emptyText: 'No doses logged yet.', children: store.doseLog.map((e)=> _HistoryTile(icon: Icons.medication_rounded, title: e['drugName']??'', subtitle: '${e['doseMg']??''} mg • ${e['volumeMl']!=null?'${e['volumeMl']} mL • ':''}${e['formulation']??''}', time: _fmt(e['createdAt']))).toList()),
       const SizedBox(height:16),
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-        Row(children:[Icon(Icons.cloud_off_rounded, size:18, color: Theme.of(context).colorScheme.primary), const SizedBox(width:8), Text('Offline & Private', style: Theme.of(context).textTheme.titleSmall)]),
+        Row(children:[Icon(Icons.cloud_off_rounded, size:18, color: cs.primary), const SizedBox(width:8), Text('Offline & Private', style: Theme.of(context).textTheme.titleSmall)]),
         const SizedBox(height:6),
-        const Text('All history is stored locally on device via SharedPreferences. No sync, no cloud. Clearing data is irreversible.', style: TextStyle(fontSize:12, color: Colors.grey)),
+        Text('All history is stored locally on device via SharedPreferences. No sync, no cloud. Clearing data is irreversible.', style: TextStyle(fontSize:12, color: cs.onSurfaceVariant)),
       ]))),
     ]);
   }
@@ -47,21 +48,27 @@ class HistoryPage extends StatelessWidget {
 class _Section extends StatelessWidget {
   final String title; final int count; final String emptyText; final List<Widget> children;
   const _Section({required this.title, required this.count, required this.emptyText, required this.children});
-  @override Widget build(BuildContext context)=> Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:[Text(title, style: Theme.of(context).textTheme.titleSmall), Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:3), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Text('$count', style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.primary)))]),
-    const SizedBox(height:12),
-    if(children.isEmpty) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.5), borderRadius: BorderRadius.circular(12), border: Border.all(color: Theme.of(context).dividerColor)), child: Row(children:[Icon(Icons.inbox_rounded, color: Colors.grey.shade400), const SizedBox(width:10), Expanded(child: Text(emptyText, style: const TextStyle(fontSize:12, color: Colors.grey)))]))
-    else ...children,
-  ])));
+  @override Widget build(BuildContext context){
+    final cs = Theme.of(context).colorScheme;
+    return Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:[Text(title, style: Theme.of(context).textTheme.titleSmall), Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:3), decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Text('$count', style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, color: cs.primary)))]),
+      const SizedBox(height:12),
+      if(children.isEmpty) Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.5), borderRadius: BorderRadius.circular(12), border: Border.all(color: Theme.of(context).dividerColor)), child: Row(children:[Icon(Icons.inbox_rounded, color: cs.onSurfaceVariant), const SizedBox(width:10), Expanded(child: Text(emptyText, style: TextStyle(fontSize:12, color: cs.onSurfaceVariant)))]))
+      else ...children,
+    ])));
+  }
 }
 
 class _HistoryTile extends StatelessWidget {
   final IconData icon; final String title, subtitle, time;
   const _HistoryTile({required this.icon, required this.title, required this.subtitle, required this.time});
-  @override Widget build(BuildContext context)=> Padding(padding: const EdgeInsets.only(bottom:10), child: Row(children:[
-    Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.6), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size:16, color: Theme.of(context).colorScheme.primary)),
-    const SizedBox(width:10),
-    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[Text(title, style: const TextStyle(fontSize:13, fontWeight: FontWeight.w700), maxLines:1, overflow: TextOverflow.ellipsis), Text(subtitle, style: const TextStyle(fontSize:11, color: Colors.grey), maxLines:1, overflow: TextOverflow.ellipsis)])),
-    Text(time, style: const TextStyle(fontSize:11, color: Colors.grey, fontWeight: FontWeight.w600)),
-  ]));
+  @override Widget build(BuildContext context){
+    final cs = Theme.of(context).colorScheme;
+    return Padding(padding: const EdgeInsets.only(bottom:10), child: Row(children:[
+      Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: cs.primaryContainer.withOpacity(0.6), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size:16, color: cs.primary)),
+      const SizedBox(width:10),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[Text(title, style: const TextStyle(fontSize:13, fontWeight: FontWeight.w700), maxLines:1, overflow: TextOverflow.ellipsis), Text(subtitle, style: TextStyle(fontSize:11, color: cs.onSurfaceVariant), maxLines:1, overflow: TextOverflow.ellipsis)])),
+      Text(time, style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
+    ]));
+  }
 }

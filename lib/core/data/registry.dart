@@ -5,2458 +5,2881 @@ List<CategoryMeta> get calculatorCategories => [
   CategoryMeta(id: CalculatorCategoryId.renal, label: "Renal, Electrolytes & Acid–Base", icon: "droplets", blurb: "Renal function, electrolytes & acid–base"),
   CategoryMeta(id: CalculatorCategoryId.emergency, label: "Emergency & Critical Care", icon: "zap", blurb: "Sepsis, trauma, burns & resus scores"),
   CategoryMeta(id: CalculatorCategoryId.cardiology, label: "Cardiology", icon: "heart-pulse", blurb: "Stroke, QT & haemodynamics"),
-  CategoryMeta(id: CalculatorCategoryId.pulmonary, label: "Pulmonary & ID", icon: "wind", blurb: "PE, DVT, pneumonia & strep"),
+  CategoryMeta(id: CalculatorCategoryId.respiratory, label: "Respiratory & ID", icon: "wind", blurb: "PE, DVT, pneumonia, strep & COPD"),
   CategoryMeta(id: CalculatorCategoryId.gastro, label: "GI & Hepatology", icon: "activity", blurb: "Liver severity & appendicitis"),
-  CategoryMeta(id: CalculatorCategoryId.paediatrics, label: "Paediatrics", icon: "baby", blurb: "Fluids, tubes & weight"),
+  CategoryMeta(id: CalculatorCategoryId.neuro, label: "Neurology & Mental Health", icon: "brain", blurb: "Stroke, coma, sedation & mood"),
+  CategoryMeta(id: CalculatorCategoryId.paediatrics, label: "Paediatrics", icon: "baby", blurb: "Fluids, airway, weight & vitals"),
+  CategoryMeta(id: CalculatorCategoryId.obg, label: "Obstetrics & Gynaecology", icon: "venus", blurb: "Pregnancy dating, labour & ovarian risk"),
+  CategoryMeta(id: CalculatorCategoryId.surgery, label: "Surgery & Perioperative", icon: "scissors", blurb: "Operative risk, frailty & trauma scores"),
 ];
 
-// GENERATED - 51 calculators
+// GENERATED - 100 calculators
 
 List<CalculatorMeta> get calculators => [
-  CalculatorMeta(id: "bmi", name: "Body Mass Index (BMI)",  category: CalculatorCategoryId.general, description: """Weight-for-height index with WHO classification and healthy weight range.""", useCase: """Nutritional screening, metabolic risk assessment.""", tags: ["nutrition", "obesity", "screening"],  fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 20,
-    "max": 400,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "number",
-    "id": "height",
-    "label": "Height",
-    "unit": "cm",
-    "min": 80,
-    "max": 250,
-    "step": 0.1,
-    "placeholder": "170"
-  }
-], outputLabel: "BMI", outputUnit: "kg/m²", reference: """WHO Expert Consultation, Lancet 2004""", popular: true),
-  CalculatorMeta(id: "map", name: "Mean Arterial Pressure (MAP)",  category: CalculatorCategoryId.general, description: """Perfusion pressure estimate from systolic and diastolic BP, with shock thresholds.""", useCase: """Sepsis/shock resuscitation targets, perfusion assessment.""", tags: ["bp", "haemodynamics", "shock", "vitals"],  fields: [
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic BP",
-    "unit": "mmHg",
-    "min": 50,
-    "max": 300,
-    "placeholder": "120"
-  },
-  {
-    "kind": "number",
-    "id": "dbp",
-    "label": "Diastolic BP",
-    "unit": "mmHg",
-    "min": 20,
-    "max": 200,
-    "placeholder": "80"
-  }
-], outputLabel: "MAP", outputUnit: "mmHg",  popular: true),
-  CalculatorMeta(id: "bsa", name: "Body Surface Area (Mosteller)", abbr: "BSA", category: CalculatorCategoryId.general, description: """Mosteller BSA with Du Bois and Haycock cross-checks — the normalisation index for dosing.""", useCase: """Chemotherapy dosing, cardiac index, scaling renal function.""", tags: ["dosing", "bsa", "chemotherapy", "normalisation"], searchAliases: ["mosteller", "du bois", "dubois", "haycock", "surface area", "chemo dosing", "cardiac index"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 1,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "number",
-    "id": "height",
-    "label": "Height",
-    "unit": "cm",
-    "min": 50,
-    "max": 250,
-    "step": 0.1,
-    "placeholder": "170"
-  }
-], outputLabel: "BSA (Mosteller)", outputUnit: "m²", reference: """Mosteller RD, N Engl J Med 1987; Du Bois & Du Bois 1916; Haycock 1978""", popular: true),
-  CalculatorMeta(id: "ibw", name: "Ideal Body Weight (Devine)", abbr: "IBW", category: CalculatorCategoryId.general, description: """Devine ideal weight from sex and height, with %IBW classification when actual weight is entered.""", useCase: """Aminoglycoside/theophylline dosing weight; nutritional classification.""", tags: ["weight", "dosing", "nutrition"], searchAliases: ["devine", "ideal weight", "percent ibw", "lean body weight", "lbw"], fields: [
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "height",
-    "label": "Height",
-    "unit": "cm",
-    "min": 120,
-    "max": 230,
-    "step": 0.1,
-    "placeholder": "170"
-  },
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Actual weight (optional)",
-    "unit": "kg",
-    "min": 25,
-    "max": 400,
-    "step": 0.1,
-    "required": false,
-    "placeholder": "70",
-    "helpText": "Enter to see %IBW and weight classification."
-  }
-], outputLabel: "IBW (Devine)", outputUnit: "kg", reference: """Devine BJ, Drug Intell Clin Pharm 1974""", popular: true),
-  CalculatorMeta(id: "abw", name: "Adjusted Body Weight", abbr: "AdjBW", category: CalculatorCategoryId.general, description: """Obesity dosing weight: IBW + 0.4 × (actual − ideal) — the aminoglycoside standard.""", useCase: """Gentamicin/tobramycin/amikacin dosing in obesity; some protocol weights.""", tags: ["weight", "dosing", "obesity", "aminoglycoside"], searchAliases: ["adjusted weight", "dosing weight", "correction factor", "aminoglycoside weight", "obesity dosing"], fields: [
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "height",
-    "label": "Height",
-    "unit": "cm",
-    "min": 120,
-    "max": 230,
-    "step": 0.1,
-    "placeholder": "170"
-  },
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Actual body weight",
-    "unit": "kg",
-    "min": 25,
-    "max": 400,
-    "step": 0.1,
-    "placeholder": "100"
-  }
-], outputLabel: "Adjusted body weight", outputUnit: "kg", reference: """Devine 1974; Bauer & Blouin 1983 (factor 0.4)""", popular: false),
-  CalculatorMeta(id: "weightdose", name: "Weight-Based Dosing",  category: CalculatorCategoryId.general, description: """mg/kg dose → mg per administration and per 24 h, with an optional single-dose cap.""", useCase: """Any weight-based drug order in adults or children.""", tags: ["dosing", "prescribing", "mg/kg"], searchAliases: ["mg per kg", "mg kg", "dose mg", "mg/kg", "drug dose", "dose calculation"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 1,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "number",
-    "id": "mgkg",
-    "label": "Dose",
-    "unit": "mg/kg",
-    "min": 0.01,
-    "max": 200,
-    "step": 0.05,
-    "placeholder": "15"
-  },
-  {
-    "kind": "select",
-    "id": "freq",
-    "label": "Frequency",
-    "options": [
-      {
-        "value": "0",
-        "label": "Single / PRN dose"
-      },
-      {
-        "value": "1",
-        "label": "Once daily"
-      },
-      {
-        "value": "2",
-        "label": "Twice daily"
-      },
-      {
-        "value": "3",
-        "label": "3 × daily"
-      },
-      {
-        "value": "4",
-        "label": "4 × daily"
-      },
-      {
-        "value": "6",
-        "label": "Every 4 h (6 × daily)"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "maxSingle",
-    "label": "Max single dose (optional)",
-    "unit": "mg",
-    "min": 1,
-    "max": 20000,
-    "required": false,
-    "helpText": "Adult or formulary ceiling — the dose is capped at this value."
-  }
-], outputLabel: "Dose per administration", outputUnit: "mg",  popular: true),
-  CalculatorMeta(id: "ebv", name: "Estimated Blood Volume (EBV)", abbr: "EBV", category: CalculatorCategoryId.general, description: """Circulating blood volume from weight and patient class (100–65 mL/kg), with personalised ATLS haemorrhage tiers.""", useCase: """Transfusion planning, haemorrhage classification, dilution maths.""", tags: ["blood", "volume", "transfusion", "haemorrhage"], searchAliases: ["blood volume", "circulating volume", "total blood volume"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 1,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "select",
-    "id": "class",
-    "label": "Patient class",
-    "options": [
-      {
-        "value": "m",
-        "label": "Adult male — 70 mL/kg"
-      },
-      {
-        "value": "f",
-        "label": "Adult female — 65 mL/kg"
-      },
-      {
-        "value": "child",
-        "label": "Child (1–12 y) — 75 mL/kg"
-      },
-      {
-        "value": "infant",
-        "label": "Infant (1–12 mo) — 80 mL/kg"
-      },
-      {
-        "value": "neonate",
-        "label": "Term neonate — 85 mL/kg"
-      },
-      {
-        "value": "preterm",
-        "label": "Preterm neonate — 100 mL/kg"
-      }
+/* ------------------------- GENERAL ------------------------- */
+
+  CalculatorMeta(id: "bmi",
+    name: "Body Mass Index (BMI)",
+    category: CalculatorCategoryId.general,
+    description: "Weight-for-height index with WHO classification and healthy weight range.",
+    useCase: "Nutritional screening, metabolic risk assessment.",
+    tags: ["nutrition", "obesity", "screening"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 20, "max": 400, "step": 0.1, "placeholder": "70" },
+      { "kind": "number", "id": "height", "label": "Height", "unit": "cm", "min": 80, "max": 250, "step": 0.1, "placeholder": "170" },
     ],
-    "helpText": "Volume-per-kilogram falls with body size; these are bedside approximations."
-  }
-], outputLabel: "Estimated blood volume", outputUnit: "mL", reference: """Nadler et al 1962 (basis); standard mL/kg approximations""", popular: false),
-  CalculatorMeta(id: "abl", name: "Allowable Blood Loss", abbr: "ABL", category: CalculatorCategoryId.general, description: """Maximum blood loss to a target haematocrit under isovolemic dilution, with replacement volumes.""", useCase: """Pre-operative anaesthesia planning; paediatric MABL; transfusion triggers.""", tags: ["anaesthesia", "surgery", "transfusion", "haematocrit"], searchAliases: ["mabl", "maximum allowable blood loss", "blood loss", "surgical blood loss", "transfusion trigger"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 1,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "select",
-    "id": "class",
-    "label": "Patient class",
-    "options": [
-      {
-        "value": "m",
-        "label": "Adult male — 70 mL/kg"
-      },
-      {
-        "value": "f",
-        "label": "Adult female — 65 mL/kg"
-      },
-      {
-        "value": "child",
-        "label": "Child (1–12 y) — 75 mL/kg"
-      },
-      {
-        "value": "infant",
-        "label": "Infant (1–12 mo) — 80 mL/kg"
-      },
-      {
-        "value": "neonate",
-        "label": "Term neonate — 85 mL/kg"
-      },
-      {
-        "value": "preterm",
-        "label": "Preterm neonate — 100 mL/kg"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "hct0",
-    "label": "Initial haematocrit",
-    "unit": "%",
-    "min": 20,
-    "max": 70,
-    "step": 0.5,
-    "placeholder": "40"
-  },
-  {
-    "kind": "number",
-    "id": "hctt",
-    "label": "Lowest acceptable haematocrit",
-    "unit": "%",
-    "min": 15,
-    "max": 65,
-    "step": 0.5,
-    "placeholder": "25",
-    "helpText": "Target (transfusion trigger) Hct — commonly 21–30% depending on patient and protocol."
-  }
-], outputLabel: "Allowable blood loss", outputUnit: "mL", reference: """Gross 1983 (linear); Bourke et al 1992 (dilution-corrected)""", popular: false),
-  CalculatorMeta(id: "pedsfluids", name: "Maintenance Fluids (4-2-1 Rule)",  category: CalculatorCategoryId.general, description: """Bedside hourly maintenance rate for any patient: 4 / 2 / 1 mL/kg/h tiers with 24-h total.""", useCase: """NPO or maintenance IV fluids — adults and children ≥ 1 month.""", tags: ["fluids", "4-2-1", "maintenance", "ward", "iv"], searchAliases: ["4 2 1", "421", "maintenance rate", "fluid rate", "hourly fluids", "maintenance iv"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 2,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  }
-], outputLabel: "Hourly rate", outputUnit: "mL/hr", reference: """Holliday & Segar 1957; AAP 2018 isotonic fluids policy""", popular: true),
-  CalculatorMeta(id: "holliday", name: "Paediatric Maintenance Fluids (Holliday–Segar)", abbr: "Holliday–Segar", category: CalculatorCategoryId.general, description: """Classic 24-hour maintenance volume: 100 / 50 / 20 mL/kg/day tiers, with electrolyte composition.""", useCase: """Daily paediatric fluid prescription and ward fluid charts.""", tags: ["fluids", "holliday-segar", "maintenance", "paediatrics", "prescription"], searchAliases: ["holliday segar", "holliday", "100 50 20", "daily maintenance", "maintenance volume", "24 hour fluids"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 2,
-    "max": 100,
-    "step": 0.1,
-    "placeholder": "16"
-  }
-], outputLabel: "24-hour maintenance", outputUnit: "mL/day", reference: """Holliday MA, Segar WE, Pediatrics 1957""", popular: false),
-  CalculatorMeta(id: "qtc", name: "Corrected QT Interval (QTc)", abbr: "QTc", category: CalculatorCategoryId.cardiology, description: """Bazett and Fridericia rate-corrected QT with Torsades de Pointes risk bands.""", useCase: """QT-prolonging drug monitoring, electrolyte disturbance, syncope work-up.""", tags: ["ecg", "arrhythmia", "torsades", "qt"],  fields: [
-  {
-    "kind": "number",
-    "id": "qt",
-    "label": "Measured QT interval",
-    "unit": "ms",
-    "min": 200,
-    "max": 600,
-    "step": 10,
-    "placeholder": "400"
-  },
-  {
-    "kind": "number",
-    "id": "hr",
-    "label": "Heart rate",
-    "unit": "bpm",
-    "min": 30,
-    "max": 220,
-    "placeholder": "70"
-  }
-], outputLabel: "QTc (Bazett)", outputUnit: "ms", reference: """Bazett 1920; Fridericia 1920; ESC/AHA prolongation thresholds""", popular: false),
-  CalculatorMeta(id: "heart", name: "HEART Score (Chest Pain)", abbr: "HEART", category: CalculatorCategoryId.cardiology, description: """Six-week major adverse cardiac event risk for emergency-department chest pain.""", useCase: """Chest-pain triage: safe discharge, observation, or early invasive management.""", tags: ["chest pain", "acs", "mace", "emergency"], searchAliases: ["heart score", "chest pain score", "mace risk", "ed chest pain", "chest pain triage"], fields: [
-  {
-    "kind": "select",
-    "id": "history",
-    "label": "History (pain character)",
-    "helpText": "How suspicious is the story for ACS?",
-    "options": [
-      {
-        "value": "slight",
-        "label": "Slightly / non-anginal (0)"
-      },
-      {
-        "value": "moderate",
-        "label": "Moderately suspicious (1)"
-      },
-      {
-        "value": "high",
-        "label": "Highly suspicious (2)"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "ecg",
-    "label": "ECG",
-    "options": [
-      {
-        "value": "normal",
-        "label": "Normal (0)"
-      },
-      {
-        "value": "nonspecific",
-        "label": "Non-specific repolarisation (1)"
-      },
-      {
-        "value": "stdev",
-        "label": "Significant ST deviation (2)"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "ageBand",
-    "label": "Age",
-    "options": [
-      {
-        "value": "lt45",
-        "label": "< 45 years (0)"
-      },
-      {
-        "value": "45_64",
-        "label": "45 – 64 years (1)"
-      },
-      {
-        "value": "ge65",
-        "label": "≥ 65 years (2)"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "riskFactors",
-    "label": "Cardiac risk factors",
-    "helpText": "HTN, hypercholesterolaemia, diabetes, family history, smoking, obesity.",
-    "options": [
-      {
-        "value": "none",
-        "label": "No risk factors (0)"
-      },
-      {
-        "value": "1_2",
-        "label": "1 – 2 risk factors (1)"
-      },
-      {
-        "value": "ge3",
-        "label": "≥ 3 risk factors or known CAD (2)"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "troponin",
-    "label": "Troponin",
-    "helpText": "Relative to the local upper limit of normal.",
-    "options": [
-      {
-        "value": "normal",
-        "label": "≤ Normal limit (0)"
-      },
-      {
-        "value": "1_3",
-        "label": "1 – 3 × normal (1)"
-      },
-      {
-        "value": "gt3",
-        "label": "> 3 × normal (2)"
-      }
-    ]
-  }
-], outputLabel: "HEART score",  reference: """Sixth et al 2008; Backus et al, Int J Cardiol 2013 (prospective validation)""", popular: true),
-  CalculatorMeta(id: "timi", name: "TIMI Risk Score (UA/NSTEMI)", abbr: "TIMI", category: CalculatorCategoryId.cardiology, description: """14-day risk of death, myocardial infarction or urgent revascularisation in UA/NSTEMI.""", useCase: """Prognostication at ACS presentation; intensity of antithrombotic therapy.""", tags: ["nstemi", "acs", "unstable angina", "risk score"], searchAliases: ["timi score", "nstemi risk", "unstable angina risk", "timi risk score"], fields: [
-  {
-    "kind": "checkbox",
-    "id": "age65",
-    "label": "Age ≥ 65 years",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "riskf",
-    "label": "≥ 3 CAD risk factors",
-    "points": 1,
-    "helpText": "Hypertension, hypercholesterolaemia, diabetes, family history, current smoker."
-  },
-  {
-    "kind": "checkbox",
-    "id": "cad",
-    "label": "Known CAD (stenosis ≥ 50%)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "asa",
-    "label": "Aspirin use in past 7 days",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "angina",
-    "label": "Severe angina (≥ 2 episodes in 24 h)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "stdev",
-    "label": "ST deviation ≥ 0.5 mm",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "enzymes",
-    "label": "Elevated cardiac biomarkers",
-    "points": 1
-  }
-], outputLabel: "TIMI score",  reference: """Antman et al, JAMA 2000 (TIMI 11B / ESSENCE pooled)""", popular: false),
-  CalculatorMeta(id: "grace", name: "GRACE ACS Risk Score", abbr: "GRACE", category: CalculatorCategoryId.cardiology, description: """In-hospital mortality risk in acute coronary syndrome — drives the timing of angiography.""", useCase: """NSTE-ACS triage: selective, ≤ 72 h or ≤ 24 h invasive strategy.""", tags: ["acs", "nstemi", "mortality", "angiography"], searchAliases: ["grace score", "acs mortality", "angiography timing", "invasive strategy", "nste acs"], fields: [
-  {
-    "kind": "number",
-    "id": "age",
-    "label": "Age",
-    "unit": "years",
-    "min": 18,
-    "max": 120,
-    "placeholder": "68"
-  },
-  {
-    "kind": "number",
-    "id": "hr",
-    "label": "Heart rate",
-    "unit": "bpm",
-    "min": 20,
-    "max": 250,
-    "placeholder": "88"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic blood pressure",
-    "unit": "mmHg",
-    "min": 40,
-    "max": 260,
-    "placeholder": "130"
-  },
-  {
-    "kind": "number",
-    "id": "scr",
-    "label": "Serum creatinine",
-    "min": 0.1,
-    "max": 1400,
-    "step": 0.01,
-    "helpText": "0.1 – 15 mg/dL (µmol/L also accepted).",
-    "placeholder": "1.1"
-  },
-  {
-    "kind": "select",
-    "id": "scrUnit",
-    "label": "Creatinine units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "mg/dL"
-      },
-      {
-        "value": "umol",
-        "label": "µmol/L"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "killip",
-    "label": "Killip class",
-    "helpText": "I no failure · II rales/S3 · III pulmonary oedema · IV cardiogenic shock.",
-    "options": [
-      {
-        "value": "I",
-        "label": "I — no heart failure (0)"
-      },
-      {
-        "value": "II",
-        "label": "II — rales / S3 (+20)"
-      },
-      {
-        "value": "III",
-        "label": "III — pulmonary oedema (+39)"
-      },
-      {
-        "value": "IV",
-        "label": "IV — cardiogenic shock (+59)"
-      }
-    ]
-  },
-  {
-    "kind": "checkbox",
-    "id": "arrest",
-    "label": "Cardiac arrest at admission (+39)",
-    "points": 39
-  },
-  {
-    "kind": "checkbox",
-    "id": "stdev",
-    "label": "ST-segment deviation on ECG (+28)",
-    "points": 28
-  },
-  {
-    "kind": "checkbox",
-    "id": "enzymes",
-    "label": "Elevated cardiac enzymes / troponin (+14)",
-    "points": 14
-  }
-], outputLabel: "GRACE score",  reference: """Granger et al, Arch Intern Med 2003; ESC 2023 ACS guideline""", popular: true),
-  CalculatorMeta(id: "cha2ds2vasc", name: "CHA₂DS₂-VASc Score", abbr: "CHA₂DS₂-VASc", category: CalculatorCategoryId.cardiology, description: """Stroke risk in non-valvular atrial fibrillation guiding anticoagulation decisions.""", useCase: """Atrial fibrillation / flutter thromboprophylaxis.""", tags: ["af", "stroke", "anticoagulation", "afib"], searchAliases: ["cha2ds2", "cha2", "chads", "chadsvasc", "chads vasc", "af stroke", "anticoagulation decision", "thromboprophylaxis"], fields: [
-  {
-    "kind": "select",
-    "id": "ageBand",
-    "label": "Age band",
-    "options": [
-      {
-        "value": "lt65",
-        "label": "< 65 years"
-      },
-      {
-        "value": "65_74",
-        "label": "65 – 74 years (+1)"
-      },
-      {
-        "value": "ge75",
-        "label": "≥ 75 years (+2)"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female (+1)"
-      }
-    ]
-  },
-  {
-    "kind": "checkbox",
-    "id": "chf",
-    "label": "Congestive heart failure / LV dysfunction",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "htn",
-    "label": "Hypertension (treated or >140/90)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "stroke",
-    "label": "Prior stroke / TIA / thromboembolism",
-    "points": 2
-  },
-  {
-    "kind": "checkbox",
-    "id": "vasc",
-    "label": "Vascular disease (MI, PAD, aortic plaque)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "dm",
-    "label": "Diabetes mellitus",
-    "points": 1
-  }
-], outputLabel: "CHA₂DS₂-VASc",  reference: """Lip et al, Chest 2010; ESC 2020 AF guidelines""", popular: true),
-  CalculatorMeta(id: "hasbled", name: "HAS-BLED Score",  category: CalculatorCategoryId.cardiology, description: """Major bleeding risk score for patients on (or considering) oral anticoagulation.""", useCase: """Bleeding-risk assessment before starting OAC in AF.""", tags: ["bleeding", "anticoagulation", "af"], searchAliases: ["has bled", "hasbled", "bleeding risk", "anticoagulation risk"], fields: [
-  {
-    "kind": "checkbox",
-    "id": "htn",
-    "label": "Hypertension, uncontrolled (SBP > 160 mmHg)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "renal",
-    "label": "Abnormal renal function (dialysis, transplant, Cr > 2.26 mg/dL)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "liver",
-    "label": "Abnormal liver function (cirrhosis, bilirubin >2×, AST/ALT >3×)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "stroke",
-    "label": "Previous stroke",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "bleeding",
-    "label": "Prior major bleeding / predisposition / anaemia",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "inr",
-    "label": "Labile INR (time in therapeutic range < 60%)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "elderly",
-    "label": "Age > 65 years",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "drugs",
-    "label": "Antiplatelet or NSAID use",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "alcohol",
-    "label": "Alcohol ≥ 8 units/week",
-    "points": 1
-  }
-], outputLabel: "HAS-BLED",  reference: """Pisters et al, Chest 2010""", popular: false),
-  CalculatorMeta(id: "orbit", name: "ORBIT Bleeding Score", abbr: "ORBIT", category: CalculatorCategoryId.cardiology, description: """Major bleeding risk on oral anticoagulation in AF — outperforms HAS-BLED for prediction.""", useCase: """Bleeding-risk assessment when starting or continuing anticoagulation in AF.""", tags: ["bleeding", "anticoagulation", "af", "doac"], searchAliases: ["orbit score", "orbit bleeding", "bleeding risk anticoagulation", "af bleeding"], fields: [
-  {
-    "kind": "checkbox",
-    "id": "age74",
-    "label": "Age ≥ 74 years (O — old age)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "hgb",
-    "label": "Reduced haemoglobin / anaemia (R)",
-    "points": 2,
-    "helpText": "Hgb < 12 g/dL (≈ Hct < 36 %)."
-  },
-  {
-    "kind": "checkbox",
-    "id": "bleed",
-    "label": "Bleeding history (B)",
-    "points": 2
-  },
-  {
-    "kind": "checkbox",
-    "id": "kidney",
-    "label": "Insufficient kidney function (I)",
-    "points": 1,
-    "helpText": "eGFR < 60 mL/min/1.73 m²."
-  },
-  {
-    "kind": "checkbox",
-    "id": "antiplatelet",
-    "label": "Treatment with antiplatelet (T)",
-    "points": 1
-  }
-], outputLabel: "ORBIT score",  reference: """O'Brien et al, Eur Heart J 2016 (ORBIT-AF, derivation & validation)""", popular: false),
-  CalculatorMeta(id: "ascvd", name: "ASCVD Risk — Pooled Cohort Equations", abbr: "ASCVD PCE", category: CalculatorCategoryId.cardiology, description: """10-year risk of first heart attack or stroke — the ACC/AHA statin-decision calculator.""", useCase: """Primary prevention: statin eligibility and blood-pressure treatment thresholds.""", tags: ["prevention", "statin", "stroke", "risk"], searchAliases: ["ascvd", "pooled cohort", "pce", "10 year risk", "statin decision", "cardiovascular risk calculator"], fields: [
-  {
-    "kind": "select",
-    "id": "race",
-    "label": "Race",
-    "helpText": "Equations were derived in white and African-American cohorts.",
-    "options": [
-      {
-        "value": "white",
-        "label": "White"
-      },
-      {
-        "value": "aa",
-        "label": "African American"
-      },
-      {
-        "value": "other",
-        "label": "Other / Hispanic / Asian"
-      }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "age",
-    "label": "Age",
-    "unit": "years",
-    "min": 40,
-    "max": 79,
-    "placeholder": "55"
-  },
-  {
-    "kind": "number",
-    "id": "tc",
-    "label": "Total cholesterol",
-    "unit": "mg/dL",
-    "min": 130,
-    "max": 320,
-    "placeholder": "213"
-  },
-  {
-    "kind": "number",
-    "id": "hdl",
-    "label": "HDL cholesterol",
-    "unit": "mg/dL",
-    "min": 20,
-    "max": 100,
-    "placeholder": "50"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic blood pressure",
-    "unit": "mmHg",
-    "min": 90,
-    "max": 200,
-    "placeholder": "120"
-  },
-  {
-    "kind": "checkbox",
-    "id": "bpTx",
-    "label": "On blood-pressure treatment"
-  },
-  {
-    "kind": "checkbox",
-    "id": "smoker",
-    "label": "Current smoker"
-  },
-  {
-    "kind": "checkbox",
-    "id": "dm",
-    "label": "Diabetes"
-  }
-], outputLabel: "10-year ASCVD risk", outputUnit: "%", reference: """Goff et al, Circulation 2014 (2013 ACC/AHA risk guideline)""", popular: true),
-  CalculatorMeta(id: "framingham", name: "Framingham 10-Year CVD Risk", abbr: "FHS CVD", category: CalculatorCategoryId.cardiology, description: """10-year risk of any major cardiovascular event — broader endpoint than the ASCVD PCE.""", useCase: """Total-CVD risk communication (MI, stroke, HF, PAD, angina, CVD death).""", tags: ["prevention", "risk", "cvd", "primary care"], searchAliases: ["framingham", "framingham score", "general cvd risk", "dagostino", "cvd risk"], fields: [
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "age",
-    "label": "Age",
-    "unit": "years",
-    "min": 30,
-    "max": 74,
-    "placeholder": "55"
-  },
-  {
-    "kind": "number",
-    "id": "tc",
-    "label": "Total cholesterol",
-    "unit": "mg/dL",
-    "min": 100,
-    "max": 400,
-    "placeholder": "213"
-  },
-  {
-    "kind": "number",
-    "id": "hdl",
-    "label": "HDL cholesterol",
-    "unit": "mg/dL",
-    "min": 20,
-    "max": 100,
-    "placeholder": "50"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic blood pressure",
-    "unit": "mmHg",
-    "min": 90,
-    "max": 220,
-    "placeholder": "120"
-  },
-  {
-    "kind": "checkbox",
-    "id": "bpTx",
-    "label": "On blood-pressure treatment"
-  },
-  {
-    "kind": "checkbox",
-    "id": "smoker",
-    "label": "Current smoker"
-  },
-  {
-    "kind": "checkbox",
-    "id": "dm",
-    "label": "Diabetes"
-  }
-], outputLabel: "10-year CVD risk", outputUnit: "%", reference: """D'Agostino et al, Circulation 2008 (general CVD profile)""", popular: false),
-  CalculatorMeta(id: "killip", name: "Killip Classification (AMI)", abbr: "Killip", category: CalculatorCategoryId.cardiology, description: """Bedside heart-failure severity grading in acute myocardial infarction, with mortality bands.""", useCase: """First assessment of every AMI; the heaviest-weighted categorical GRACE input.""", tags: ["mi", "heart failure", "ami", "classification"], searchAliases: ["killip class", "killip kimball", "heart failure ami", "mi classification"], fields: [
-  {
-    "kind": "select",
-    "id": "class",
-    "label": "Killip class",
-    "helpText": "Assess at first contact, before diuretics mask the findings.",
-    "options": [
-      {
-        "value": "I",
-        "label": "I — no heart failure"
-      },
-      {
-        "value": "II",
-        "label": "II — rales / S3, ≤ 50 % of lung fields"
-      },
-      {
-        "value": "III",
-        "label": "III — pulmonary oedema, > 50 % of lung fields"
-      },
-      {
-        "value": "IV",
-        "label": "IV — cardiogenic shock"
-      }
-    ]
-  }
-], outputLabel: "Killip class",  reference: """Killip & Kimball, Am J Cardiol 1967""", popular: false),
-  CalculatorMeta(id: "crcl", name: "Creatinine Clearance (Cockcroft-Gault)", abbr: "CrCl", category: CalculatorCategoryId.renal, description: """Estimated creatinine clearance for renal drug dosing (DOACs, vancomycin, etc.).""", useCase: """Weight-based renal dose adjustment of medications.""", tags: ["renal", "dosing", "gfr", "cockcroft"], searchAliases: ["cockcroft gault", "cockcroft", "crcl", "renal drug dosing", "vancomycin dosing", "doac dosing"], fields: [
-  {
-    "kind": "number",
-    "id": "age",
-    "label": "Age",
-    "unit": "years",
-    "min": 18,
-    "max": 110,
-    "placeholder": "65"
-  },
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female (−15%)"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 25,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "number",
-    "id": "scr",
-    "label": "Serum creatinine",
-    "min": 0.1,
-    "max": 2000,
-    "step": 0.01,
-    "placeholder": "1.0"
-  },
-  {
-    "kind": "select",
-    "id": "scrUnit",
-    "label": "Creatinine units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "mg/dL"
-      },
-      {
-        "value": "umol",
-        "label": "µmol/L"
-      }
-    ]
-  }
-], outputLabel: "CrCl", outputUnit: "mL/min", reference: """Cockcroft & Gault, Nephron 1976""", popular: true),
-  CalculatorMeta(id: "egfr", name: "eGFR (CKD-EPI 2021)",  category: CalculatorCategoryId.renal, description: """Race-free 2021 CKD-EPI creatinine equation with full CKD staging.""", useCase: """CKD diagnosis, staging and monitoring.""", tags: ["ckd", "renal", "gfr", "staging"], searchAliases: ["gfr", "ckd epi", "ckd staging", "kidney function", "race free"], fields: [
-  {
-    "kind": "number",
-    "id": "age",
-    "label": "Age",
-    "unit": "years",
-    "min": 18,
-    "max": 110,
-    "placeholder": "60"
-  },
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male"
-      },
-      {
-        "value": "f",
-        "label": "Female"
-      }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "scr",
-    "label": "Serum creatinine",
-    "min": 0.1,
-    "max": 2000,
-    "step": 0.01,
-    "placeholder": "1.0"
-  },
-  {
-    "kind": "select",
-    "id": "scrUnit",
-    "label": "Creatinine units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "mg/dL"
-      },
-      {
-        "value": "umol",
-        "label": "µmol/L"
-      }
-    ]
-  }
-], outputLabel: "eGFR", outputUnit: "mL/min/1.73 m²", reference: """Inker et al, NEJM 2021 (CKD-EPI 2021 creatinine)""", popular: false),
-  CalculatorMeta(id: "fena", name: "Fractional Excretion of Sodium", abbr: "FENa", category: CalculatorCategoryId.renal, description: """Distinguishes pre-renal azotaemia from intrinsic renal (ATN) injury.""", useCase: """Acute kidney injury work-up with oliguria.""", tags: ["aki", "atn", "prerenal"], searchAliases: ["fena", "fe na", "pre renal", "prerenal", "atn", "acute kidney injury"], fields: [
-  {
-    "kind": "number",
-    "id": "una",
-    "label": "Urine sodium",
-    "unit": "mEq/L",
-    "min": 1,
-    "max": 300,
-    "placeholder": "15"
-  },
-  {
-    "kind": "number",
-    "id": "pna",
-    "label": "Plasma sodium",
-    "unit": "mEq/L",
-    "min": 100,
-    "max": 180,
-    "placeholder": "140"
-  },
-  {
-    "kind": "number",
-    "id": "ucr",
-    "label": "Urine creatinine",
-    "unit": "mg/dL",
-    "min": 1,
-    "max": 2000,
-    "placeholder": "80"
-  },
-  {
-    "kind": "number",
-    "id": "pcr",
-    "label": "Plasma creatinine",
-    "unit": "mg/dL",
-    "min": 0.1,
-    "max": 30,
-    "step": 0.1,
-    "placeholder": "1.5"
-  }
-], outputLabel: "FENa", outputUnit: "%",  popular: false),
-  CalculatorMeta(id: "corrna", name: "Corrected Sodium (Hyperglycaemia)",  category: CalculatorCategoryId.renal, description: """Sodium corrected for serum glucose in hyperglycaemic states.""", useCase: """DKA/HHS evaluation, dysnatraemia assessment.""", tags: ["sodium", "dka", "hhs", "electrolytes"],  fields: [
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Measured sodium",
-    "unit": "mEq/L",
-    "min": 100,
-    "max": 180,
-    "placeholder": "130"
-  },
-  {
-    "kind": "number",
-    "id": "glucose",
-    "label": "Glucose",
-    "min": 40,
-    "max": 2000,
-    "step": 1,
-    "placeholder": "500"
-  },
-  {
-    "kind": "select",
-    "id": "gluUnit",
-    "label": "Glucose units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "mg/dL"
-      },
-      {
-        "value": "mmol",
-        "label": "mmol/L"
-      }
-    ]
-  }
-], outputLabel: "Corrected Na", outputUnit: "mEq/L",  popular: true),
-  CalculatorMeta(id: "freewater", name: "Free Water Deficit", abbr: "FWD", category: CalculatorCategoryId.renal, description: """Total body water deficit in hypernatraemia, with a staged correction-rate plan.""", useCase: """Hypernatraemia correction planning; HHS free-water replacement.""", tags: ["sodium", "hypernatraemia", "water", "hhs", "fluids"], searchAliases: ["water deficit", "hypernatraemia", "hypernatremia correction", "water replacement", "hhs fluids", "water deficit formula"], fields: [
-  {
-    "kind": "select",
-    "id": "sex",
-    "label": "Sex",
-    "options": [
-      {
-        "value": "m",
-        "label": "Male — TBW 60% of weight"
-      },
-      {
-        "value": "f",
-        "label": "Female — TBW 50% of weight"
-      }
+    outputLabel: "BMI",
+    outputUnit: "kg/m²",
+    reference: "WHO Expert Consultation, Lancet 2004",
+    popular: true,
+  ),
+  CalculatorMeta(id: "map",
+    name: "Mean Arterial Pressure (MAP)",
+    category: CalculatorCategoryId.general,
+    description: "Perfusion pressure estimate from systolic and diastolic BP, with shock thresholds.",
+    useCase: "Sepsis/shock resuscitation targets, perfusion assessment.",
+    tags: ["bp", "haemodynamics", "shock", "vitals"],
+    fields: [
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 50, "max": 300, "placeholder": "120" },
+      { "kind": "number", "id": "dbp", "label": "Diastolic BP", "unit": "mmHg", "min": 20, "max": 200, "placeholder": "80" },
     ],
-    "helpText": "Total body water fraction: ~0.6 (men) / ~0.5 (women & elderly)."
-  },
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 2,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "70"
-  },
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Measured sodium",
-    "unit": "mEq/L",
-    "min": 120,
-    "max": 200,
-    "placeholder": "160"
-  },
-  {
-    "kind": "number",
-    "id": "target",
-    "label": "Target sodium (optional)",
-    "unit": "mEq/L",
-    "min": 120,
-    "max": 160,
-    "required": false,
-    "placeholder": "140",
-    "helpText": "Default 140 — use an intermediate target for staged correction."
-  }
-], outputLabel: "Free water deficit", outputUnit: "L", reference: """Adrogué & Madias, Am J Med 2000""", popular: true),
-  CalculatorMeta(id: "corrca", name: "Corrected Calcium (Albumin)",  category: CalculatorCategoryId.renal, description: """Albumin-adjusted total calcium for hypoalbuminaemic patients.""", useCase: """ICU hypoalbuminaemia, calcium disorder work-up.""", tags: ["calcium", "albumin", "electrolytes"],  fields: [
-  {
-    "kind": "number",
-    "id": "ca",
-    "label": "Total calcium",
-    "unit": "mg/dL",
-    "min": 1,
-    "max": 20,
-    "step": 0.1,
-    "placeholder": "8.0"
-  },
-  {
-    "kind": "number",
-    "id": "alb",
-    "label": "Albumin",
-    "unit": "g/dL",
-    "min": 0.5,
-    "max": 6,
-    "step": 0.1,
-    "placeholder": "2.5"
-  }
-], outputLabel: "Corrected Ca", outputUnit: "mg/dL",  popular: false),
-  CalculatorMeta(id: "agap", name: "Anion Gap (± albumin-corrected)", abbr: "AG", category: CalculatorCategoryId.renal, description: """Serum anion gap with optional albumin correction and gap-interpretation.""", useCase: """Metabolic acidosis classification (MUDPILES vs non-gap).""", tags: ["acidosis", "mudpiles", "gas"], searchAliases: ["anion gap", "mudpiles", "metabolic acidosis"], fields: [
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Sodium",
-    "unit": "mEq/L",
-    "min": 100,
-    "max": 180,
-    "placeholder": "140"
-  },
-  {
-    "kind": "number",
-    "id": "cl",
-    "label": "Chloride",
-    "unit": "mEq/L",
-    "min": 60,
-    "max": 140,
-    "placeholder": "100"
-  },
-  {
-    "kind": "number",
-    "id": "hco3",
-    "label": "Bicarbonate",
-    "unit": "mEq/L",
-    "min": 2,
-    "max": 45,
-    "placeholder": "12"
-  },
-  {
-    "kind": "number",
-    "id": "albumin",
-    "label": "Albumin (optional)",
-    "unit": "g/dL",
-    "min": 0.5,
-    "max": 6,
-    "step": 0.1,
-    "required": false,
-    "helpText": "Leave blank to skip albumin correction"
-  }
-], outputLabel: "Anion Gap", outputUnit: "mEq/L",  popular: true),
-  CalculatorMeta(id: "winters", name: "Winter's Formula",  category: CalculatorCategoryId.renal, description: """Expected pCO₂ compensation in metabolic acidosis — detects mixed disorders.""", useCase: """Acid-base interpretation, ventilator assessment.""", tags: ["abg", "acidosis", "compensation", "ventilation"], searchAliases: ["winters", "expected pco2", "acidosis compensation", "mixed disorder"], fields: [
-  {
-    "kind": "number",
-    "id": "hco3",
-    "label": "Bicarbonate (HCO₃⁻)",
-    "unit": "mEq/L",
-    "min": 2,
-    "max": 40,
-    "placeholder": "12"
-  },
-  {
-    "kind": "number",
-    "id": "pco2",
-    "label": "Measured pCO₂",
-    "unit": "mmHg",
-    "min": 10,
-    "max": 120,
-    "placeholder": "26"
-  }
-], outputLabel: "Expected pCO₂", outputUnit: "mmHg",  popular: false),
-  CalculatorMeta(id: "deltaratio", name: "Delta Ratio (ΔAG / ΔHCO₃)", abbr: "Δ ratio", category: CalculatorCategoryId.renal, description: """ΔAG/ΔHCO₃ — unmasks mixed metabolic acidoses behind a high anion gap.""", useCase: """Metabolic acidosis interpretation when one mechanism may hide another.""", tags: ["acidosis", "anion gap", "mixed disorder", "abg", "delta"], searchAliases: ["delta delta", "delta ratio", "delta gap", "dd ratio", "mixed acidosis", "deltaratio"], fields: [
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Sodium",
-    "unit": "mEq/L",
-    "min": 100,
-    "max": 180,
-    "placeholder": "140"
-  },
-  {
-    "kind": "number",
-    "id": "cl",
-    "label": "Chloride",
-    "unit": "mEq/L",
-    "min": 60,
-    "max": 140,
-    "placeholder": "104"
-  },
-  {
-    "kind": "number",
-    "id": "hco3",
-    "label": "Bicarbonate",
-    "unit": "mEq/L",
-    "min": 2,
-    "max": 40,
-    "placeholder": "16"
-  }
-], outputLabel: "Delta ratio",  reference: """Emmett & Narins; Wrenn — the delta ratio""", popular: false),
-  CalculatorMeta(id: "osmolality", name: "Serum Osmolality (Calculated)",  category: CalculatorCategoryId.renal, description: """Calculated serum osmolality (2Na + glu/18 + BUN/2.8) with an optional gap preview.""", useCase: """Toxic ingestions, DKA/HHS, hyponatraemia work-up.""", tags: ["osm", "toxicology", "dkal"], searchAliases: ["osm gap", "osmolar gap", "toxic alcohol", "ethylene glycol", "calculated osmolality"], fields: [
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Sodium",
-    "unit": "mEq/L",
-    "min": 100,
-    "max": 180,
-    "placeholder": "140"
-  },
-  {
-    "kind": "number",
-    "id": "glucose",
-    "label": "Glucose",
-    "min": 20,
-    "max": 2000,
-    "step": 1,
-    "placeholder": "90"
-  },
-  {
-    "kind": "select",
-    "id": "gluUnit",
-    "label": "Glucose units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "mg/dL"
+    outputLabel: "MAP",
+    outputUnit: "mmHg",
+    popular: true,
+  ),
+  CalculatorMeta(id: "bsa",
+    name: "Body Surface Area (Mosteller)",
+    abbr: "BSA",
+    searchAliases: ["mosteller", "du bois", "dubois", "haycock", "surface area", "chemo dosing", "cardiac index"],
+    category: CalculatorCategoryId.general,
+    description: "Mosteller BSA with Du Bois and Haycock cross-checks — the normalisation index for dosing.",
+    useCase: "Chemotherapy dosing, cardiac index, scaling renal function.",
+    tags: ["dosing", "bsa", "chemotherapy", "normalisation"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 1, "max": 300, "step": 0.1, "placeholder": "70" },
+      { "kind": "number", "id": "height", "label": "Height", "unit": "cm", "min": 50, "max": 250, "step": 0.1, "placeholder": "170" },
+    ],
+    outputLabel: "BSA (Mosteller)",
+    outputUnit: "m²",
+    reference: "Mosteller RD, N Engl J Med 1987; Du Bois & Du Bois 1916; Haycock 1978",
+    popular: true,
+  ),
+  CalculatorMeta(id: "ibw",
+    name: "Ideal Body Weight (Devine)",
+    abbr: "IBW",
+    searchAliases: ["devine", "ideal weight", "percent ibw", "lean body weight", "lbw"],
+    category: CalculatorCategoryId.general,
+    description: "Devine ideal weight from sex and height, with %IBW classification when actual weight is entered.",
+    useCase: "Aminoglycoside/theophylline dosing weight; nutritional classification.",
+    tags: ["weight", "dosing", "nutrition"],
+    fields: [
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female" },
+        ],
       },
-      {
-        "value": "mmol",
-        "label": "mmol/L"
+      { "kind": "number", "id": "height", "label": "Height", "unit": "cm", "min": 120, "max": 230, "step": 0.1, "placeholder": "170" },
+      { "kind": "number", "id": "weight", "label": "Actual weight (optional)", "unit": "kg", "min": 25, "max": 400, "step": 0.1, "required": false, "placeholder": "70", "helpText": "Enter to see %IBW and weight classification.",
+      },
+    ],
+    outputLabel: "IBW (Devine)",
+    outputUnit: "kg",
+    reference: "Devine BJ, Drug Intell Clin Pharm 1974",
+    popular: true,
+  ),
+  CalculatorMeta(id: "abw",
+    name: "Adjusted Body Weight",
+    abbr: "AdjBW",
+    searchAliases: ["adjusted weight", "dosing weight", "correction factor", "aminoglycoside weight", "obesity dosing"],
+    category: CalculatorCategoryId.general,
+    description: "Obesity dosing weight: IBW + 0.4 × (actual − ideal) — the aminoglycoside standard.",
+    useCase: "Gentamicin/tobramycin/amikacin dosing in obesity; some protocol weights.",
+    tags: ["weight", "dosing", "obesity", "aminoglycoside"],
+    fields: [
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female" },
+        ],
+      },
+      { "kind": "number", "id": "height", "label": "Height", "unit": "cm", "min": 120, "max": 230, "step": 0.1, "placeholder": "170" },
+      { "kind": "number", "id": "weight", "label": "Actual body weight", "unit": "kg", "min": 25, "max": 400, "step": 0.1, "placeholder": "100" },
+    ],
+    outputLabel: "Adjusted body weight",
+    outputUnit: "kg",
+    reference: "Devine 1974; Bauer & Blouin 1983 (factor 0.4)",
+  ),
+  CalculatorMeta(id: "weightdose",
+    name: "Weight-Based Dosing",
+    searchAliases: ["mg per kg", "mg kg", "dose mg", "mg/kg", "drug dose", "dose calculation"],
+    category: CalculatorCategoryId.general,
+    description: "mg/kg dose → mg per administration and per 24 h, with an optional single-dose cap.",
+    useCase: "Any weight-based drug order in adults or children.",
+    tags: ["dosing", "prescribing", "mg/kg"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 1, "max": 300, "step": 0.1, "placeholder": "70" },
+      { "kind": "number", "id": "mgkg", "label": "Dose", "unit": "mg/kg", "min": 0.01, "max": 200, "step": 0.05, "placeholder": "15" },
+      { "kind": "select", "id": "freq", "label": "Frequency",
+        "options": [
+          { "value": "0", "label": "Single / PRN dose" },
+          { "value": "1", "label": "Once daily" },
+          { "value": "2", "label": "Twice daily" },
+          { "value": "3", "label": "3 × daily" },
+          { "value": "4", "label": "4 × daily" },
+          { "value": "6", "label": "Every 4 h (6 × daily)" },
+        ],
+      },
+      { "kind": "number", "id": "maxSingle", "label": "Max single dose (optional)", "unit": "mg", "min": 1, "max": 20000, "required": false, "helpText": "Adult or formulary ceiling — the dose is capped at this value.",
+      },
+    ],
+    outputLabel: "Dose per administration",
+    outputUnit: "mg",
+    popular: true,
+  ),
+  CalculatorMeta(id: "ebv",
+    name: "Estimated Blood Volume (EBV)",
+    abbr: "EBV",
+    searchAliases: ["blood volume", "circulating volume", "total blood volume"],
+    category: CalculatorCategoryId.general,
+    description: "Circulating blood volume from weight and patient class (100–65 mL/kg), with personalised ATLS haemorrhage tiers.",
+    useCase: "Transfusion planning, haemorrhage classification, dilution maths.",
+    tags: ["blood", "volume", "transfusion", "haemorrhage"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 1, "max": 300, "step": 0.1, "placeholder": "70" },
+      { "kind": "select", "id": "class", "label": "Patient class",
+        "options": [
+          { "value": "m", "label": "Adult male — 70 mL/kg" },
+          { "value": "f", "label": "Adult female — 65 mL/kg" },
+          { "value": "child", "label": "Child (1–12 y) — 75 mL/kg" },
+          { "value": "infant", "label": "Infant (1–12 mo) — 80 mL/kg" },
+          { "value": "neonate", "label": "Term neonate — 85 mL/kg" },
+          { "value": "preterm", "label": "Preterm neonate — 100 mL/kg" },
+        ], "helpText": "Volume-per-kilogram falls with body size; these are bedside approximations.",
+      },
+    ],
+    outputLabel: "Estimated blood volume",
+    outputUnit: "mL",
+    reference: "Nadler et al 1962 (basis); standard mL/kg approximations",
+  ),
+  CalculatorMeta(id: "abl",
+    name: "Allowable Blood Loss",
+    abbr: "ABL",
+    searchAliases: ["mabl", "maximum allowable blood loss", "blood loss", "surgical blood loss", "transfusion trigger"],
+    category: CalculatorCategoryId.general,
+    description: "Maximum blood loss to a target haematocrit under isovolemic dilution, with replacement volumes.",
+    useCase: "Pre-operative anaesthesia planning; paediatric MABL; transfusion triggers.",
+    tags: ["anaesthesia", "surgery", "transfusion", "haematocrit"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 1, "max": 300, "step": 0.1, "placeholder": "70" },
+      { "kind": "select", "id": "class", "label": "Patient class",
+        "options": [
+          { "value": "m", "label": "Adult male — 70 mL/kg" },
+          { "value": "f", "label": "Adult female — 65 mL/kg" },
+          { "value": "child", "label": "Child (1–12 y) — 75 mL/kg" },
+          { "value": "infant", "label": "Infant (1–12 mo) — 80 mL/kg" },
+          { "value": "neonate", "label": "Term neonate — 85 mL/kg" },
+          { "value": "preterm", "label": "Preterm neonate — 100 mL/kg" },
+        ],
+      },
+      { "kind": "number", "id": "hct0", "label": "Initial haematocrit", "unit": "%", "min": 20, "max": 70, "step": 0.5, "placeholder": "40" },
+      { "kind": "number", "id": "hctt", "label": "Lowest acceptable haematocrit", "unit": "%", "min": 15, "max": 65, "step": 0.5, "placeholder": "25", "helpText": "Target (transfusion trigger) Hct — commonly 21–30% depending on patient and protocol.",
+      },
+    ],
+    outputLabel: "Allowable blood loss",
+    outputUnit: "mL",
+    reference: "Gross 1983 (linear); Bourke et al 1992 (dilution-corrected)",
+  ),
+  CalculatorMeta(id: "pedsfluids",
+    name: "Maintenance Fluids (4-2-1 Rule)",
+    searchAliases: ["4 2 1", "421", "maintenance rate", "fluid rate", "hourly fluids", "maintenance iv"],
+    category: CalculatorCategoryId.general,
+    description: "Bedside hourly maintenance rate for any patient: 4 / 2 / 1 mL/kg/h tiers with 24-h total.",
+    useCase: "NPO or maintenance IV fluids — adults and children ≥ 1 month.",
+    tags: ["fluids", "4-2-1", "maintenance", "ward", "iv"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 2, "max": 300, "step": 0.1, "placeholder": "70" },
+    ],
+    outputLabel: "Hourly rate",
+    outputUnit: "mL/hr",
+    reference: "Holliday & Segar 1957; AAP 2018 isotonic fluids policy",
+    popular: true,
+  ),
+  CalculatorMeta(id: "holliday",
+    name: "Paediatric Maintenance Fluids (Holliday–Segar)",
+    abbr: "Holliday–Segar",
+    searchAliases: ["holliday segar", "holliday", "100 50 20", "daily maintenance", "maintenance volume", "24 hour fluids"],
+    category: CalculatorCategoryId.general,
+    description: "Classic 24-hour maintenance volume: 100 / 50 / 20 mL/kg/day tiers, with electrolyte composition.",
+    useCase: "Daily paediatric fluid prescription and ward fluid charts.",
+    tags: ["fluids", "holliday-segar", "maintenance", "paediatrics", "prescription"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 2, "max": 100, "step": 0.1, "placeholder": "16" },
+    ],
+    outputLabel: "24-hour maintenance",
+    outputUnit: "mL/day",
+    reference: "Holliday MA, Segar WE, Pediatrics 1957",
+  ),
+
+  /* ----------------------- CARDIOLOGY ------------------------ */
+  CalculatorMeta(id: "qtc",
+    name: "Corrected QT Interval (QTc)",
+    abbr: "QTc",
+    category: CalculatorCategoryId.cardiology,
+    description: "Bazett and Fridericia rate-corrected QT with Torsades de Pointes risk bands.",
+    useCase: "QT-prolonging drug monitoring, electrolyte disturbance, syncope work-up.",
+    tags: ["ecg", "arrhythmia", "torsades", "qt"],
+    fields: [
+      { "kind": "number", "id": "qt", "label": "Measured QT interval", "unit": "ms", "min": 200, "max": 600, "step": 10, "placeholder": "400" },
+      { "kind": "number", "id": "hr", "label": "Heart rate", "unit": "bpm", "min": 30, "max": 220, "placeholder": "70" },
+    ],
+    outputLabel: "QTc (Bazett)",
+    outputUnit: "ms",
+    reference: "Bazett 1920; Fridericia 1920; ESC/AHA prolongation thresholds",
+  ),
+  CalculatorMeta(id: "heart",
+    name: "HEART Score (Chest Pain)",
+    abbr: "HEART",
+    searchAliases: ["heart score", "chest pain score", "mace risk", "ed chest pain", "chest pain triage"],
+    category: CalculatorCategoryId.cardiology,
+    description: "Six-week major adverse cardiac event risk for emergency-department chest pain.",
+    useCase: "Chest-pain triage: safe discharge, observation, or early invasive management.",
+    tags: ["chest pain", "acs", "mace", "emergency"],
+    fields: [
+      { "kind": "select", "id": "history", "label": "History (pain character)", "helpText": "How suspicious is the story for ACS?",
+        "options": [
+          { "value": "slight", "label": "Slightly / non-anginal (0)" },
+          { "value": "moderate", "label": "Moderately suspicious (1)" },
+          { "value": "high", "label": "Highly suspicious (2)" },
+        ],
+      },
+      { "kind": "select", "id": "ecg", "label": "ECG",
+        "options": [
+          { "value": "normal", "label": "Normal (0)" },
+          { "value": "nonspecific", "label": "Non-specific repolarisation (1)" },
+          { "value": "stdev", "label": "Significant ST deviation (2)" },
+        ],
+      },
+      { "kind": "select", "id": "ageBand", "label": "Age",
+        "options": [
+          { "value": "lt45", "label": "< 45 years (0)" },
+          { "value": "45_64", "label": "45 – 64 years (1)" },
+          { "value": "ge65", "label": "≥ 65 years (2)" },
+        ],
+      },
+      { "kind": "select", "id": "riskFactors", "label": "Cardiac risk factors", "helpText": "HTN, hypercholesterolaemia, diabetes, family history, smoking, obesity.",
+        "options": [
+          { "value": "none", "label": "No risk factors (0)" },
+          { "value": "1_2", "label": "1 – 2 risk factors (1)" },
+          { "value": "ge3", "label": "≥ 3 risk factors or known CAD (2)" },
+        ],
+      },
+      { "kind": "select", "id": "troponin", "label": "Troponin", "helpText": "Relative to the local upper limit of normal.",
+        "options": [
+          { "value": "normal", "label": "≤ Normal limit (0)" },
+          { "value": "1_3", "label": "1 – 3 × normal (1)" },
+          { "value": "gt3", "label": "> 3 × normal (2)" },
+        ],
+      },
+    ],
+    outputLabel: "HEART score",
+    reference: "Sixth et al 2008; Backus et al, Int J Cardiol 2013 (prospective validation)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "timi",
+    name: "TIMI Risk Score (UA/NSTEMI)",
+    abbr: "TIMI",
+    searchAliases: ["timi score", "nstemi risk", "unstable angina risk", "timi risk score"],
+    category: CalculatorCategoryId.cardiology,
+    description: "14-day risk of death, myocardial infarction or urgent revascularisation in UA/NSTEMI.",
+    useCase: "Prognostication at ACS presentation; intensity of antithrombotic therapy.",
+    tags: ["nstemi", "acs", "unstable angina", "risk score"],
+    fields: [
+      { "kind": "checkbox", "id": "age65", "label": "Age ≥ 65 years", "points": 1 },
+      { "kind": "checkbox", "id": "riskf", "label": "≥ 3 CAD risk factors", "points": 1, "helpText": "Hypertension, hypercholesterolaemia, diabetes, family history, current smoker.",
+      },
+      { "kind": "checkbox", "id": "cad", "label": "Known CAD (stenosis ≥ 50%)", "points": 1 },
+      { "kind": "checkbox", "id": "asa", "label": "Aspirin use in past 7 days", "points": 1 },
+      { "kind": "checkbox", "id": "angina", "label": "Severe angina (≥ 2 episodes in 24 h)", "points": 1 },
+      { "kind": "checkbox", "id": "stdev", "label": "ST deviation ≥ 0.5 mm", "points": 1 },
+      { "kind": "checkbox", "id": "enzymes", "label": "Elevated cardiac biomarkers", "points": 1 },
+    ],
+    outputLabel: "TIMI score",
+    reference: "Antman et al, JAMA 2000 (TIMI 11B / ESSENCE pooled)",
+  ),
+  CalculatorMeta(id: "grace",
+    name: "GRACE ACS Risk Score",
+    abbr: "GRACE",
+    searchAliases: ["grace score", "acs mortality", "angiography timing", "invasive strategy", "nste acs"],
+    category: CalculatorCategoryId.cardiology,
+    description: "In-hospital mortality risk in acute coronary syndrome — drives the timing of angiography.",
+    useCase: "NSTE-ACS triage: selective, ≤ 72 h or ≤ 24 h invasive strategy.",
+    tags: ["acs", "nstemi", "mortality", "angiography"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 18, "max": 120, "placeholder": "68" },
+      { "kind": "number", "id": "hr", "label": "Heart rate", "unit": "bpm", "min": 20, "max": 250, "placeholder": "88" },
+      { "kind": "number", "id": "sbp", "label": "Systolic blood pressure", "unit": "mmHg", "min": 40, "max": 260, "placeholder": "130" },
+      { "kind": "number", "id": "scr", "label": "Serum creatinine", "min": 0.1, "max": 1400, "step": 0.01, "helpText": "0.1 – 15 mg/dL (µmol/L also accepted).", "placeholder": "1.1" },
+      { "kind": "select", "id": "scrUnit", "label": "Creatinine units",
+        "options": [
+          { "value": "mgdl", "label": "mg/dL" },
+          { "value": "umol", "label": "µmol/L" },
+        ],
+      },
+      { "kind": "select", "id": "killip", "label": "Killip class", "helpText": "I no failure · II rales/S3 · III pulmonary oedema · IV cardiogenic shock.",
+        "options": [
+          { "value": "I", "label": "I — no heart failure (0)" },
+          { "value": "II", "label": "II — rales / S3 (+20)" },
+          { "value": "III", "label": "III — pulmonary oedema (+39)" },
+          { "value": "IV", "label": "IV — cardiogenic shock (+59)" },
+        ],
+      },
+      { "kind": "checkbox", "id": "arrest", "label": "Cardiac arrest at admission (+39)", "points": 39 },
+      { "kind": "checkbox", "id": "stdev", "label": "ST-segment deviation on ECG (+28)", "points": 28 },
+      { "kind": "checkbox", "id": "enzymes", "label": "Elevated cardiac enzymes / troponin (+14)", "points": 14 },
+    ],
+    outputLabel: "GRACE score",
+    reference: "Granger et al, Arch Intern Med 2003; ESC 2023 ACS guideline",
+    popular: true,
+  ),
+  CalculatorMeta(id: "cha2ds2vasc",
+    name: "CHA₂DS₂-VASc Score",
+    abbr: "CHA₂DS₂-VASc",
+    searchAliases: ["cha2ds2", "cha2", "chads", "chadsvasc", "chads vasc", "af stroke", "anticoagulation decision", "thromboprophylaxis"],
+    category: CalculatorCategoryId.cardiology,
+    description: "Stroke risk in non-valvular atrial fibrillation guiding anticoagulation decisions.",
+    useCase: "Atrial fibrillation / flutter thromboprophylaxis.",
+    tags: ["af", "stroke", "anticoagulation", "afib"],
+    fields: [
+      { "kind": "select", "id": "ageBand", "label": "Age band",
+        "options": [
+          { "value": "lt65", "label": "< 65 years" },
+          { "value": "65_74", "label": "65 – 74 years (+1)" },
+          { "value": "ge75", "label": "≥ 75 years (+2)" },
+        ],
+      },
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female (+1)" },
+        ],
+      },
+      { "kind": "checkbox", "id": "chf", "label": "Congestive heart failure / LV dysfunction", "points": 1 },
+      { "kind": "checkbox", "id": "htn", "label": "Hypertension (treated or >140/90)", "points": 1 },
+      { "kind": "checkbox", "id": "stroke", "label": "Prior stroke / TIA / thromboembolism", "points": 2 },
+      { "kind": "checkbox", "id": "vasc", "label": "Vascular disease (MI, PAD, aortic plaque)", "points": 1 },
+      { "kind": "checkbox", "id": "dm", "label": "Diabetes mellitus", "points": 1 },
+    ],
+    outputLabel: "CHA₂DS₂-VASc",
+    reference: "Lip et al, Chest 2010; ESC 2020 AF guidelines",
+    popular: true,
+  ),
+  CalculatorMeta(id: "hasbled",
+    name: "HAS-BLED Score",
+    searchAliases: ["has bled", "hasbled", "bleeding risk", "anticoagulation risk"],
+    category: CalculatorCategoryId.cardiology,
+    description: "Major bleeding risk score for patients on (or considering) oral anticoagulation.",
+    useCase: "Bleeding-risk assessment before starting OAC in AF.",
+    tags: ["bleeding", "anticoagulation", "af"],
+    fields: [
+      { "kind": "checkbox", "id": "htn", "label": "Hypertension, uncontrolled (SBP > 160 mmHg)", "points": 1 },
+      { "kind": "checkbox", "id": "renal", "label": "Abnormal renal function (dialysis, transplant, Cr > 2.26 mg/dL)", "points": 1 },
+      { "kind": "checkbox", "id": "liver", "label": "Abnormal liver function (cirrhosis, bilirubin >2×, AST/ALT >3×)", "points": 1 },
+      { "kind": "checkbox", "id": "stroke", "label": "Previous stroke", "points": 1 },
+      { "kind": "checkbox", "id": "bleeding", "label": "Prior major bleeding / predisposition / anaemia", "points": 1 },
+      { "kind": "checkbox", "id": "inr", "label": "Labile INR (time in therapeutic range < 60%)", "points": 1 },
+      { "kind": "checkbox", "id": "elderly", "label": "Age > 65 years", "points": 1 },
+      { "kind": "checkbox", "id": "drugs", "label": "Antiplatelet or NSAID use", "points": 1 },
+      { "kind": "checkbox", "id": "alcohol", "label": "Alcohol ≥ 8 units/week", "points": 1 },
+    ],
+    outputLabel: "HAS-BLED",
+    reference: "Pisters et al, Chest 2010",
+  ),
+  CalculatorMeta(id: "orbit",
+    name: "ORBIT Bleeding Score",
+    abbr: "ORBIT",
+    searchAliases: ["orbit score", "orbit bleeding", "bleeding risk anticoagulation", "af bleeding"],
+    category: CalculatorCategoryId.cardiology,
+    description: "Major bleeding risk on oral anticoagulation in AF — outperforms HAS-BLED for prediction.",
+    useCase: "Bleeding-risk assessment when starting or continuing anticoagulation in AF.",
+    tags: ["bleeding", "anticoagulation", "af", "doac"],
+    fields: [
+      { "kind": "checkbox", "id": "age74", "label": "Age ≥ 74 years (O — old age)", "points": 1 },
+      { "kind": "checkbox", "id": "hgb", "label": "Reduced haemoglobin / anaemia (R)", "points": 2, "helpText": "Hgb < 12 g/dL (≈ Hct < 36 %).",
+      },
+      { "kind": "checkbox", "id": "bleed", "label": "Bleeding history (B)", "points": 2 },
+      { "kind": "checkbox", "id": "kidney", "label": "Insufficient kidney function (I)", "points": 1, "helpText": "eGFR < 60 mL/min/1.73 m².",
+      },
+      { "kind": "checkbox", "id": "antiplatelet", "label": "Treatment with antiplatelet (T)", "points": 1,
+      },
+    ],
+    outputLabel: "ORBIT score",
+    reference: "O'Brien et al, Eur Heart J 2016 (ORBIT-AF, derivation & validation)",
+  ),
+  CalculatorMeta(id: "ascvd",
+    name: "ASCVD Risk — Pooled Cohort Equations",
+    abbr: "ASCVD PCE",
+    searchAliases: ["ascvd", "pooled cohort", "pce", "10 year risk", "statin decision", "cardiovascular risk calculator"],
+    category: CalculatorCategoryId.cardiology,
+    description: "10-year risk of first heart attack or stroke — the ACC/AHA statin-decision calculator.",
+    useCase: "Primary prevention: statin eligibility and blood-pressure treatment thresholds.",
+    tags: ["prevention", "statin", "stroke", "risk"],
+    fields: [
+      { "kind": "select", "id": "race", "label": "Race", "helpText": "Equations were derived in white and African-American cohorts.",
+        "options": [
+          { "value": "white", "label": "White" },
+          { "value": "aa", "label": "African American" },
+          { "value": "other", "label": "Other / Hispanic / Asian" },
+        ],
+      },
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female" },
+        ],
+      },
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 40, "max": 79, "placeholder": "55" },
+      { "kind": "number", "id": "tc", "label": "Total cholesterol", "unit": "mg/dL", "min": 130, "max": 320, "placeholder": "213" },
+      { "kind": "number", "id": "hdl", "label": "HDL cholesterol", "unit": "mg/dL", "min": 20, "max": 100, "placeholder": "50" },
+      { "kind": "number", "id": "sbp", "label": "Systolic blood pressure", "unit": "mmHg", "min": 90, "max": 200, "placeholder": "120" },
+      { "kind": "checkbox", "id": "bpTx", "label": "On blood-pressure treatment" },
+      { "kind": "checkbox", "id": "smoker", "label": "Current smoker" },
+      { "kind": "checkbox", "id": "dm", "label": "Diabetes" },
+    ],
+    outputLabel: "10-year ASCVD risk",
+    outputUnit: "%",
+    reference: "Goff et al, Circulation 2014 (2013 ACC/AHA risk guideline)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "framingham",
+    name: "Framingham 10-Year CVD Risk",
+    abbr: "FHS CVD",
+    searchAliases: ["framingham", "framingham score", "general cvd risk", "dagostino", "cvd risk"],
+    category: CalculatorCategoryId.cardiology,
+    description: "10-year risk of any major cardiovascular event — broader endpoint than the ASCVD PCE.",
+    useCase: "Total-CVD risk communication (MI, stroke, HF, PAD, angina, CVD death).",
+    tags: ["prevention", "risk", "cvd", "primary care"],
+    fields: [
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female" },
+        ],
+      },
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 30, "max": 74, "placeholder": "55" },
+      { "kind": "number", "id": "tc", "label": "Total cholesterol", "unit": "mg/dL", "min": 100, "max": 400, "placeholder": "213" },
+      { "kind": "number", "id": "hdl", "label": "HDL cholesterol", "unit": "mg/dL", "min": 20, "max": 100, "placeholder": "50" },
+      { "kind": "number", "id": "sbp", "label": "Systolic blood pressure", "unit": "mmHg", "min": 90, "max": 220, "placeholder": "120" },
+      { "kind": "checkbox", "id": "bpTx", "label": "On blood-pressure treatment" },
+      { "kind": "checkbox", "id": "smoker", "label": "Current smoker" },
+      { "kind": "checkbox", "id": "dm", "label": "Diabetes" },
+    ],
+    outputLabel: "10-year CVD risk",
+    outputUnit: "%",
+    reference: "D'Agostino et al, Circulation 2008 (general CVD profile)",
+  ),
+  CalculatorMeta(id: "killip",
+    name: "Killip Classification (AMI)",
+    abbr: "Killip",
+    searchAliases: ["killip class", "killip kimball", "heart failure ami", "mi classification"],
+    category: CalculatorCategoryId.cardiology,
+    description: "Bedside heart-failure severity grading in acute myocardial infarction, with mortality bands.",
+    useCase: "First assessment of every AMI; the heaviest-weighted categorical GRACE input.",
+    tags: ["mi", "heart failure", "ami", "classification"],
+    fields: [
+      { "kind": "select", "id": "class", "label": "Killip class", "helpText": "Assess at first contact, before diuretics mask the findings.",
+        "options": [
+          { "value": "I", "label": "I — no heart failure" },
+          { "value": "II", "label": "II — rales / S3, ≤ 50 % of lung fields" },
+          { "value": "III", "label": "III — pulmonary oedema, > 50 % of lung fields" },
+          { "value": "IV", "label": "IV — cardiogenic shock" },
+        ],
+      },
+    ],
+    outputLabel: "Killip class",
+    reference: "Killip & Kimball, Am J Cardiol 1967",
+  ),
+
+  /* ---------- RENAL, ELECTROLYTES & ACID–BASE ---------- */
+  CalculatorMeta(id: "crcl",
+    name: "Creatinine Clearance (Cockcroft-Gault)",
+    abbr: "CrCl",
+    searchAliases: ["cockcroft gault", "cockcroft", "crcl", "renal drug dosing", "vancomycin dosing", "doac dosing"],
+    category: CalculatorCategoryId.renal,
+    description: "Estimated creatinine clearance for renal drug dosing (DOACs, vancomycin, etc.).",
+    useCase: "Weight-based renal dose adjustment of medications.",
+    tags: ["renal", "dosing", "gfr", "cockcroft"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 18, "max": 110, "placeholder": "65" },
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female (−15%)" },
+        ],
+      },
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 25, "max": 300, "step": 0.1, "placeholder": "70" },
+      { "kind": "number", "id": "scr", "label": "Serum creatinine", "min": 0.1, "max": 2000, "step": 0.01, "placeholder": "1.0" },
+      { "kind": "select", "id": "scrUnit", "label": "Creatinine units",
+        "options": [
+          { "value": "mgdl", "label": "mg/dL" },
+          { "value": "umol", "label": "µmol/L" },
+        ],
+      },
+    ],
+    outputLabel: "CrCl",
+    outputUnit: "mL/min",
+    reference: "Cockcroft & Gault, Nephron 1976",
+    popular: true,
+  ),
+  CalculatorMeta(id: "egfr",
+    name: "eGFR (CKD-EPI 2021)",
+    searchAliases: ["gfr", "ckd epi", "ckd staging", "kidney function", "race free"],
+    category: CalculatorCategoryId.renal,
+    description: "Race-free 2021 CKD-EPI creatinine equation with full CKD staging.",
+    useCase: "CKD diagnosis, staging and monitoring.",
+    tags: ["ckd", "renal", "gfr", "staging"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 18, "max": 110, "placeholder": "60" },
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male" },
+          { "value": "f", "label": "Female" },
+        ],
+      },
+      { "kind": "number", "id": "scr", "label": "Serum creatinine", "min": 0.1, "max": 2000, "step": 0.01, "placeholder": "1.0" },
+      { "kind": "select", "id": "scrUnit", "label": "Creatinine units",
+        "options": [
+          { "value": "mgdl", "label": "mg/dL" },
+          { "value": "umol", "label": "µmol/L" },
+        ],
+      },
+    ],
+    outputLabel: "eGFR",
+    outputUnit: "mL/min/1.73 m²",
+    reference: "Inker et al, NEJM 2021 (CKD-EPI 2021 creatinine)",
+  ),
+  CalculatorMeta(id: "fena",
+    name: "Fractional Excretion of Sodium",
+    abbr: "FENa",
+    searchAliases: ["fena", "fe na", "pre renal", "prerenal", "atn", "acute kidney injury"],
+    category: CalculatorCategoryId.renal,
+    description: "Distinguishes pre-renal azotaemia from intrinsic renal (ATN) injury.",
+    useCase: "Acute kidney injury work-up with oliguria.",
+    tags: ["aki", "atn", "prerenal"],
+    fields: [
+      { "kind": "number", "id": "una", "label": "Urine sodium", "unit": "mEq/L", "min": 1, "max": 300, "placeholder": "15" },
+      { "kind": "number", "id": "pna", "label": "Plasma sodium", "unit": "mEq/L", "min": 100, "max": 180, "placeholder": "140" },
+      { "kind": "number", "id": "ucr", "label": "Urine creatinine", "unit": "mg/dL", "min": 1, "max": 2000, "placeholder": "80" },
+      { "kind": "number", "id": "pcr", "label": "Plasma creatinine", "unit": "mg/dL", "min": 0.1, "max": 30, "step": 0.1, "placeholder": "1.5" },
+    ],
+    outputLabel: "FENa",
+    outputUnit: "%",
+  ),
+
+  CalculatorMeta(id: "corrna",
+    name: "Corrected Sodium (Hyperglycaemia)",
+    category: CalculatorCategoryId.renal,
+    description: "Sodium corrected for serum glucose in hyperglycaemic states.",
+    useCase: "DKA/HHS evaluation, dysnatraemia assessment.",
+    tags: ["sodium", "dka", "hhs", "electrolytes"],
+    fields: [
+      { "kind": "number", "id": "na", "label": "Measured sodium", "unit": "mEq/L", "min": 100, "max": 180, "placeholder": "130" },
+      { "kind": "number", "id": "glucose", "label": "Glucose", "min": 40, "max": 2000, "step": 1, "placeholder": "500" },
+      { "kind": "select", "id": "gluUnit", "label": "Glucose units",
+        "options": [
+          { "value": "mgdl", "label": "mg/dL" },
+          { "value": "mmol", "label": "mmol/L" },
+        ],
+      },
+    ],
+    outputLabel: "Corrected Na",
+    outputUnit: "mEq/L",
+    popular: true,
+  ),
+  CalculatorMeta(id: "freewater",
+    name: "Free Water Deficit",
+    abbr: "FWD",
+    searchAliases: ["water deficit", "hypernatraemia", "hypernatremia correction", "water replacement", "hhs fluids", "water deficit formula"],
+    category: CalculatorCategoryId.renal,
+    description: "Total body water deficit in hypernatraemia, with a staged correction-rate plan.",
+    useCase: "Hypernatraemia correction planning; HHS free-water replacement.",
+    tags: ["sodium", "hypernatraemia", "water", "hhs", "fluids"],
+    fields: [
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "m", "label": "Male — TBW 60% of weight" },
+          { "value": "f", "label": "Female — TBW 50% of weight" },
+        ], "helpText": "Total body water fraction: ~0.6 (men) / ~0.5 (women & elderly).",
+      },
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 2, "max": 300, "step": 0.1, "placeholder": "70" },
+      { "kind": "number", "id": "na", "label": "Measured sodium", "unit": "mEq/L", "min": 120, "max": 200, "placeholder": "160" },
+      { "kind": "number", "id": "target", "label": "Target sodium (optional)", "unit": "mEq/L", "min": 120, "max": 160, "required": false, "placeholder": "140", "helpText": "Default 140 — use an intermediate target for staged correction.",
+      },
+    ],
+    outputLabel: "Free water deficit",
+    outputUnit: "L",
+    reference: "Adrogué & Madias, Am J Med 2000",
+    popular: true,
+  ),
+  CalculatorMeta(id: "corrca",
+    name: "Corrected Calcium (Albumin)",
+    category: CalculatorCategoryId.renal,
+    description: "Albumin-adjusted total calcium for hypoalbuminaemic patients.",
+    useCase: "ICU hypoalbuminaemia, calcium disorder work-up.",
+    tags: ["calcium", "albumin", "electrolytes"],
+    fields: [
+      { "kind": "number", "id": "ca", "label": "Total calcium", "unit": "mg/dL", "min": 1, "max": 20, "step": 0.1, "placeholder": "8.0" },
+      { "kind": "number", "id": "alb", "label": "Albumin", "unit": "g/dL", "min": 0.5, "max": 6, "step": 0.1, "placeholder": "2.5" },
+    ],
+    outputLabel: "Corrected Ca",
+    outputUnit: "mg/dL",
+  ),
+  CalculatorMeta(id: "agap",
+    name: "Anion Gap (± albumin-corrected)",
+    abbr: "AG",
+    searchAliases: ["anion gap", "mudpiles", "metabolic acidosis"],
+    category: CalculatorCategoryId.renal,
+    description: "Serum anion gap with optional albumin correction and gap-interpretation.",
+    useCase: "Metabolic acidosis classification (MUDPILES vs non-gap).",
+    tags: ["acidosis", "mudpiles", "gas"],
+    fields: [
+      { "kind": "number", "id": "na", "label": "Sodium", "unit": "mEq/L", "min": 100, "max": 180, "placeholder": "140" },
+      { "kind": "number", "id": "cl", "label": "Chloride", "unit": "mEq/L", "min": 60, "max": 140, "placeholder": "100" },
+      { "kind": "number", "id": "hco3", "label": "Bicarbonate", "unit": "mEq/L", "min": 2, "max": 45, "placeholder": "12" },
+      { "kind": "number", "id": "albumin", "label": "Albumin (optional)", "unit": "g/dL", "min": 0.5, "max": 6, "step": 0.1, "required": false, "helpText": "Leave blank to skip albumin correction" },
+    ],
+    outputLabel: "Anion Gap",
+    outputUnit: "mEq/L",
+    popular: true,
+  ),
+  CalculatorMeta(id: "winters",
+    name: "Winter's Formula",
+    searchAliases: ["winters", "expected pco2", "acidosis compensation", "mixed disorder"],
+    category: CalculatorCategoryId.renal,
+    description: "Expected pCO₂ compensation in metabolic acidosis — detects mixed disorders.",
+    useCase: "Acid-base interpretation, ventilator assessment.",
+    tags: ["abg", "acidosis", "compensation", "ventilation"],
+    fields: [
+      { "kind": "number", "id": "hco3", "label": "Bicarbonate (HCO₃⁻)", "unit": "mEq/L", "min": 2, "max": 40, "placeholder": "12" },
+      { "kind": "number", "id": "pco2", "label": "Measured pCO₂", "unit": "mmHg", "min": 10, "max": 120, "placeholder": "26" },
+    ],
+    outputLabel: "Expected pCO₂",
+    outputUnit: "mmHg",
+  ),
+  CalculatorMeta(id: "deltaratio",
+    name: "Delta Ratio (ΔAG / ΔHCO₃)",
+    abbr: "Δ ratio",
+    searchAliases: ["delta delta", "delta ratio", "delta gap", "dd ratio", "mixed acidosis", "deltaratio"],
+    category: CalculatorCategoryId.renal,
+    description: "ΔAG/ΔHCO₃ — unmasks mixed metabolic acidoses behind a high anion gap.",
+    useCase: "Metabolic acidosis interpretation when one mechanism may hide another.",
+    tags: ["acidosis", "anion gap", "mixed disorder", "abg", "delta"],
+    fields: [
+      { "kind": "number", "id": "na", "label": "Sodium", "unit": "mEq/L", "min": 100, "max": 180, "placeholder": "140" },
+      { "kind": "number", "id": "cl", "label": "Chloride", "unit": "mEq/L", "min": 60, "max": 140, "placeholder": "104" },
+      { "kind": "number", "id": "hco3", "label": "Bicarbonate", "unit": "mEq/L", "min": 2, "max": 40, "placeholder": "16" },
+    ],
+    outputLabel: "Delta ratio",
+    reference: "Emmett & Narins; Wrenn — the delta ratio",
+  ),
+  CalculatorMeta(id: "osmolality",
+    name: "Serum Osmolality (Calculated)",
+    searchAliases: ["osm gap", "osmolar gap", "toxic alcohol", "ethylene glycol", "calculated osmolality"],
+    category: CalculatorCategoryId.renal,
+    description: "Calculated serum osmolality (2Na + glu/18 + BUN/2.8) with an optional gap preview.",
+    useCase: "Toxic ingestions, DKA/HHS, hyponatraemia work-up.",
+    tags: ["osm", "toxicology", "dkal"],
+    fields: [
+      { "kind": "number", "id": "na", "label": "Sodium", "unit": "mEq/L", "min": 100, "max": 180, "placeholder": "140" },
+      { "kind": "number", "id": "glucose", "label": "Glucose", "min": 20, "max": 2000, "step": 1, "placeholder": "90" },
+      { "kind": "select", "id": "gluUnit", "label": "Glucose units",
+        "options": [
+          { "value": "mgdl", "label": "mg/dL" },
+          { "value": "mmol", "label": "mmol/L" },
+        ],
+      },
+      { "kind": "number", "id": "bun", "label": "Urea / BUN", "min": 1, "max": 300, "step": 0.1, "placeholder": "18" },
+      { "kind": "select", "id": "bunUnit", "label": "Urea units",
+        "options": [
+          { "value": "mgdl", "label": "BUN mg/dL" },
+          { "value": "mmol", "label": "Urea mmol/L" },
+        ],
+      },
+      { "kind": "number", "id": "measuredOsm", "label": "Measured osmolality (optional)", "unit": "mOsm/kg", "min": 200, "max": 400, "required": false, "helpText": "Leave blank if not measured" },
+    ],
+    outputLabel: "Calculated osmolality",
+    outputUnit: "mOsm/kg",
+  ),
+  CalculatorMeta(id: "osmolargap",
+    name: "Osmolar Gap",
+    abbr: "Osm gap",
+    searchAliases: ["osm gap", "osmgap", "osmolar gap", "toxic alcohol", "methanol", "ethylene glycol", "measured osmolality"],
+    category: CalculatorCategoryId.renal,
+    description: "Measured − calculated osmolality, with ethanol adjustment and toxic-alcohol thresholds.",
+    useCase: "Toxic alcohol ingestion screening (methanol / ethylene glycol).",
+    tags: ["toxicology", "osm", "ingestion", "methanol"],
+    fields: [
+      { "kind": "number", "id": "measuredOsm", "label": "Measured osmolality", "unit": "mOsm/kg", "min": 200, "max": 500, "placeholder": "310", "helpText": "Freezing-point osmometer — vapour-pressure methods miss alcohols." },
+      { "kind": "number", "id": "na", "label": "Sodium", "unit": "mEq/L", "min": 100, "max": 180, "placeholder": "140" },
+      { "kind": "number", "id": "glucose", "label": "Glucose", "min": 20, "max": 2000, "step": 1, "placeholder": "90" },
+      { "kind": "select", "id": "gluUnit", "label": "Glucose units",
+        "options": [
+          { "value": "mgdl", "label": "mg/dL" },
+          { "value": "mmol", "label": "mmol/L" },
+        ],
+      },
+      { "kind": "number", "id": "bun", "label": "Urea / BUN", "min": 1, "max": 300, "step": 0.1, "placeholder": "14" },
+      { "kind": "select", "id": "bunUnit", "label": "Urea units",
+        "options": [
+          { "value": "mgdl", "label": "BUN mg/dL" },
+          { "value": "mmol", "label": "Urea mmol/L" },
+        ],
+      },
+      { "kind": "number", "id": "ethanol", "label": "Ethanol (optional)", "unit": "mg/dL", "min": 0, "max": 500, "required": false, "placeholder": "0", "helpText": "Enter if measured — adjusts the expected osmolality (÷ 3.7).",
+      },
+    ],
+    outputLabel: "Osmolar gap",
+    outputUnit: "mOsm/kg",
+    reference: "Smithline & Gardner 1976; Purssell 2011 (ethanol coefficient 3.7)",
+    popular: true,
+  ),
+
+  /* -------------------- RESPIRATORY & ID --------------------- */
+  CalculatorMeta(id: "wellsdvt",
+    name: "Wells Score — DVT",
+    category: CalculatorCategoryId.respiratory,
+    description: "Pre-test probability of lower-limb deep vein thrombosis.",
+    useCase: "Suspected DVT — decide D-dimer vs duplex ultrasound.",
+    tags: ["dvt", "thrombosis", "vte"],
+    fields: [
+      { "kind": "checkbox", "id": "cancer", "label": "Active cancer (treatment within 6 months or palliation)", "points": 1 },
+      { "kind": "checkbox", "id": "paralysis", "label": "Paralysis / recent lower-limb cast immobilisation", "points": 1 },
+      { "kind": "checkbox", "id": "bedridden", "label": "Bedridden ≥ 3 days or major surgery within 12 weeks", "points": 1 },
+      { "kind": "checkbox", "id": "tenderness", "label": "Localised tenderness along deep venous system", "points": 1 },
+      { "kind": "checkbox", "id": "swollenleg", "label": "Entire leg swollen", "points": 1 },
+      { "kind": "checkbox", "id": "calf", "label": "Calf swelling > 3 cm compared with other leg", "points": 1 },
+      { "kind": "checkbox", "id": "edema", "label": "Pitting oedema confined to symptomatic leg", "points": 1 },
+      { "kind": "checkbox", "id": "veins", "label": "Collateral (non-varicose) superficial veins", "points": 1 },
+      { "kind": "checkbox", "id": "prevdvt", "label": "Previously documented DVT", "points": 1 },
+      { "kind": "checkbox", "id": "altdx", "label": "Alternative diagnosis at least as likely (−2)", "points": -2 },
+    ],
+    outputLabel: "Wells DVT",
+    reference: "Wells et al, Lancet 1997 / NEJM 2003",
+  ),
+  CalculatorMeta(id: "wellspe",
+    name: "Wells Score — PE",
+    category: CalculatorCategoryId.respiratory,
+    description: "Pre-test probability of pulmonary embolism (3-tier model).",
+    useCase: "Suspected PE — guides D-dimer vs CT pulmonary angiography.",
+    tags: ["pe", "embolism", "vte"],
+    fields: [
+      { "kind": "checkbox", "id": "dvtSigns", "label": "Clinical signs/symptoms of DVT", "points": 3 },
+      { "kind": "checkbox", "id": "peLikely", "label": "PE is #1 diagnosis or equally likely", "points": 3 },
+      { "kind": "checkbox", "id": "hr", "label": "Heart rate > 100 bpm", "points": 1.5 },
+      { "kind": "checkbox", "id": "immobil", "label": "Immobilisation ≥ 3 days or surgery within 4 weeks", "points": 1.5 },
+      { "kind": "checkbox", "id": "prevvte", "label": "Previous objectively diagnosed DVT / PE", "points": 1.5 },
+      { "kind": "checkbox", "id": "hemoptysis", "label": "Haemoptysis", "points": 1 },
+      { "kind": "checkbox", "id": "malignancy", "label": "Malignancy (receiving treatment, treated < 6 months, or palliative)", "points": 1 },
+    ],
+    outputLabel: "Wells PE",
+    reference: "Wells et al, Ann Intern Med 2001",
+    popular: true,
+  ),
+  CalculatorMeta(id: "perc",
+    name: "PERC Rule — PE Exclusion",
+    searchAliases: ["perc", "pe rule out", "rule out pe", "d dimer avoidance", "kline"],
+    category: CalculatorCategoryId.respiratory,
+    description: "Excludes pulmonary embolism without any testing when every criterion is negative and clinical suspicion is low.",
+    useCase: "Low-risk suspected PE — decide whether work-up can be avoided entirely.",
+    tags: ["pe", "embolism", "vte", "rule-out"],
+    fields: [
+      { "kind": "checkbox", "id": "age50", "label": "Age ≥ 50 years" },
+      { "kind": "checkbox", "id": "hr100", "label": "Heart rate ≥ 100 bpm" },
+      { "kind": "checkbox", "id": "spo2", "label": "SpO₂ < 95 % on room air" },
+      { "kind": "checkbox", "id": "legswell", "label": "Unilateral leg swelling" },
+      { "kind": "checkbox", "id": "hemoptysis", "label": "Haemoptysis" },
+      { "kind": "checkbox", "id": "trauma", "label": "Surgery or trauma within 4 weeks" },
+      { "kind": "checkbox", "id": "priorvte", "label": "Previous DVT or PE" },
+      { "kind": "checkbox", "id": "hormones", "label": "Exogenous oestrogen / combined oral contraceptive" },
+    ],
+    outputLabel: "PERC",
+    reference: "Kline et al, J Thromb Haemost 2008",
+  ),
+  CalculatorMeta(id: "pesi",
+    name: "PESI — PE Severity Index",
+    searchAliases: ["pesi", "pe severity", "pulmonary embolism severity index", "outpatient pe"],
+    category: CalculatorCategoryId.respiratory,
+    description: "30-day mortality risk in acute pulmonary embolism; identifies candidates for outpatient care.",
+    useCase: "Confirmed or high-probability PE — admission vs outpatient anticoagulation.",
+    tags: ["pe", "embolism", "severity", "prognosis"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 18, "max": 120, "placeholder": "62" },
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "M", "label": "Male (+10)" },
+          { "value": "F", "label": "Female (0)" },
+        ],
+      },
+      { "kind": "checkbox", "id": "cancer", "label": "Active cancer (+30)" },
+      { "kind": "checkbox", "id": "chf", "label": "Heart failure (+10)" },
+      { "kind": "checkbox", "id": "cld", "label": "Chronic lung disease (+10)" },
+      { "kind": "checkbox", "id": "hr110", "label": "Pulse ≥ 110 bpm (+20)" },
+      { "kind": "checkbox", "id": "sbp100", "label": "Systolic BP < 100 mmHg (+30)" },
+      { "kind": "checkbox", "id": "rr30", "label": "Respiratory rate ≥ 30 /min (+20)" },
+      { "kind": "checkbox", "id": "temp", "label": "Temperature < 36 °C (+20)" },
+      { "kind": "checkbox", "id": "ams", "label": "Altered mental status (+60)" },
+      { "kind": "checkbox", "id": "spo2", "label": "Arterial O₂ saturation < 90 % (+20)" },
+    ],
+    outputLabel: "PESI",
+    reference: "Aujesky et al, Am J Respir Crit Care Med 2005",
+    popular: true,
+  ),
+  CalculatorMeta(id: "aagradient",
+    name: "A–a Gradient",
+    searchAliases: ["a a gradient", "alveolar arterial gradient", "aa gradient", "hypoxaemia workup", "shunt"],
+    category: CalculatorCategoryId.respiratory,
+    description: "Alveolar–arterial oxygen gradient — separates hypoventilation from V/Q mismatch, shunt and diffusion defect.",
+    useCase: "Hypoxaemia work-up — is the gradient widened beyond the age-expected value?",
+    tags: ["oxygenation", "abg", "gas exchange"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 1, "max": 110, "placeholder": "55" },
+      { "kind": "number", "id": "pao2", "label": "PaO₂ (arterial)", "unit": "mmHg", "min": 10, "max": 200, "placeholder": "70" },
+      { "kind": "number", "id": "paco2", "label": "PaCO₂ (arterial)", "unit": "mmHg", "min": 15, "max": 130, "placeholder": "40" },
+      { "kind": "number", "id": "fio2", "label": "FiO₂ (optional)", "unit": "%", "min": 21, "max": 100, "required": false, "placeholder": "21", "helpText": "Room air = 21 %. Enter the delivered concentration for patients on supplemental O₂.",
+      },
+      { "kind": "number", "id": "patm", "label": "Barometric pressure (optional)", "unit": "mmHg", "min": 400, "max": 800, "required": false, "placeholder": "760", "helpText": "760 at sea level; lower at altitude (e.g. 640 at 1,500 m).",
+      },
+    ],
+    outputLabel: "A–a gradient",
+    reference: "Alveolar gas equation; R = 0.8, PH₂O = 47 mmHg",
+  ),
+  CalculatorMeta(id: "pfratio",
+    name: "P/F Ratio & Berlin ARDS",
+    searchAliases: ["pf ratio", "pao2 fio2", "berlin ards", "ards severity", "oxygenation ratio"],
+    category: CalculatorCategoryId.respiratory,
+    description: "PaO₂/FiO₂ ratio with Berlin ARDS severity category and associated mortality.",
+    useCase: "ICU hypoxaemic patient — ARDS grading and ventilatory escalation.",
+    tags: ["ards", "icu", "oxygenation", "ventilation"],
+    fields: [
+      { "kind": "number", "id": "pao2", "label": "PaO₂ (arterial)", "unit": "mmHg", "min": 10, "max": 200, "placeholder": "80" },
+      { "kind": "number", "id": "fio2", "label": "FiO₂ (delivered)", "unit": "%", "min": 21, "max": 100, "placeholder": "50" },
+    ],
+    outputLabel: "P/F ratio",
+    reference: "ARDS Definition Task Force, JAMA 2012 (Berlin)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "curb65",
+    name: "CURB-65 Score",
+    searchAliases: ["curb", "curb 65", "cap severity", "community acquired pneumonia"],
+    category: CalculatorCategoryId.respiratory,
+    description: "Community-acquired pneumonia severity — site-of-care and mortality risk.",
+    useCase: "CAP admission vs outpatient management decision.",
+    tags: ["cap", "pneumonia", "severity"],
+    fields: [
+      { "kind": "checkbox", "id": "confusion", "label": "Confusion (new disorientation)", "points": 1 },
+      { "kind": "number", "id": "urea", "label": "Blood urea / BUN", "min": 0.1, "max": 400, "step": 0.1, "placeholder": "6" },
+      { "kind": "select", "id": "ureaUnit", "label": "Urea units",
+        "options": [
+          { "value": "mmol", "label": "Urea mmol/L" },
+          { "value": "mgdl", "label": "BUN mg/dL" },
+        ],
+      },
+      { "kind": "number", "id": "rr", "label": "Respiratory rate", "unit": "/min", "min": 8, "max": 80, "placeholder": "24" },
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 50, "max": 250, "placeholder": "95" },
+      { "kind": "number", "id": "dbp", "label": "Diastolic BP", "unit": "mmHg", "min": 20, "max": 150, "placeholder": "55" },
+      { "kind": "checkbox", "id": "age65", "label": "Age ≥ 65 years", "points": 1 },
+    ],
+    outputLabel: "CURB-65",
+    reference: "Lim et al, Thorax 2003",
+  ),
+  CalculatorMeta(id: "psi",
+    name: "PSI / PORT Score",
+    searchAliases: ["psi", "port score", "pneumonia severity index", "fine score", "cap admission"],
+    category: CalculatorCategoryId.respiratory,
+    description: "Pneumonia Severity Index — mortality risk and site-of-care for community-acquired pneumonia.",
+    useCase: "CAP triage — outpatient vs admission vs ICU, with a 30-day mortality estimate.",
+    tags: ["pneumonia", "cap", "severity", "admission"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 18, "max": 120, "placeholder": "65" },
+      { "kind": "select", "id": "sex", "label": "Sex",
+        "options": [
+          { "value": "M", "label": "Male — age in points" },
+          { "value": "F", "label": "Female — age − 10" },
+        ],
+      },
+      { "kind": "checkbox", "id": "nursing", "label": "Nursing-home resident (+10)" },
+      { "kind": "checkbox", "id": "neoplastic", "label": "Neoplastic disease — active cancer (+30)" },
+      { "kind": "checkbox", "id": "liver", "label": "Chronic liver disease (+20)" },
+      { "kind": "checkbox", "id": "chf", "label": "Congestive heart failure (+10)" },
+      { "kind": "checkbox", "id": "cvd", "label": "Cerebrovascular disease (+10)" },
+      { "kind": "checkbox", "id": "renal", "label": "Chronic renal disease (+10)" },
+      { "kind": "checkbox", "id": "ams", "label": "Altered mental status (+20)" },
+      { "kind": "checkbox", "id": "rr30", "label": "Respiratory rate ≥ 30 /min (+20)" },
+      { "kind": "checkbox", "id": "sbp90", "label": "Systolic BP < 90 mmHg (+20)" },
+      { "kind": "checkbox", "id": "temp", "label": "Temperature < 35 or ≥ 40 °C (+15)" },
+      { "kind": "checkbox", "id": "pulse125", "label": "Pulse ≥ 125 bpm (+10)" },
+      { "kind": "checkbox", "id": "ph", "label": "Arterial pH < 7.35 (+30)" },
+      { "kind": "checkbox", "id": "bun", "label": "BUN ≥ 30 mg/dL (11 mmol/L) (+20)" },
+      { "kind": "checkbox", "id": "na", "label": "Serum sodium < 130 mmol/L (+20)" },
+      { "kind": "checkbox", "id": "glucose", "label": "Glucose ≥ 250 mg/dL (13.9 mmol/L) (+10)" },
+      { "kind": "checkbox", "id": "hct", "label": "Haematocrit < 30 % (+10)" },
+      { "kind": "checkbox", "id": "hypoxia", "label": "PaO₂ < 60 mmHg or SpO₂ < 90 % (+10)" },
+      { "kind": "checkbox", "id": "effusion", "label": "Pleural effusion on chest X-ray (+10)" },
+    ],
+    outputLabel: "PSI",
+    reference: "Fine et al, NEJM 1997",
+  ),
+  CalculatorMeta(id: "centor",
+    name: "Centor / McIsaac Score",
+    category: CalculatorCategoryId.respiratory,
+    description: "Probability of Group A Streptococcal pharyngitis — guides testing and empiric therapy.",
+    useCase: "Sore throat triage in adults and children.",
+    tags: ["strep", "pharyngitis", "sore throat", "gas"],
+    fields: [
+      { "kind": "checkbox", "id": "fever", "label": "Fever > 38 °C", "points": 1 },
+      { "kind": "checkbox", "id": "nodes", "label": "Tender anterior cervical lymphadenopathy", "points": 1 },
+      { "kind": "checkbox", "id": "tonsils", "label": "Tonsillar swelling or exudate", "points": 1 },
+      { "kind": "checkbox", "id": "nocough", "label": "Absence of cough", "points": 1 },
+      { "kind": "select", "id": "age", "label": "Age band (McIsaac modification)",
+        "options": [
+          { "value": "3_14", "label": "3 – 14 years (+1)" },
+          { "value": "15_44", "label": "15 – 44 years (0)" },
+          { "value": "ge45", "label": "≥ 45 years (−1)" },
+        ],
+      },
+    ],
+    outputLabel: "Centor/McIsaac",
+    reference: "McIsaac et al, CMAJ 1998",
+  ),
+  CalculatorMeta(id: "bode",
+    name: "BODE Index (COPD)",
+    searchAliases: ["bode", "copd survival", "copd prognosis", "mmrc", "six minute walk"],
+    category: CalculatorCategoryId.respiratory,
+    description: "Multidimensional COPD severity and 4-year survival predictor (BMI, obstruction, dyspnoea, exercise).",
+    useCase: "Stable COPD — prognostication, pulmonary rehab referral, transplant discussion.",
+    tags: ["copd", "prognosis", "rehab", "exercise"],
+    fields: [
+      { "kind": "number", "id": "bmi", "label": "Body-mass index", "unit": "kg/m²", "min": 10, "max": 60, "step": 0.1, "placeholder": "22" },
+      { "kind": "number", "id": "fev1", "label": "FEV₁ % predicted (post-bronchodilator)", "unit": "%", "min": 5, "max": 130, "placeholder": "45", "helpText": "Use the post-bronchodilator value.",
+      },
+      { "kind": "number", "id": "walk", "label": "6-minute walk distance", "unit": "m", "min": 0, "max": 800, "placeholder": "320" },
+      { "kind": "select", "id": "mmrc", "label": "mMRC dyspnoea grade",
+        "options": [
+          { "value": "0", "label": "0 — breathless only on strenuous exercise (0)" },
+          { "value": "1", "label": "1 — short of breath hurrying on the flat (0)" },
+          { "value": "2", "label": "2 — walks slower than peers / stops for breath (1)" },
+          { "value": "3", "label": "3 — stops after ≈ 100 m or a few minutes (2)" },
+          { "value": "4", "label": "4 — too breathless to leave the house (3)" },
+        ],
+      },
+    ],
+    outputLabel: "BODE",
+    reference: "Celli et al, NEJM 2004",
+  ),
+
+  /* --------------------- GI & HEPATOLOGY ---------------------- */
+  CalculatorMeta(id: "childpugh",
+    name: "Child–Pugh Score",
+    searchAliases: ["child pugh", "child turcotte pugh", "ctp score", "cirrhosis class"],
+    category: CalculatorCategoryId.gastro,
+    description: "Cirrhosis severity from bilirubin, albumin, INR, ascites and encephalopathy — class A/B/C.",
+    useCase: "Chronic liver disease — grading, perioperative risk and prognosis.",
+    tags: ["cirrhosis", "liver", "hepatology", "prognosis"],
+    fields: [
+      { "kind": "select", "id": "bili", "label": "Total bilirubin",
+        "options": [
+          { "value": "1", "label": "< 17 µmol/L / < 1.0 mg/dL (1)" },
+          { "value": "2", "label": "17 – 34 µmol/L / 1.0 – 2.0 mg/dL (2)" },
+          { "value": "3", "label": "> 34 µmol/L / > 2.0 mg/dL (3)" },
+        ],
+      },
+      { "kind": "select", "id": "albumin", "label": "Serum albumin",
+        "options": [
+          { "value": "1", "label": "> 35 g/L (1)" },
+          { "value": "2", "label": "28 – 35 g/L (2)" },
+          { "value": "3", "label": "< 28 g/L (3)" },
+        ],
+      },
+      { "kind": "select", "id": "coag", "label": "INR / PT prolongation",
+        "options": [
+          { "value": "1", "label": "INR < 1.7 · PT + < 4 s (1)" },
+          { "value": "2", "label": "INR 1.7 – 2.2 · PT + 4 – 6 s (2)" },
+          { "value": "3", "label": "INR > 2.2 · PT + > 6 s (3)" },
+        ],
+      },
+      { "kind": "select", "id": "ascites", "label": "Ascites",
+        "options": [
+          { "value": "1", "label": "None (1)" },
+          { "value": "2", "label": "Slight — controlled medically (2)" },
+          { "value": "3", "label": "Moderate — despite therapy (3)" },
+        ],
+      },
+      { "kind": "select", "id": "encephalopathy", "label": "Encephalopathy",
+        "options": [
+          { "value": "1", "label": "None (1)" },
+          { "value": "2", "label": "Grade I – II (2)" },
+          { "value": "3", "label": "Grade III – IV (3)" },
+        ],
+      },
+    ],
+    outputLabel: "Child–Pugh",
+    reference: "Pugh et al, Br J Surg 1973",
+    popular: true,
+  ),
+  CalculatorMeta(id: "meldna",
+    name: "MELD-Na Score",
+    searchAliases: ["meld", "meld na", "liver transplant priority", "cirrhosis mortality"],
+    category: CalculatorCategoryId.gastro,
+    description: "Liver transplant priority & 3-month mortality in end-stage liver disease.",
+    useCase: "Cirrhosis severity, transplant listing, TIPS decisions.",
+    tags: ["cirrhosis", "liver", "transplant", "meld"],
+    fields: [
+      { "kind": "number", "id": "bili", "label": "Total bilirubin", "unit": "mg/dL", "min": 0.1, "max": 60, "step": 0.1, "placeholder": "2.0" },
+      { "kind": "number", "id": "inr", "label": "INR", "min": 0.5, "max": 10, "step": 0.01, "placeholder": "1.4" },
+      { "kind": "number", "id": "cr", "label": "Creatinine", "unit": "mg/dL", "min": 0.1, "max": 12, "step": 0.1, "placeholder": "1.2" },
+      { "kind": "number", "id": "na", "label": "Sodium", "unit": "mEq/L", "min": 110, "max": 150, "placeholder": "134" },
+      { "kind": "checkbox", "id": "dialysis", "label": "Dialysis ≥ 2 sessions or CRRT ≥ 24 h in past week (Cr = 4.0)" },
+    ],
+    outputLabel: "MELD-Na",
+    reference: "Kim et al, NEJM 2008; OPTN policy",
+  ),
+  CalculatorMeta(id: "gbs",
+    name: "Glasgow–Blatchford Score",
+    searchAliases: ["gbs", "blatchford", "ugi bleed", "upper gi bleeding", "gi haemorrhage score"],
+    category: CalculatorCategoryId.gastro,
+    description: "Identifies upper-GI bleeding patients at low risk of intervention who may avoid admission.",
+    useCase: "Upper GI bleed — outpatient pathway vs inpatient management.",
+    tags: ["bleeding", "gi", "triage", "endoscopy"],
+    fields: [
+      { "kind": "select", "id": "sex", "label": "Sex (haemoglobin thresholds)",
+        "options": [
+          { "value": "M", "label": "Male" },
+          { "value": "F", "label": "Female" },
+        ],
+      },
+      { "kind": "number", "id": "hb", "label": "Haemoglobin", "unit": "g/dL", "min": 2, "max": 20, "step": 0.1, "placeholder": "11" },
+      { "kind": "number", "id": "bun", "label": "Blood urea nitrogen", "unit": "mg/dL", "min": 1, "max": 200, "step": 0.1, "placeholder": "25", "helpText": "Bands at 6.5 / 8 / 10 / 25 mmol/L (≈ 18 / 22 / 28 / 70 mg/dL).",
+      },
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 50, "max": 250, "placeholder": "100" },
+      { "kind": "checkbox", "id": "pulse", "label": "Pulse ≥ 100 bpm (+1)" },
+      { "kind": "checkbox", "id": "melaena", "label": "Melaena present (+1)" },
+      { "kind": "checkbox", "id": "syncope", "label": "Syncope (+2)" },
+      { "kind": "checkbox", "id": "hepatic", "label": "Liver disease (+2)" },
+      { "kind": "checkbox", "id": "cardiac", "label": "Cardiac failure (+2)" },
+    ],
+    outputLabel: "GBS",
+    reference: "Blatchford et al, Lancet 2000",
+    popular: true,
+  ),
+  CalculatorMeta(id: "rockall",
+    name: "Rockall Score (Complete)",
+    searchAliases: ["rockall", "gi bleed mortality", "rebleeding risk", "endoscopy risk score"],
+    category: CalculatorCategoryId.gastro,
+    description: "Risk of rebleeding and death after upper GI bleeding — admission and post-endoscopy components.",
+    useCase: "UGI bleed — disposition after diagnostic endoscopy.",
+    tags: ["bleeding", "gi", "endoscopy", "prognosis"],
+    fields: [
+      { "kind": "select", "id": "age", "label": "Age",
+        "options": [
+          { "value": "0", "label": "< 60 years (0)" },
+          { "value": "1", "label": "60 – 79 years (1)" },
+          { "value": "2", "label": "≥ 80 years (2)" },
+        ],
+      },
+      { "kind": "select", "id": "shock", "label": "Shock",
+        "options": [
+          { "value": "0", "label": "None — SBP ≥ 100, HR < 100 (0)" },
+          { "value": "1", "label": "Tachycardia — HR ≥ 100 (1)" },
+          { "value": "2", "label": "Hypotension — SBP < 100 (2)" },
+        ],
+      },
+      { "kind": "select", "id": "comorb", "label": "Comorbidity",
+        "options": [
+          { "value": "0", "label": "None (0)" },
+          { "value": "2", "label": "Cardiac failure / ischaemic heart disease (2)" },
+          { "value": "3", "label": "Renal failure / liver failure / disseminated malignancy (3)" },
+        ],
+      },
+      { "kind": "select", "id": "diagnosis", "label": "Endoscopic diagnosis",
+        "options": [
+          { "value": "0", "label": "Mallory–Weiss / no significant lesion (0)" },
+          { "value": "1", "label": "All other diagnoses (1)" },
+          { "value": "2", "label": "Upper-GI malignancy (2)" },
+        ],
+      },
+      { "kind": "select", "id": "stigmata", "label": "Major stigmata of recent haemorrhage",
+        "options": [
+          { "value": "0", "label": "None / clean base / flat spot (0)" },
+          { "value": "2", "label": "Blood, adherent clot, visible or spurting vessel (2)" },
+        ],
+      },
+    ],
+    outputLabel: "Rockall",
+    reference: "Rockall et al, BMJ 1996",
+  ),
+  CalculatorMeta(id: "ranson",
+    name: "Ranson Criteria — Pancreatitis",
+    searchAliases: ["ranson", "pancreatitis severity", "acute pancreatitis prognosis", "alcoholic pancreatitis"],
+    category: CalculatorCategoryId.gastro,
+    description: "Acute pancreatitis severity (non-gallstone variant) — mortality by criteria met at 48 hours.",
+    useCase: "Acute pancreatitis — severity stratification and ICU triage at 48 h.",
+    tags: ["pancreatitis", "severity", "prognosis"],
+    fields: [
+      { "kind": "checkbox", "id": "rage", "label": "At admission — Age > 55 years" },
+      { "kind": "checkbox", "id": "rwbc", "label": "At admission — WBC > 16 ×10⁹/L" },
+      { "kind": "checkbox", "id": "rgluc", "label": "At admission — Glucose > 200 mg/dL (11.1 mmol/L)" },
+      { "kind": "checkbox", "id": "rldh", "label": "At admission — LDH > 350 U/L" },
+      { "kind": "checkbox", "id": "rast", "label": "At admission — AST > 250 U/L" },
+      { "kind": "checkbox", "id": "rhct", "label": "At 48 h — Haematocrit fall > 10 %" },
+      { "kind": "checkbox", "id": "rbun", "label": "At 48 h — BUN rise > 5 mg/dL (1.8 mmol/L)" },
+      { "kind": "checkbox", "id": "rca", "label": "At 48 h — Calcium < 8 mg/dL (2 mmol/L)" },
+      { "kind": "checkbox", "id": "rpao2", "label": "At 48 h — PaO₂ < 60 mmHg" },
+      { "kind": "checkbox", "id": "rbase", "label": "At 48 h — Base deficit > 4 mmol/L" },
+      { "kind": "checkbox", "id": "rfluid", "label": "At 48 h — Fluid sequestration > 6 L" },
+    ],
+    outputLabel: "Ranson",
+    reference: "Ranson et al, Surg Gynecol Obstet 1974",
+  ),
+  CalculatorMeta(id: "bisap",
+    name: "BISAP Score",
+    searchAliases: ["bisap", "bedside index severity acute pancreatitis", "pancreatitis mortality"],
+    category: CalculatorCategoryId.gastro,
+    description: "Bedside 5-variable early severity score for acute pancreatitis within 24 hours.",
+    useCase: "Acute pancreatitis on admission — mortality and severity prediction.",
+    tags: ["pancreatitis", "severity", "prognosis"],
+    fields: [
+      { "kind": "checkbox", "id": "bun", "label": "BUN > 25 mg/dL (8.9 mmol/L)" },
+      { "kind": "checkbox", "id": "mental", "label": "Impaired mental status (GCS < 15)" },
+      { "kind": "checkbox", "id": "sirs", "label": "SIRS — ≥ 2 criteria" },
+      { "kind": "checkbox", "id": "age60", "label": "Age > 60 years" },
+      { "kind": "checkbox", "id": "effusion", "label": "Pleural effusion on imaging" },
+    ],
+    outputLabel: "BISAP",
+    reference: "Wu et al, Gut 2008",
+  ),
+  CalculatorMeta(id: "fib4",
+    name: "FIB-4 Index",
+    searchAliases: ["fib4", "fib 4", "fibrosis 4 index", "liver fibrosis staging", "hepatitis c biopsy"],
+    category: CalculatorCategoryId.gastro,
+    description: "Non-invasive liver fibrosis staging from age, AST, ALT and platelet count.",
+    useCase: "Chronic hepatitis C/B, HIV coinfection or NAFLD — avoid liver biopsy.",
+    tags: ["fibrosis", "liver", "hepatology", "noninvasive"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 18, "max": 100, "placeholder": "55" },
+      { "kind": "number", "id": "ast", "label": "AST", "unit": "U/L", "min": 5, "max": 500, "placeholder": "40" },
+      { "kind": "number", "id": "alt", "label": "ALT", "unit": "U/L", "min": 5, "max": 500, "placeholder": "40" },
+      { "kind": "number", "id": "plt", "label": "Platelets", "unit": "×10⁹/L", "min": 5, "max": 800, "placeholder": "180" },
+    ],
+    outputLabel: "FIB-4",
+    reference: "Sterling et al, Hepatology 2006",
+  ),
+  CalculatorMeta(id: "apri",
+    name: "APRI Score",
+    searchAliases: ["apri", "ast platelet ratio index", "hepatitis c fibrosis", "cirrhosis screen"],
+    category: CalculatorCategoryId.gastro,
+    description: "AST-to-platelet ratio index — non-invasive fibrosis staging in chronic hepatitis C.",
+    useCase: "HCV fibrosis assessment without biopsy.",
+    tags: ["fibrosis", "hcv", "liver", "noninvasive"],
+    fields: [
+      { "kind": "number", "id": "ast", "label": "AST", "unit": "U/L", "min": 5, "max": 500, "placeholder": "60" },
+      { "kind": "number", "id": "uln", "label": "AST upper limit of normal", "unit": "U/L", "min": 10, "max": 200, "placeholder": "40" },
+      { "kind": "number", "id": "plt", "label": "Platelets", "unit": "×10⁹/L", "min": 5, "max": 800, "placeholder": "150" },
+    ],
+    outputLabel: "APRI",
+    reference: "Wai et al, Hepatology 2003",
+  ),
+  CalculatorMeta(id: "maddrey",
+    name: "Maddrey Discriminant Function",
+    searchAliases: ["maddrey", "discriminant function", "alcoholic hepatitis", "prednisolone hepatitis"],
+    category: CalculatorCategoryId.gastro,
+    description: "Severity of alcoholic hepatitis — discriminates patients who may benefit from corticosteroids.",
+    useCase: "Acute alcoholic hepatitis — DF ≥ 32 triggers steroid consideration.",
+    tags: ["alcoholic hepatitis", "liver", "steroids"],
+    fields: [
+      { "kind": "number", "id": "pt", "label": "Patient prothrombin time", "unit": "s", "min": 8, "max": 120, "step": 0.1, "placeholder": "18" },
+      { "kind": "number", "id": "controlpt", "label": "Control prothrombin time", "unit": "s", "min": 8, "max": 40, "step": 0.1, "placeholder": "12" },
+      { "kind": "number", "id": "bili", "label": "Total bilirubin", "unit": "mg/dL", "min": 0.1, "max": 60, "step": 0.1, "placeholder": "12" },
+    ],
+    outputLabel: "Maddrey DF",
+    reference: "Maddrey et al, Gastroenterology 1978",
+  ),
+  CalculatorMeta(id: "alvarado",
+    name: "Alvarado Score",
+    category: CalculatorCategoryId.gastro,
+    description: "Probability of acute appendicitis from history, exam and laboratory findings.",
+    useCase: "Right lower quadrant pain triage — imaging vs surgical referral.",
+    tags: ["appendicitis", "surgery", "rlq"],
+    fields: [
+      { "kind": "checkbox", "id": "migration", "label": "Pain migrated to right lower quadrant", "points": 1 },
+      { "kind": "checkbox", "id": "anorexia", "label": "Anorexia", "points": 1 },
+      { "kind": "checkbox", "id": "nausea", "label": "Nausea / vomiting", "points": 1 },
+      { "kind": "checkbox", "id": "tenderness", "label": "Tenderness in right lower quadrant", "points": 2 },
+      { "kind": "checkbox", "id": "rebound", "label": "Rebound tenderness", "points": 1 },
+      { "kind": "checkbox", "id": "fever", "label": "Fever ≥ 37.3 °C", "points": 1 },
+      { "kind": "checkbox", "id": "leuko", "label": "Leucocytosis ≥ 10 ×10⁹/L", "points": 2 },
+      { "kind": "checkbox", "id": "shift", "label": "Neutrophil left shift > 75%", "points": 1 },
+    ],
+    outputLabel: "Alvarado",
+    reference: "Alvarado, Ann Emerg Med 1986",
+  ),
+
+  /* ---------------- EMERGENCY & CRITICAL CARE ---------------- */
+  CalculatorMeta(id: "gcs",
+    name: "Glasgow Coma Scale (GCS)",
+    abbr: "GCS",
+    category: CalculatorCategoryId.emergency,
+    description: "Consciousness level from eye, verbal and motor responses — with coma severity bands and airway guidance.",
+    useCase: "Head injury triage, poisoning, encephalopathy monitoring — serial scores beat single values.",
+    tags: ["neuro", "coma", "head injury", "consciousness"],
+    fields: [
+      { "kind": "select", "id": "eye", "label": "Eye opening (E)",
+        "options": [
+          { "value": "4", "label": "4 — Spontaneous" },
+          { "value": "3", "label": "3 — To speech" },
+          { "value": "2", "label": "2 — To pain" },
+          { "value": "1", "label": "1 — None" },
+        ],
+      },
+      { "kind": "select", "id": "verbal", "label": "Verbal response (V)",
+        "options": [
+          { "value": "5", "label": "5 — Oriented" },
+          { "value": "4", "label": "4 — Confused conversation" },
+          { "value": "3", "label": "3 — Inappropriate words" },
+          { "value": "2", "label": "2 — Incomprehensible sounds" },
+          { "value": "1", "label": "1 — None" },
+        ],
+      },
+      { "kind": "select", "id": "motor", "label": "Motor response (M)",
+        "options": [
+          { "value": "6", "label": "6 — Obeys commands" },
+          { "value": "5", "label": "5 — Localises to pain" },
+          { "value": "4", "label": "4 — Withdraws from pain" },
+          { "value": "3", "label": "3 — Abnormal flexion (decorticate)" },
+          { "value": "2", "label": "2 — Abnormal extension (decerebrate)" },
+          { "value": "1", "label": "1 — None" },
+        ],
+      },
+    ],
+    outputLabel: "GCS",
+    reference: "Teasdale & Jennett, Lancet 1974",
+    popular: true,
+  ),
+  CalculatorMeta(id: "news2",
+    name: "NEWS2 (National Early Warning Score 2)",
+    abbr: "NEWS2",
+    searchAliases: ["news", "early warning", "track and trigger", "deterioration score"],
+    category: CalculatorCategoryId.emergency,
+    description: "Seven-parameter early-warning score with the RCP escalation ladder — from routine ward monitoring to emergency critical-care review.",
+    useCase: "Ward track-and-trigger monitoring; spotting deterioration before the arrest call.",
+    tags: ["early warning", "deterioration", "vitals", "monitoring", "triage"],
+    fields: [
+      { "kind": "number", "id": "rr", "label": "Respiratory rate", "unit": "/min", "min": 4, "max": 60, "placeholder": "16" },
+      { "kind": "number", "id": "spo2", "label": "SpO₂ (Scale 1)", "unit": "%", "min": 50, "max": 100, "placeholder": "97" },
+      { "kind": "select", "id": "o2", "label": "Supplemental oxygen",
+        "options": [
+          { "value": "no", "label": "No" },
+          { "value": "yes", "label": "Yes — on O₂" },
+        ],
+      },
+      { "kind": "number", "id": "temp", "label": "Temperature", "unit": "°C", "min": 30, "max": 43, "step": 0.1, "placeholder": "36.8" },
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 40, "max": 260, "placeholder": "118" },
+      { "kind": "number", "id": "hr", "label": "Heart rate", "unit": "bpm", "min": 20, "max": 220, "placeholder": "78" },
+      { "kind": "select", "id": "cons", "label": "Consciousness level (ACVPU)",
+        "options": [
+          { "value": "A", "label": "A — Alert" },
+          { "value": "C", "label": "C — New confusion / delirium" },
+          { "value": "V", "label": "V — Responds to voice" },
+          { "value": "P", "label": "P — Responds to pain" },
+          { "value": "U", "label": "U — Unresponsive" },
+        ],
+      },
+    ],
+    outputLabel: "NEWS2",
+    reference: "Royal College of Physicians — NEWS2, 2017",
+    popular: true,
+  ),
+  CalculatorMeta(id: "qsofa",
+    name: "qSOFA",
+    searchAliases: ["sofa", "sepsis screen", "bedside sepsis"],
+    category: CalculatorCategoryId.emergency,
+    description: "Rapid bedside sepsis risk screen (respiratory rate, BP, mentation).",
+    useCase: "Suspected infection — escalation and lactate/culture trigger.",
+    tags: ["sepsis", "screening", "quick"],
+    fields: [
+      { "kind": "number", "id": "rr", "label": "Respiratory rate", "unit": "/min", "min": 4, "max": 80, "placeholder": "26" },
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 40, "max": 250, "placeholder": "92" },
+      { "kind": "checkbox", "id": "altered", "label": "Altered mentation (GCS < 15)", "points": 1 },
+    ],
+    outputLabel: "qSOFA",
+    reference: "Singer et al, JAMA 2016 (Sepsis-3)",
+  ),
+  CalculatorMeta(id: "sofa",
+    name: "SOFA Score (Sequential Organ Failure Assessment)",
+    abbr: "SOFA",
+    searchAliases: ["sofa", "organ failure", "sepsis-3", "icu mortality", "organ dysfunction"],
+    category: CalculatorCategoryId.emergency,
+    description: "Six-organ dysfunction score (0–24): an acute rise ≥ 2 with infection defines sepsis (Sepsis-3) and tracks ICU mortality risk.",
+    useCase: "ICU severity staging, sepsis definition, day-by-day trajectory monitoring.",
+    tags: ["icu", "sepsis", "organ failure", "mortality", "critical care"],
+    fields: [
+      { "kind": "number", "id": "pfr", "label": "PaO₂ / FiO₂ ratio", "unit": "mmHg", "min": 20, "max": 600, "helpText": "e.g. PaO₂ 100 mmHg on FiO₂ 0.5 → 200", "placeholder": "400",
+      },
+      { "kind": "checkbox", "id": "mv", "label": "Mechanical ventilation / respiratory support" },
+      { "kind": "number", "id": "plt", "label": "Platelets", "unit": "×10⁹/L", "min": 1, "max": 800, "placeholder": "180" },
+      { "kind": "number", "id": "bili", "label": "Bilirubin", "unit": "mg/dL", "min": 0.1, "max": 60, "step": 0.1, "placeholder": "1.0" },
+      { "kind": "select", "id": "cardio", "label": "Cardiovascular (worst support state)",
+        "options": [
+          { "value": "0", "label": "0 — MAP ≥ 70 mmHg, no vasoactive support" },
+          { "value": "1", "label": "1 — MAP < 70 mmHg" },
+          { "value": "2", "label": "2 — Dopamine ≤ 5 µg/kg/min or dobutamine (any dose)" },
+          { "value": "3", "label": "3 — Dopamine > 5, or epi/norepi ≤ 0.1 µg/kg/min" },
+          { "value": "4", "label": "4 — Dopamine > 15, or epi/norepi > 0.1 µg/kg/min" },
+        ],
+      },
+      { "kind": "number", "id": "gcs", "label": "Glasgow Coma Scale", "min": 3, "max": 15, "placeholder": "15" },
+      { "kind": "number", "id": "creat", "label": "Creatinine", "unit": "mg/dL", "min": 0.1, "max": 20, "step": 0.1, "placeholder": "1.0" },
+    ],
+    outputLabel: "SOFA",
+    reference: "Vincent et al, Intensive Care Med 1996; Sepsis-3 (Singer 2016)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "sirs",
+    name: "SIRS Criteria",
+    searchAliases: ["sirs", "systemic inflammatory response", "sirs score"],
+    category: CalculatorCategoryId.emergency,
+    description: "Classic four-criterion inflammatory screen — two or more meets SIRS; pair with infection suspicion and qSOFA/SOFA for sepsis staging.",
+    useCase: "Sepsis screening in ED/ward; inflammatory response monitoring.",
+    tags: ["sepsis", "inflammation", "screening", "infection"],
+    fields: [
+      { "kind": "number", "id": "temp", "label": "Temperature", "unit": "°C", "min": 30, "max": 43, "step": 0.1, "placeholder": "38.5" },
+      { "kind": "number", "id": "hr", "label": "Heart rate", "unit": "bpm", "min": 20, "max": 220, "placeholder": "96" },
+      { "kind": "number", "id": "rr", "label": "Respiratory rate", "unit": "/min", "min": 4, "max": 60, "placeholder": "22" },
+      { "kind": "number", "id": "paco2", "label": "PaCO₂", "unit": "mmHg", "min": 10, "max": 120, "required": false, "placeholder": "optional" },
+      { "kind": "number", "id": "wbc", "label": "White cell count", "unit": "×10⁹/L", "min": 0.1, "max": 100, "step": 0.1, "required": false, "placeholder": "optional" },
+      { "kind": "checkbox", "id": "bandForms", "label": "> 10 % immature band forms" },
+    ],
+    outputLabel: "SIRS criteria met",
+    outputUnit: "of 4",
+    reference: "Bone et al, Chest 1992 (ACCP/SCCM consensus)",
+  ),
+  CalculatorMeta(id: "shockindex",
+    name: "Shock Index",
+    searchAliases: ["shock index", "hr sbp ratio", "occult shock", "si score"],
+    category: CalculatorCategoryId.emergency,
+    description: "Heart rate ÷ systolic BP — a sensitive early flag for occult hypovolaemic shock, transfusion triggers and trauma triage.",
+    useCase: "Haemorrhage and trauma triage; GI bleeding and septic shock monitoring.",
+    tags: ["shock", "trauma", "haemorrhage", "triage", "vitals"],
+    fields: [
+      { "kind": "number", "id": "hr", "label": "Heart rate", "unit": "bpm", "min": 20, "max": 220, "placeholder": "112" },
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 40, "max": 250, "placeholder": "98" },
+    ],
+    outputLabel: "Shock index",
+    reference: "Allgöwer & Buri, 1967",
+  ),
+  CalculatorMeta(id: "rts",
+    name: "Revised Trauma Score (RTS)",
+    searchAliases: ["revised trauma score", "trauma triage score", "rts trauma"],
+    category: CalculatorCategoryId.emergency,
+    description: "Physiological trauma severity score combining coded GCS, systolic BP and respiratory rate — field triage and outcome prediction.",
+    useCase: "Prehospital and ED trauma triage; benchmarking against TRISS methodology.",
+    tags: ["trauma", "triage", "physiology", "scoring"],
+    fields: [
+      { "kind": "number", "id": "gcs", "label": "GCS total", "min": 3, "max": 15, "placeholder": "14" },
+      { "kind": "number", "id": "sbp", "label": "Systolic BP", "unit": "mmHg", "min": 0, "max": 250, "placeholder": "102" },
+      { "kind": "number", "id": "rr", "label": "Respiratory rate", "unit": "/min", "min": 0, "max": 60, "placeholder": "18" },
+    ],
+    outputLabel: "RTS",
+    reference: "Champion et al, J Trauma 1989",
+  ),
+  CalculatorMeta(id: "parkland",
+    name: "Parkland Formula (Burn Fluid Resuscitation)",
+    searchAliases: ["parkland", "burn fluids", "burn resuscitation", "burn fluid calculator", "lactated ringers burn"],
+    category: CalculatorCategoryId.emergency,
+    description: "24-hour burn resuscitation volume (4 mL × kg × %TBSA) with the half-in-first-8-hours split and hourly rates.",
+    useCase: "Fluid planning for major burns — adults ≥ 20 % TBSA, children ≥ 10 %.",
+    tags: ["burns", "fluids", "resuscitation", "trauma"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Weight", "unit": "kg", "min": 1, "max": 300, "placeholder": "70" },
+      { "kind": "number", "id": "tbsa", "label": "Burn surface area (TBSA)", "unit": "%", "min": 1, "max": 100, "placeholder": "25" },
+      { "kind": "number", "id": "hoursSince", "label": "Hours since burn", "unit": "h", "min": 0, "max": 8, "required": false, "step": 0.5, "placeholder": "0", "helpText": "0 = just occurred. The 8-hour clock starts at the time of injury, not at hospital arrival.",
+      },
+    ],
+    outputLabel: "24-h fluid volume",
+    outputUnit: "mL",
+    reference: "Baxter, J Trauma 1974 (Parkland formula)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "tbsanines",
+    name: "TBSA — Rule of Nines",
+    searchAliases: ["rule of nines", "tbsa", "burn percentage", "wallace rule", "burn area"],
+    category: CalculatorCategoryId.emergency,
+    description: "Adult or paediatric burn surface area from body-region checkboxes (Wallace rule of nines) with severity bands and resuscitation triggers.",
+    useCase: "Rapid burn-size estimation at first assessment, before a formal chart.",
+    tags: ["burns", "tbsa", "rule of nines", "trauma", "assessment"],
+    fields: [
+      { "kind": "select", "id": "patient", "label": "Patient",
+        "options": [
+          { "value": "adult", "label": "Adult" },
+          { "value": "child", "label": "Child / infant" },
+        ],
+      },
+      { "kind": "checkbox", "id": "head", "label": "Head & neck" },
+      { "kind": "checkbox", "id": "armR", "label": "Right arm" },
+      { "kind": "checkbox", "id": "armL", "label": "Left arm" },
+      { "kind": "checkbox", "id": "antTrunk", "label": "Anterior trunk" },
+      { "kind": "checkbox", "id": "postTrunk", "label": "Posterior trunk" },
+      { "kind": "checkbox", "id": "legR", "label": "Right leg" },
+      { "kind": "checkbox", "id": "legL", "label": "Left leg" },
+      { "kind": "checkbox", "id": "perineum", "label": "Perineum / genitalia" },
+    ],
+    outputLabel: "Burn TBSA",
+    outputUnit: "%",
+    reference: "Wallace, Lancet 1951",
+  ),
+  CalculatorMeta(id: "lundbrowder",
+    name: "Lund & Browder Burn Chart",
+    searchAliases: ["lund browder", "lund and browder", "burn chart", "paediatric burn tbsa", "age adjusted tbsa"],
+    category: CalculatorCategoryId.emergency,
+    description: "Age-adjusted burn surface area chart — the head shrinks and the legs grow with age, giving more accurate TBSA than the rule of nines in children.",
+    useCase: "Definitive burn-size estimation, especially in children under 15 y.",
+    tags: ["burns", "tbsa", "lund browder", "paediatric", "chart"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 0, "max": 100, "placeholder": "4" },
+      { "kind": "checkbox", "id": "head", "label": "Head" },
+      { "kind": "checkbox", "id": "neck", "label": "Neck" },
+      { "kind": "checkbox", "id": "antTrunk", "label": "Anterior trunk" },
+      { "kind": "checkbox", "id": "postTrunk", "label": "Posterior trunk" },
+      { "kind": "checkbox", "id": "armR", "label": "Right arm (whole)" },
+      { "kind": "checkbox", "id": "armL", "label": "Left arm (whole)" },
+      { "kind": "checkbox", "id": "legR", "label": "Right leg (whole)" },
+      { "kind": "checkbox", "id": "legL", "label": "Left leg (whole)" },
+      { "kind": "checkbox", "id": "buttocks", "label": "Buttocks (both)" },
+      { "kind": "checkbox", "id": "perineum", "label": "Perineum / genitalia" },
+    ],
+    outputLabel: "Burn TBSA",
+    outputUnit: "%",
+    reference: "Lund & Browder, Surg Gynecol Obstet 1944",
+  ),
+  CalculatorMeta(id: "drip",
+    name: "IV Infusion & Drip Rate",
+    searchAliases: ["drip rate", "infusion rate", "ml per hour", "drops per minute", "gravity set"],
+    category: CalculatorCategoryId.emergency,
+    description: "Converts volume, time and drop factor into mL/hr and drops/min for gravity sets.",
+    useCase: "Ward fluid administration, drug infusions without pumps.",
+    tags: ["infusion", "iv", "fluids", "drip"],
+    fields: [
+      { "kind": "number", "id": "volume", "label": "Volume to infuse", "unit": "mL", "min": 1, "max": 5000, "placeholder": "1000" },
+      { "kind": "number", "id": "hours", "label": "Infusion time", "unit": "hours", "min": 0.25, "max": 72, "step": 0.25, "placeholder": "8" },
+      { "kind": "select", "id": "dropFactor", "label": "Drop factor (macrodrip sets)",
+        "options": [
+          { "value": "10", "label": "10 gtt/mL" },
+          { "value": "15", "label": "15 gtt/mL" },
+          { "value": "20", "label": "20 gtt/mL" },
+          { "value": "60", "label": "60 gtt/mL (microdrip)" },
+        ],
+      },
+    ],
+    outputLabel: "Rate",
+    outputUnit: "mL/hr",
+    popular: true,
+  ),
+
+  /* ------------------ NEUROLOGY & MENTAL HEALTH ------------------ */
+  CalculatorMeta(id: "nihss",
+    name: "NIH Stroke Scale (NIHSS)",
+    searchAliases: ["nihss", "nih stroke scale", "stroke severity", "cva score", "stroke score"],
+    category: CalculatorCategoryId.neuro,
+    description: "15-item neurologic examination (0–42) grading ischaemic stroke severity and supporting reperfusion decisions.",
+    useCase: "Suspected acute ischaemic stroke — severity grading, thrombolysis and thrombectomy triage.",
+    tags: ["stroke", "neuro", "thrombolysis", "thrombectomy", "cvd"],
+    fields: [
+      { "kind": "select", "id": "loc", "label": "1a. Level of consciousness", "options": [
+        { "value": "0", "label": "0 — Alert, keenly responsive" },
+        { "value": "1", "label": "1 — Drowsy, arouses to minor stimulation" },
+        { "value": "2", "label": "2 — Stuporous, repeated stimulation needed" },
+        { "value": "3", "label": "3 — Coma, reflex responses only" },
+      ] },
+      { "kind": "select", "id": "locq", "label": "1b. LOC questions (month + age)", "options": [
+        { "value": "0", "label": "0 — Both correct" },
+        { "value": "1", "label": "1 — One correct" },
+        { "value": "2", "label": "2 — Both wrong / unable" },
+      ] },
+      { "kind": "select", "id": "locc", "label": "1c. LOC commands (eyes + grip)", "options": [
+        { "value": "0", "label": "0 — Performs both tasks" },
+        { "value": "1", "label": "1 — Performs one task" },
+        { "value": "2", "label": "2 — Performs neither" },
+      ] },
+      { "kind": "select", "id": "gaze", "label": "2. Best gaze", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "1", "label": "1 — Partial gaze palsy" },
+        { "value": "2", "label": "2 — Forced deviation / total palsy" },
+      ] },
+      { "kind": "select", "id": "visual", "label": "3. Visual fields", "options": [
+        { "value": "0", "label": "0 — No visual loss" },
+        { "value": "1", "label": "1 — Partial hemianopia" },
+        { "value": "2", "label": "2 — Complete hemianopia" },
+        { "value": "3", "label": "3 — Bilateral hemianopia / blind" },
+      ] },
+      { "kind": "select", "id": "facial", "label": "4. Facial palsy", "options": [
+        { "value": "0", "label": "0 — Normal symmetric movement" },
+        { "value": "1", "label": "1 — Minor flattening (smile)" },
+        { "value": "2", "label": "2 — Partial (lower face)" },
+        { "value": "3", "label": "3 — Complete (one/both sides)" },
+      ] },
+      { "kind": "select", "id": "larm", "label": "5a. Left arm motor", "options": [
+        { "value": "0", "label": "0 — No drift (10 s at 90°)" },
+        { "value": "1", "label": "1 — Drift before 10 s" },
+        { "value": "2", "label": "2 — Some effort against gravity" },
+        { "value": "3", "label": "3 — No effort against gravity" },
+        { "value": "4", "label": "4 — No movement" },
+      ] },
+      { "kind": "select", "id": "rarm", "label": "5b. Right arm motor", "options": [
+        { "value": "0", "label": "0 — No drift (10 s at 90°)" },
+        { "value": "1", "label": "1 — Drift before 10 s" },
+        { "value": "2", "label": "2 — Some effort against gravity" },
+        { "value": "3", "label": "3 — No effort against gravity" },
+        { "value": "4", "label": "4 — No movement" },
+      ] },
+      { "kind": "select", "id": "lleg", "label": "6a. Left leg motor", "options": [
+        { "value": "0", "label": "0 — No drift (5 s at 30°)" },
+        { "value": "1", "label": "1 — Drift before 5 s" },
+        { "value": "2", "label": "2 — Some effort against gravity" },
+        { "value": "3", "label": "3 — No effort against gravity" },
+        { "value": "4", "label": "4 — No movement" },
+      ] },
+      { "kind": "select", "id": "rleg", "label": "6b. Right leg motor", "options": [
+        { "value": "0", "label": "0 — No drift (5 s at 30°)" },
+        { "value": "1", "label": "1 — Drift before 5 s" },
+        { "value": "2", "label": "2 — Some effort against gravity" },
+        { "value": "3", "label": "3 — No effort against gravity" },
+        { "value": "4", "label": "4 — No movement" },
+      ] },
+      { "kind": "select", "id": "ataxia", "label": "7. Limb ataxia", "options": [
+        { "value": "0", "label": "0 — Absent" },
+        { "value": "1", "label": "1 — Present in one limb" },
+        { "value": "2", "label": "2 — Present in two limbs" },
+      ] },
+      { "kind": "select", "id": "sensory", "label": "8. Sensory", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "1", "label": "1 — Mild-to-moderate loss" },
+        { "value": "2", "label": "2 — Severe / total loss" },
+      ] },
+      { "kind": "select", "id": "language", "label": "9. Best language (name items, describe picture)", "options": [
+        { "value": "0", "label": "0 — No aphasia" },
+        { "value": "1", "label": "1 — Mild–moderate aphasia" },
+        { "value": "2", "label": "2 — Severe aphasia" },
+        { "value": "3", "label": "3 — Global aphasia / mute" },
+      ] },
+      { "kind": "select", "id": "dysarthria", "label": "10. Dysarthria (read words)", "options": [
+        { "value": "0", "label": "0 — Normal articulation" },
+        { "value": "1", "label": "1 — Mild–moderate slurring" },
+        { "value": "2", "label": "2 — Severe / unintelligible" },
+      ] },
+      { "kind": "select", "id": "extinction", "label": "11. Extinction & inattention (double stimulation)", "options": [
+        { "value": "0", "label": "0 — No abnormality" },
+        { "value": "1", "label": "1 — Inattention in one modality" },
+        { "value": "2", "label": "2 — Profound hemi-inattention" },
+      ] },
+    ],
+    outputLabel: "NIHSS",
+    reference: "Brott et al, Stroke 1989",
+    popular: true,
+  ),
+  CalculatorMeta(id: "abcd2",
+    name: "ABCD² Score — Post-TIA Stroke Risk",
+    searchAliases: ["abcd2", "abcd", "tia risk", "mini stroke risk", "tia score"],
+    category: CalculatorCategoryId.neuro,
+    description: "2-day to 90-day stroke risk after a transient ischaemic attack — sets the urgency of specialist work-up.",
+    useCase: "Recent TIA — how urgently does the patient need assessment and imaging?",
+    tags: ["tia", "stroke", "risk", "triage"],
+    fields: [
+      { "kind": "checkbox", "id": "age60", "label": "Age ≥ 60 years (+1)", "points": 1 },
+      { "kind": "checkbox", "id": "bp", "label": "BP ≥ 140/90 mmHg on first reading (+1)", "points": 1 },
+      { "kind": "select", "id": "clinical", "label": "Clinical features", "options": [
+        { "value": "2", "label": "Unilateral weakness (+2)" },
+        { "value": "1", "label": "Speech impairment without weakness (+1)" },
+        { "value": "0", "label": "Other symptoms (no weakness / speech loss)" },
+      ] },
+      { "kind": "select", "id": "duration", "label": "Symptom duration", "options": [
+        { "value": "2", "label": "≥ 60 minutes (+2)" },
+        { "value": "1", "label": "10 – 59 minutes (+1)" },
+        { "value": "0", "label": "< 10 minutes" },
+      ] },
+      { "kind": "checkbox", "id": "dm", "label": "Diabetes mellitus (+1)", "points": 1 },
+    ],
+    outputLabel: "ABCD²",
+    reference: "Johnston et al, Lancet 2007",
+  ),
+  CalculatorMeta(id: "ichscore",
+    name: "ICH Score (Intracerebral Haemorrhage)",
+    searchAliases: ["ich score", "intracerebral hemorrhage", "haemorrhagic stroke", "hemphill"],
+    category: CalculatorCategoryId.neuro,
+    description: "30-day mortality after spontaneous intracerebral haemorrhage from GCS, haematoma volume, IVH, site and age.",
+    useCase: "ICH on CT — prognosis and level-of-care discussions.",
+    tags: ["ich", "haemorrhage", "stroke", "prognosis"],
+    fields: [
+      { "kind": "select", "id": "gcs", "label": "Glasgow Coma Scale at presentation", "options": [
+        { "value": "0", "label": "13 – 15 (0 points)" },
+        { "value": "1", "label": "5 – 12 (1 point)" },
+        { "value": "2", "label": "3 – 4 (2 points)" },
+      ] },
+      { "kind": "number", "id": "volume", "label": "Haematoma volume on CT", "unit": "mL", "min": 1, "max": 300, "placeholder": "25" },
+      { "kind": "checkbox", "id": "ivh", "label": "Intraventricular haemorrhage (+1)", "points": 1 },
+      { "kind": "checkbox", "id": "infratent", "label": "Infratentorial origin (+1)", "points": 1 },
+      { "kind": "checkbox", "id": "age80", "label": "Age ≥ 80 years (+1)", "points": 1 },
+    ],
+    outputLabel: "ICH score",
+    reference: "Hemphill et al, Stroke 2001",
+    popular: true,
+  ),
+  CalculatorMeta(id: "hunthess",
+    name: "Hunt & Hess Grade (SAH)",
+    searchAliases: ["hunt hess", "hunt and hess", "sah grading", "subarachnoid haemorrhage", "aneurysm grade"],
+    category: CalculatorCategoryId.neuro,
+    description: "Clinical severity of aneurysmal subarachnoid haemorrhage with historical and modern mortality estimates.",
+    useCase: "SAH presentation — grading, prognosis and timing of aneurysm securing.",
+    tags: ["sah", "haemorrhage", "aneurysm", "neuro"],
+    fields: [
+      { "kind": "select", "id": "grade", "label": "Hunt & Hess grade", "options": [
+        { "value": "1", "label": "I — Asymptomatic, mild headache, slight nuchal rigidity" },
+        { "value": "2", "label": "II — Moderate–severe headache, nuchal rigidity, no deficit beyond cranial-nerve palsy" },
+        { "value": "3", "label": "III — Drowsy / confused, or mild focal deficit" },
+        { "value": "4", "label": "IV — Stupor, moderate–severe hemiparesis, early decerebrate rigidity, vegetative disturbance" },
+        { "value": "5", "label": "V — Deep coma, decerebrate rigidity, moribund" },
+      ] },
+      { "kind": "checkbox", "id": "systemic", "label": "Serious systemic disease or severe vasospasm (raise one grade per the 1974 modification)" },
+    ],
+    outputLabel: "Hunt & Hess grade",
+    reference: "Hunt & Hess, J Neurosurg 1968; mortality: Hacein-Bey 2011 / Lantigua 2015",
+  ),
+  CalculatorMeta(id: "fourscore",
+    name: "FOUR Score (Coma)",
+    searchAliases: ["four score", "coma scale", "full outline of unresponsiveness", "wijdicks", "neurological monitoring"],
+    category: CalculatorCategoryId.neuro,
+    description: "Four-domain coma scale (eye, motor, brainstem, respiration; 0–16) that remains informative in intubated patients.",
+    useCase: "Coma grading in ICU — especially intubated patients, locked-in syndrome and brain-death screening.",
+    tags: ["coma", "icu", "neuro", "monitoring"],
+    fields: [
+      { "kind": "select", "id": "eyes", "label": "Eye response (E)", "options": [
+        { "value": "4", "label": "4 — Eyelids open / tracking / blinking to command" },
+        { "value": "3", "label": "3 — Eyelids open to loud voice" },
+        { "value": "2", "label": "2 — Eyelids open to pain" },
+        { "value": "1", "label": "1 — Eyelids closed but open to pain (no counter-stimulation)" },
+        { "value": "0", "label": "0 — Eyelids remain closed to pain" },
+      ] },
+      { "kind": "select", "id": "motor", "label": "Motor response (M)", "options": [
+        { "value": "4", "label": "4 — Thumbs-up / fist / peace sign to command" },
+        { "value": "3", "label": "3 — Localises to painful stimulus" },
+        { "value": "2", "label": "2 — Flexion to pain" },
+        { "value": "1", "label": "1 — Extension to pain" },
+        { "value": "0", "label": "0 — No response / generalised myoclonus" },
+      ] },
+      { "kind": "select", "id": "brainstem", "label": "Brainstem reflexes (B)", "options": [
+        { "value": "4", "label": "4 — Pupil and corneal reflexes present" },
+        { "value": "3", "label": "3 — One pupil fixed and dilated" },
+        { "value": "2", "label": "2 — Both pupils fixed to light or corneal reflexes absent" },
+        { "value": "1", "label": "1 — Pupillary and corneal reflexes absent" },
+        { "value": "0", "label": "0 — Pupillary, corneal and cough reflexes absent" },
+      ] },
+      { "kind": "select", "id": "respiration", "label": "Respiration (R)", "options": [
+        { "value": "4", "label": "4 — Not intubated, regular breathing pattern" },
+        { "value": "3", "label": "3 — Not intubated, Cheyne–Stokes breathing" },
+        { "value": "2", "label": "2 — Not intubated, irregular breathing" },
+        { "value": "1", "label": "1 — Intubated, breathes above set ventilator rate" },
+        { "value": "0", "label": "0 — Intubated, breathes at set rate / apnoea" },
+      ] },
+    ],
+    outputLabel: "FOUR score",
+    reference: "Wijdicks et al, Neurology 2005",
+  ),
+  CalculatorMeta(id: "mrs",
+    name: "Modified Rankin Scale (mRS)",
+    searchAliases: ["mrs", "rankin", "modified rankin", "stroke outcome", "disability scale"],
+    category: CalculatorCategoryId.neuro,
+    description: "Global disability grade (0–6) after stroke — the standard outcome measure in stroke trials and clinics.",
+    useCase: "Documenting functional outcome at follow-up after stroke or TIA.",
+    tags: ["stroke", "disability", "outcome", "rehab"],
+    fields: [
+      { "kind": "select", "id": "score", "label": "mRS grade", "options": [
+        { "value": "0", "label": "0 — No symptoms at all" },
+        { "value": "1", "label": "1 — No significant disability despite symptoms" },
+        { "value": "2", "label": "2 — Slight disability (independent)" },
+        { "value": "3", "label": "3 — Moderate disability (walks unassisted; needs some help)" },
+        { "value": "4", "label": "4 — Moderately severe (unable to walk / attend to bodily needs unassisted)" },
+        { "value": "5", "label": "5 — Severe disability (bedridden, incontinent, constant care)" },
+        { "value": "6", "label": "6 — Death" },
+      ] },
+    ],
+    outputLabel: "mRS",
+    reference: "Rankin 1957; modified by UK-TIA study 1989 / van Swieten 1988",
+  ),
+  CalculatorMeta(id: "barthel",
+    name: "Barthel Index of ADL",
+    searchAliases: ["barthel", "adl score", "activities of daily living", "functional index"],
+    category: CalculatorCategoryId.neuro,
+    description: "10-item measure of independence in activities of daily living (0–100) — feeding to stairs.",
+    useCase: "Rehabilitation assessment and discharge planning after stroke or prolonged illness.",
+    tags: ["rehab", "adl", "disability", "stroke"],
+    fields: [
+      { "kind": "select", "id": "feeding", "label": "Feeding", "options": [
+        { "value": "10", "label": "10 — Independent" },
+        { "value": "5", "label": "5 — Needs help cutting/spreading butter" },
+        { "value": "0", "label": "0 — Needs to be fed" },
+      ] },
+      { "kind": "select", "id": "bathing", "label": "Bathing", "options": [
+        { "value": "5", "label": "5 — Independent (or shower)" },
+        { "value": "0", "label": "0 — Needs help" },
+      ] },
+      { "kind": "select", "id": "grooming", "label": "Grooming", "options": [
+        { "value": "5", "label": "5 — Independent (face/hair/teeth/shaving)" },
+        { "value": "0", "label": "0 — Needs help" },
+      ] },
+      { "kind": "select", "id": "dressing", "label": "Dressing", "options": [
+        { "value": "10", "label": "10 — Independent incl. buttons/zips/laces" },
+        { "value": "5", "label": "5 — Needs help but does about half" },
+        { "value": "0", "label": "0 — Needs to be dressed" },
+      ] },
+      { "kind": "select", "id": "bowels", "label": "Bowels", "options": [
+        { "value": "10", "label": "10 — Continent" },
+        { "value": "5", "label": "5 — Occasional accident" },
+        { "value": "0", "label": "0 — Incontinent" },
+      ] },
+      { "kind": "select", "id": "bladder", "label": "Bladder", "options": [
+        { "value": "10", "label": "10 — Continent (or self-managed catheter)" },
+        { "value": "5", "label": "5 — Occasional accident" },
+        { "value": "0", "label": "0 — Incontinent / catheter managed by other" },
+      ] },
+      { "kind": "select", "id": "toilet", "label": "Toilet use", "options": [
+        { "value": "10", "label": "10 — Independent (on/off, dressing, wiping)" },
+        { "value": "5", "label": "5 — Needs some help" },
+        { "value": "0", "label": "0 — Dependent" },
+      ] },
+      { "kind": "select", "id": "transfers", "label": "Transfers (bed to chair)", "options": [
+        { "value": "15", "label": "15 — Independent incl. wheelchair locks" },
+        { "value": "10", "label": "10 — Minimal help / supervision" },
+        { "value": "5", "label": "5 — Able to sit, major help needed" },
+        { "value": "0", "label": "0 — Fully dependent, no sitting balance" },
+      ] },
+      { "kind": "select", "id": "mobility", "label": "Mobility on level surfaces", "options": [
+        { "value": "15", "label": "15 — Independent ≥ 50 m (may use aid)" },
+        { "value": "10", "label": "10 — Walks ≥ 50 m with help of one person" },
+        { "value": "5", "label": "5 — Independent wheelchair ≥ 50 m" },
+        { "value": "0", "label": "0 — Immobile or < 50 m" },
+      ] },
+      { "kind": "select", "id": "stairs", "label": "Stairs", "options": [
+        { "value": "10", "label": "10 — Independent up and down" },
+        { "value": "5", "label": "5 — Needs help or aid" },
+        { "value": "0", "label": "0 — Unable" },
+      ] },
+    ],
+    outputLabel: "Barthel Index",
+    reference: "Mahoney & Barthel, Md State Med J 1965",
+  ),
+  CalculatorMeta(id: "rass",
+    name: "RASS — Richmond Agitation–Sedation Scale",
+    searchAliases: ["rass", "richmond agitation sedation", "sedation score", "icu sedation", "sat"],
+    category: CalculatorCategoryId.neuro,
+    description: "Validated 10-step bedside sedation–agitation scale (+4 to −5) for ICU titration and daily awakening trials.",
+    useCase: "ICU sedation titration and documentation; paired SAT/SBT protocols.",
+    tags: ["icu", "sedation", "ventilation", "monitoring"],
+    fields: [
+      { "kind": "select", "id": "score", "label": "Observed RASS (observe 10 s, then stimulate if ≤ −3)", "options": [
+        { "value": "4", "label": "+4 — Combative (immediate danger to staff)" },
+        { "value": "3", "label": "+3 — Very agitated (pulls at lines, aggressive)" },
+        { "value": "2", "label": "+2 — Agitated (frequent non-purposeful movement)" },
+        { "value": "1", "label": "+1 — Restless (anxious, movements not aggressive)" },
+        { "value": "0", "label": "0 — Alert and calm" },
+        { "value": "-1", "label": "−1 — Drowsy (≥ 10 s eye contact to voice)" },
+        { "value": "-2", "label": "−2 — Light sedation (< 10 s eye contact to voice)" },
+        { "value": "-3", "label": "−3 — Moderate sedation (movement/eye contact to physical stimulation)" },
+        { "value": "-4", "label": "−4 — Deep sedation (movement to physical stimulation, no eye contact)" },
+        { "value": "-5", "label": "−5 — Unarousable (no response to physical stimulation)" },
+      ] },
+    ],
+    outputLabel: "RASS",
+    reference: "Sessler et al, Am J Respir Crit Care Med 2002",
+  ),
+  CalculatorMeta(id: "ciwa",
+    name: "CIWA-Ar — Alcohol Withdrawal",
+    searchAliases: ["ciwa", "ciwa ar", "alcohol withdrawal", "withdrawal scale", "delirium tremens"],
+    category: CalculatorCategoryId.neuro,
+    description: "10-symptom alcohol withdrawal severity scale (0–67) that drives symptom-triggered benzodiazepine dosing.",
+    useCase: "Hospitalised at-risk drinker — monitor and treat withdrawal before seizures or delirium tremens.",
+    tags: ["alcohol", "withdrawal", "detox", "psych"],
+    fields: [
+      { "kind": "number", "id": "nausea", "label": "Nausea / vomiting", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "tremor", "label": "Tremor (observe outstretched hands)", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "sweats", "label": "Paroxysmal sweats", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "anxiety", "label": "Anxiety", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "agitation", "label": "Agitation", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "tactile", "label": "Tactile disturbances (itch, crawl, numbness)", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "auditory", "label": "Auditory disturbances (hears things others don't)", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "visual", "label": "Visual disturbances (light sensitivity, hallucinations)", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "headache", "label": "Headache / fullness in head", "min": 0, "max": 7, "placeholder": "0" },
+      { "kind": "number", "id": "orientation", "label": "Orientation / clouding of sensorium (max 4)", "min": 0, "max": 4, "placeholder": "0" },
+    ],
+    outputLabel: "CIWA-Ar",
+    reference: "Sullivan et al, Am J Addict 1999",
+    popular: true,
+  ),
+  CalculatorMeta(id: "phq9",
+    name: "PHQ-9 — Depression Severity",
+    searchAliases: ["phq9", "phq 9", "depression screen", "depression score", "mood"],
+    category: CalculatorCategoryId.neuro,
+    description: "Nine-item depression severity questionnaire (0–27) with an explicit suicide-risk flag on item 9.",
+    useCase: "Screening and follow-up of depressive symptoms in clinic or at discharge.",
+    tags: ["depression", "mental health", "screening", "psych"],
+    fields: [
+      { "kind": "select", "id": "q1", "label": "1. Little interest or pleasure in doing things", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
+      },
+      { "value": "1",
+        "label": "1 — Several days"
+      },
+      { "value": "2",
+        "label": "2 — More than half the days"
+      },
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "bun",
-    "label": "Urea / BUN",
-    "min": 1,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "18"
-  },
-  {
-    "kind": "select",
-    "id": "bunUnit",
-    "label": "Urea units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "BUN mg/dL"
+    ] },
+      { "kind": "select", "id": "q2", "label": "2. Feeling down, depressed or hopeless", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "mmol",
-        "label": "Urea mmol/L"
+      { "value": "1",
+        "label": "1 — Several days"
+      },
+      { "value": "2",
+        "label": "2 — More than half the days"
+      },
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "measuredOsm",
-    "label": "Measured osmolality (optional)",
-    "unit": "mOsm/kg",
-    "min": 200,
-    "max": 400,
-    "required": false,
-    "helpText": "Leave blank if not measured"
-  }
-], outputLabel: "Calculated osmolality", outputUnit: "mOsm/kg",  popular: false),
-  CalculatorMeta(id: "osmolargap", name: "Osmolar Gap", abbr: "Osm gap", category: CalculatorCategoryId.renal, description: """Measured − calculated osmolality, with ethanol adjustment and toxic-alcohol thresholds.""", useCase: """Toxic alcohol ingestion screening (methanol / ethylene glycol).""", tags: ["toxicology", "osm", "ingestion", "methanol"], searchAliases: ["osm gap", "osmgap", "osmolar gap", "toxic alcohol", "methanol", "ethylene glycol", "measured osmolality"], fields: [
-  {
-    "kind": "number",
-    "id": "measuredOsm",
-    "label": "Measured osmolality",
-    "unit": "mOsm/kg",
-    "min": 200,
-    "max": 500,
-    "placeholder": "310",
-    "helpText": "Freezing-point osmometer — vapour-pressure methods miss alcohols."
-  },
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Sodium",
-    "unit": "mEq/L",
-    "min": 100,
-    "max": 180,
-    "placeholder": "140"
-  },
-  {
-    "kind": "number",
-    "id": "glucose",
-    "label": "Glucose",
-    "min": 20,
-    "max": 2000,
-    "step": 1,
-    "placeholder": "90"
-  },
-  {
-    "kind": "select",
-    "id": "gluUnit",
-    "label": "Glucose units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "mg/dL"
+    ] },
+      { "kind": "select", "id": "q3", "label": "3. Trouble falling/staying asleep, or sleeping too much", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "mmol",
-        "label": "mmol/L"
+      { "value": "1",
+        "label": "1 — Several days"
+      },
+      { "value": "2",
+        "label": "2 — More than half the days"
+      },
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "bun",
-    "label": "Urea / BUN",
-    "min": 1,
-    "max": 300,
-    "step": 0.1,
-    "placeholder": "14"
-  },
-  {
-    "kind": "select",
-    "id": "bunUnit",
-    "label": "Urea units",
-    "options": [
-      {
-        "value": "mgdl",
-        "label": "BUN mg/dL"
+    ] },
+      { "kind": "select", "id": "q4", "label": "4. Feeling tired or having little energy", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "mmol",
-        "label": "Urea mmol/L"
+      { "value": "1",
+        "label": "1 — Several days"
+      },
+      { "value": "2",
+        "label": "2 — More than half the days"
+      },
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "ethanol",
-    "label": "Ethanol (optional)",
-    "unit": "mg/dL",
-    "min": 0,
-    "max": 500,
-    "required": false,
-    "placeholder": "0",
-    "helpText": "Enter if measured — adjusts the expected osmolality (÷ 3.7)."
-  }
-], outputLabel: "Osmolar gap", outputUnit: "mOsm/kg", reference: """Smithline & Gardner 1976; Purssell 2011 (ethanol coefficient 3.7)""", popular: true),
-  CalculatorMeta(id: "wellsdvt", name: "Wells Score — DVT",  category: CalculatorCategoryId.pulmonary, description: """Pre-test probability of lower-limb deep vein thrombosis.""", useCase: """Suspected DVT — decide D-dimer vs duplex ultrasound.""", tags: ["dvt", "thrombosis", "vte"],  fields: [
-  {
-    "kind": "checkbox",
-    "id": "cancer",
-    "label": "Active cancer (treatment within 6 months or palliation)",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "paralysis",
-    "label": "Paralysis / recent lower-limb cast immobilisation",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "bedridden",
-    "label": "Bedridden ≥ 3 days or major surgery within 12 weeks",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "tenderness",
-    "label": "Localised tenderness along deep venous system",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "swollenleg",
-    "label": "Entire leg swollen",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "calf",
-    "label": "Calf swelling > 3 cm compared with other leg",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "edema",
-    "label": "Pitting oedema confined to symptomatic leg",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "veins",
-    "label": "Collateral (non-varicose) superficial veins",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "prevdvt",
-    "label": "Previously documented DVT",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "altdx",
-    "label": "Alternative diagnosis at least as likely (−2)",
-    "points": -2
-  }
-], outputLabel: "Wells DVT",  reference: """Wells et al, Lancet 1997 / NEJM 2003""", popular: false),
-  CalculatorMeta(id: "wellspe", name: "Wells Score — PE",  category: CalculatorCategoryId.pulmonary, description: """Pre-test probability of pulmonary embolism (3-tier model).""", useCase: """Suspected PE — guides D-dimer vs CT pulmonary angiography.""", tags: ["pe", "embolism", "vte"],  fields: [
-  {
-    "kind": "checkbox",
-    "id": "dvtSigns",
-    "label": "Clinical signs/symptoms of DVT",
-    "points": 3
-  },
-  {
-    "kind": "checkbox",
-    "id": "peLikely",
-    "label": "PE is #1 diagnosis or equally likely",
-    "points": 3
-  },
-  {
-    "kind": "checkbox",
-    "id": "hr",
-    "label": "Heart rate > 100 bpm",
-    "points": 1.5
-  },
-  {
-    "kind": "checkbox",
-    "id": "immobil",
-    "label": "Immobilisation ≥ 3 days or surgery within 4 weeks",
-    "points": 1.5
-  },
-  {
-    "kind": "checkbox",
-    "id": "prevvte",
-    "label": "Previous objectively diagnosed DVT / PE",
-    "points": 1.5
-  },
-  {
-    "kind": "checkbox",
-    "id": "hemoptysis",
-    "label": "Haemoptysis",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "malignancy",
-    "label": "Malignancy (receiving treatment, treated < 6 months, or palliative)",
-    "points": 1
-  }
-], outputLabel: "Wells PE",  reference: """Wells et al, Ann Intern Med 2001""", popular: true),
-  CalculatorMeta(id: "curb65", name: "CURB-65 Score",  category: CalculatorCategoryId.pulmonary, description: """Community-acquired pneumonia severity — site-of-care and mortality risk.""", useCase: """CAP admission vs outpatient management decision.""", tags: ["cap", "pneumonia", "severity"], searchAliases: ["curb", "curb 65", "cap severity", "community acquired pneumonia"], fields: [
-  {
-    "kind": "checkbox",
-    "id": "confusion",
-    "label": "Confusion (new disorientation)",
-    "points": 1
-  },
-  {
-    "kind": "number",
-    "id": "urea",
-    "label": "Blood urea / BUN",
-    "min": 0.1,
-    "max": 400,
-    "step": 0.1,
-    "placeholder": "6"
-  },
-  {
-    "kind": "select",
-    "id": "ureaUnit",
-    "label": "Urea units",
-    "options": [
-      {
-        "value": "mmol",
-        "label": "Urea mmol/L"
+    ] },
+      { "kind": "select", "id": "q5", "label": "5. Poor appetite or overeating", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "mgdl",
-        "label": "BUN mg/dL"
+      { "value": "1",
+        "label": "1 — Several days"
+      },
+      { "value": "2",
+        "label": "2 — More than half the days"
+      },
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "rr",
-    "label": "Respiratory rate",
-    "unit": "/min",
-    "min": 8,
-    "max": 80,
-    "placeholder": "24"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic BP",
-    "unit": "mmHg",
-    "min": 50,
-    "max": 250,
-    "placeholder": "95"
-  },
-  {
-    "kind": "number",
-    "id": "dbp",
-    "label": "Diastolic BP",
-    "unit": "mmHg",
-    "min": 20,
-    "max": 150,
-    "placeholder": "55"
-  },
-  {
-    "kind": "checkbox",
-    "id": "age65",
-    "label": "Age ≥ 65 years",
-    "points": 1
-  }
-], outputLabel: "CURB-65",  reference: """Lim et al, Thorax 2003""", popular: false),
-  CalculatorMeta(id: "centor", name: "Centor / McIsaac Score",  category: CalculatorCategoryId.pulmonary, description: """Probability of Group A Streptococcal pharyngitis — guides testing and empiric therapy.""", useCase: """Sore throat triage in adults and children.""", tags: ["strep", "pharyngitis", "sore throat", "gas"],  fields: [
-  {
-    "kind": "checkbox",
-    "id": "fever",
-    "label": "Fever > 38 °C",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "nodes",
-    "label": "Tender anterior cervical lymphadenopathy",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "tonsils",
-    "label": "Tonsillar swelling or exudate",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "nocough",
-    "label": "Absence of cough",
-    "points": 1
-  },
-  {
-    "kind": "select",
-    "id": "age",
-    "label": "Age band (McIsaac modification)",
-    "options": [
-      {
-        "value": "3_14",
-        "label": "3 – 14 years (+1)"
+    ] },
+      { "kind": "select", "id": "q6", "label": "6. Feeling bad about yourself (failure, letting people down)", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "15_44",
-        "label": "15 – 44 years (0)"
+      { "value": "1",
+        "label": "1 — Several days"
       },
-      {
-        "value": "ge45",
-        "label": "≥ 45 years (−1)"
+      { "value": "2",
+        "label": "2 — More than half the days"
+      },
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  }
-], outputLabel: "Centor/McIsaac",  reference: """McIsaac et al, CMAJ 1998""", popular: false),
-  CalculatorMeta(id: "meldna", name: "MELD-Na Score",  category: CalculatorCategoryId.gastro, description: """Liver transplant priority & 3-month mortality in end-stage liver disease.""", useCase: """Cirrhosis severity, transplant listing, TIPS decisions.""", tags: ["cirrhosis", "liver", "transplant", "meld"], searchAliases: ["meld", "meld na", "liver transplant priority", "cirrhosis mortality"], fields: [
-  {
-    "kind": "number",
-    "id": "bili",
-    "label": "Total bilirubin",
-    "unit": "mg/dL",
-    "min": 0.1,
-    "max": 60,
-    "step": 0.1,
-    "placeholder": "2.0"
-  },
-  {
-    "kind": "number",
-    "id": "inr",
-    "label": "INR",
-    "min": 0.5,
-    "max": 10,
-    "step": 0.01,
-    "placeholder": "1.4"
-  },
-  {
-    "kind": "number",
-    "id": "cr",
-    "label": "Creatinine",
-    "unit": "mg/dL",
-    "min": 0.1,
-    "max": 12,
-    "step": 0.1,
-    "placeholder": "1.2"
-  },
-  {
-    "kind": "number",
-    "id": "na",
-    "label": "Sodium",
-    "unit": "mEq/L",
-    "min": 110,
-    "max": 150,
-    "placeholder": "134"
-  },
-  {
-    "kind": "checkbox",
-    "id": "dialysis",
-    "label": "Dialysis ≥ 2 sessions or CRRT ≥ 24 h in past week (Cr = 4.0)"
-  }
-], outputLabel: "MELD-Na",  reference: """Kim et al, NEJM 2008; OPTN policy""", popular: false),
-  CalculatorMeta(id: "alvarado", name: "Alvarado Score",  category: CalculatorCategoryId.gastro, description: """Probability of acute appendicitis from history, exam and laboratory findings.""", useCase: """Right lower quadrant pain triage — imaging vs surgical referral.""", tags: ["appendicitis", "surgery", "rlq"],  fields: [
-  {
-    "kind": "checkbox",
-    "id": "migration",
-    "label": "Pain migrated to right lower quadrant",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "anorexia",
-    "label": "Anorexia",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "nausea",
-    "label": "Nausea / vomiting",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "tenderness",
-    "label": "Tenderness in right lower quadrant",
-    "points": 2
-  },
-  {
-    "kind": "checkbox",
-    "id": "rebound",
-    "label": "Rebound tenderness",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "fever",
-    "label": "Fever ≥ 37.3 °C",
-    "points": 1
-  },
-  {
-    "kind": "checkbox",
-    "id": "leuko",
-    "label": "Leucocytosis ≥ 10 ×10⁹/L",
-    "points": 2
-  },
-  {
-    "kind": "checkbox",
-    "id": "shift",
-    "label": "Neutrophil left shift > 75%",
-    "points": 1
-  }
-], outputLabel: "Alvarado",  reference: """Alvarado, Ann Emerg Med 1986""", popular: false),
-  CalculatorMeta(id: "gcs", name: "Glasgow Coma Scale (GCS)", abbr: "GCS", category: CalculatorCategoryId.emergency, description: """Consciousness level from eye, verbal and motor responses — with coma severity bands and airway guidance.""", useCase: """Head injury triage, poisoning, encephalopathy monitoring — serial scores beat single values.""", tags: ["neuro", "coma", "head injury", "consciousness"],  fields: [
-  {
-    "kind": "select",
-    "id": "eye",
-    "label": "Eye opening (E)",
-    "options": [
-      {
-        "value": "4",
-        "label": "4 — Spontaneous"
+    ] },
+      { "kind": "select", "id": "q7", "label": "7. Trouble concentrating (reading, television)", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "3",
-        "label": "3 — To speech"
+      { "value": "1",
+        "label": "1 — Several days"
       },
-      {
-        "value": "2",
-        "label": "2 — To pain"
+      { "value": "2",
+        "label": "2 — More than half the days"
       },
-      {
-        "value": "1",
-        "label": "1 — None"
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "verbal",
-    "label": "Verbal response (V)",
-    "options": [
-      {
-        "value": "5",
-        "label": "5 — Oriented"
+    ] },
+      { "kind": "select", "id": "q8", "label": "8. Moving/speaking slowly, or restless (noticed by others)", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "4",
-        "label": "4 — Confused conversation"
+      { "value": "1",
+        "label": "1 — Several days"
       },
-      {
-        "value": "3",
-        "label": "3 — Inappropriate words"
+      { "value": "2",
+        "label": "2 — More than half the days"
       },
-      {
-        "value": "2",
-        "label": "2 — Incomprehensible sounds"
-      },
-      {
-        "value": "1",
-        "label": "1 — None"
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "motor",
-    "label": "Motor response (M)",
-    "options": [
-      {
-        "value": "6",
-        "label": "6 — Obeys commands"
+    ] },
+      { "kind": "select", "id": "q9", "label": "9. Thoughts that you would be better off dead, or of hurting yourself", "options": [
+      { "value": "0",
+        "label": "0 — Not at all"
       },
-      {
-        "value": "5",
-        "label": "5 — Localises to pain"
+      { "value": "1",
+        "label": "1 — Several days"
       },
-      {
-        "value": "4",
-        "label": "4 — Withdraws from pain"
+      { "value": "2",
+        "label": "2 — More than half the days"
       },
-      {
-        "value": "3",
-        "label": "3 — Abnormal flexion (decorticate)"
-      },
-      {
-        "value": "2",
-        "label": "2 — Abnormal extension (decerebrate)"
-      },
-      {
-        "value": "1",
-        "label": "1 — None"
+      { "value": "3",
+        "label": "3 — Nearly every day"
       }
-    ]
-  }
-], outputLabel: "GCS",  reference: """Teasdale & Jennett, Lancet 1974""", popular: true),
-  CalculatorMeta(id: "news2", name: "NEWS2 (National Early Warning Score 2)", abbr: "NEWS2", category: CalculatorCategoryId.emergency, description: """Seven-parameter early-warning score with the RCP escalation ladder — from routine ward monitoring to emergency critical-care review.""", useCase: """Ward track-and-trigger monitoring; spotting deterioration before the arrest call.""", tags: ["early warning", "deterioration", "vitals", "monitoring", "triage"], searchAliases: ["news", "early warning", "track and trigger", "deterioration score"], fields: [
-  {
-    "kind": "number",
-    "id": "rr",
-    "label": "Respiratory rate",
-    "unit": "/min",
-    "min": 4,
-    "max": 60,
-    "placeholder": "16"
-  },
-  {
-    "kind": "number",
-    "id": "spo2",
-    "label": "SpO₂ (Scale 1)",
-    "unit": "%",
-    "min": 50,
-    "max": 100,
-    "placeholder": "97"
-  },
-  {
-    "kind": "select",
-    "id": "o2",
-    "label": "Supplemental oxygen",
-    "options": [
-      {
-        "value": "no",
-        "label": "No"
+    ] },
+    ],
+    outputLabel: "PHQ-9",
+    reference: "Kroenke et al, J Gen Intern Med 2001",
+    popular: true,
+  ),
+
+  /* ----------------------- PAEDIATRICS ----------------------- */
+  CalculatorMeta(id: "pedsweight",
+    name: "Paediatric Weight Estimation",
+    category: CalculatorCategoryId.paediatrics,
+    description: "Estimated weight from age using APLS, Luscombe-Owens and infant formulas.",
+    useCase: "Emergency weight estimation when actual weight unavailable.",
+    tags: ["weight", "estimation", "apls", "resus"],
+    fields: [
+      { "kind": "number", "id": "years", "label": "Age (whole years)", "unit": "years", "min": 0, "max": 16, "placeholder": "4" },
+      { "kind": "number", "id": "months", "label": "Extra months", "unit": "months (0–11)", "min": 0, "max": 11, "required": false, "placeholder": "0" },
+    ],
+    outputLabel: "Estimated weight",
+    outputUnit: "kg",
+  ),
+  CalculatorMeta(id: "apgar",
+    name: "APGAR Score",
+    category: CalculatorCategoryId.paediatrics,
+    description: "Newborn condition at 1 / 5 / 10 minutes — resuscitation guidance from five signs.",
+    useCase: "Routine newborn assessment; repeat at 5 min when 1-min score is low.",
+    tags: ["neonate", "newborn", "delivery", "resuscitation"],
+    fields: [
+      { "kind": "select", "id": "appearance", "label": "Appearance (colour)",
+        "options": [
+          { "value": "2", "label": "2 — Completely pink" },
+          { "value": "1", "label": "1 — Blue extremities (acrocyanosis)" },
+          { "value": "0", "label": "0 — Pale or blue all over" },
+        ],
       },
-      {
-        "value": "yes",
-        "label": "Yes — on O₂"
+      { "kind": "select", "id": "pulse", "label": "Pulse",
+        "options": [
+          { "value": "2", "label": "2 — ≥ 100 bpm" },
+          { "value": "1", "label": "1 — < 100 bpm" },
+          { "value": "0", "label": "0 — Absent" },
+        ],
+      },
+      { "kind": "select", "id": "grimace", "label": "Grimace (reflex irritability)",
+        "options": [
+          { "value": "2", "label": "2 — Cry, cough or sneeze" },
+          { "value": "1", "label": "1 — Grimace only" },
+          { "value": "0", "label": "0 — No response" },
+        ],
+      },
+      { "kind": "select", "id": "activity", "label": "Activity (muscle tone)",
+        "options": [
+          { "value": "2", "label": "2 — Active movement" },
+          { "value": "1", "label": "1 — Some flexion" },
+          { "value": "0", "label": "0 — Limp / floppy" },
+        ],
+      },
+      { "kind": "select", "id": "respiration", "label": "Respiration",
+        "options": [
+          { "value": "2", "label": "2 — Strong cry, regular breathing" },
+          { "value": "1", "label": "1 — Slow, irregular, weak cry" },
+          { "value": "0", "label": "0 — Absent breathing" },
+        ],
+      },
+    ],
+    outputLabel: "APGAR",
+    reference: "Apgar, Curr Res Anesth Analg 1953",
+    popular: true,
+  ),
+  CalculatorMeta(id: "pedsett",
+    name: "Paediatric ETT Size & Depth",
+    searchAliases: ["ett size", "endotracheal tube", "tube depth", "airway sizing", "cuffed uncuffed"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "Cuffed/uncuffed endotracheal tube ID, oral insertion depth and suction catheter size.",
+    useCase: "Paediatric intubation preparation and bed-side checks.",
+    tags: ["airway", "ett", "intubation", "resus"],
+    fields: [
+      { "kind": "number", "id": "years", "label": "Age", "unit": "years", "min": 0, "max": 18, "step": 0.5, "placeholder": "4" },
+    ],
+    outputLabel: "Uncuffed ETT (ID)",
+    outputUnit: "mm",
+    reference: "APLS / PALS age-based formulas",
+  ),
+  CalculatorMeta(id: "pedgcs",
+    name: "Paediatric Glasgow Coma Scale",
+    searchAliases: ["pediatric gcs", "pgcs", "children gcs", "kids coma scale", "preverbal gcs"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "GCS with age-adapted verbal anchors (pre-verbal infants to school-age children) — total 3–15.",
+    useCase: "Neurological assessment of infants and young children after injury or illness.",
+    tags: ["coma", "neuro", "trauma", "paediatrics"],
+    fields: [
+      { "kind": "select", "id": "ageband", "label": "Age band (sets verbal anchors)", "options": [
+        { "value": "0", "label": "0 – 23 months (pre-verbal)" },
+        { "value": "2", "label": "2 – 5 years (verbal)" },
+        { "value": "5", "label": "> 5 years (adult wording)" },
+      ] },
+      { "kind": "select", "id": "eyes", "label": "Eye opening", "options": [
+        { "value": "4", "label": "4 — Spontaneous" },
+        { "value": "3", "label": "3 — To speech / sound" },
+        { "value": "2", "label": "2 — To pressure" },
+        { "value": "1", "label": "1 — None" },
+      ] },
+      { "kind": "select", "id": "verbal", "label": "Verbal response (pick the option matching the child's age band)", "options": [
+        { "value": "5", "label": "5 — Coos/babbles · appropriate words · oriented" },
+        { "value": "4", "label": "4 — Irritable cry · inappropriate words · confused" },
+        { "value": "3", "label": "3 — Cries to pain · cries · persistent inappropriate words" },
+        { "value": "2", "label": "2 — Moans to pain · incomprehensible sounds" },
+        { "value": "1", "label": "1 — None" },
+      ] },
+      { "kind": "select", "id": "motor", "label": "Motor response", "options": [
+        { "value": "6", "label": "6 — Obeys commands / normal spontaneous movement" },
+        { "value": "5", "label": "5 — Localises to painful stimulus" },
+        { "value": "4", "label": "4 — Withdraws from pain" },
+        { "value": "3", "label": "3 — Flexion to pain (decorticate)" },
+        { "value": "2", "label": "2 — Extension to pain (decerebrate)" },
+        { "value": "1", "label": "1 — None" },
+      ] },
+    ],
+    outputLabel: "Paediatric GCS",
+    reference: "James et al, Lancet 1982 (paediatric modification)",
+  ),
+  CalculatorMeta(id: "westley",
+    name: "Westley Croup Score",
+    searchAliases: ["croup score", "westley", "laryngotracheobronchitis", "stridor score"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "Five-sign croup severity score (0–17) — stridor, retractions, air entry, cyanosis and consciousness.",
+    useCase: "Child with barking cough and stridor — severity grading and disposition.",
+    tags: ["croup", "airway", "respiratory", "paediatrics"],
+    fields: [
+      { "kind": "select", "id": "stridor", "label": "Stridor", "options": [
+        { "value": "0", "label": "0 — None" },
+        { "value": "1", "label": "1 — With agitation" },
+        { "value": "2", "label": "2 — At rest" },
+      ] },
+      { "kind": "select", "id": "retractions", "label": "Retractions", "options": [
+        { "value": "0", "label": "0 — None" },
+        { "value": "1", "label": "1 — Mild" },
+        { "value": "2", "label": "2 — Moderate" },
+        { "value": "3", "label": "3 — Severe" },
+      ] },
+      { "kind": "select", "id": "airentry", "label": "Air entry", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "1", "label": "1 — Decreased" },
+        { "value": "2", "label": "2 — Markedly decreased" },
+      ] },
+      { "kind": "select", "id": "cyanosis", "label": "Cyanosis", "options": [
+        { "value": "0", "label": "0 — None" },
+        { "value": "4", "label": "4 — With agitation" },
+        { "value": "5", "label": "5 — At rest" },
+      ] },
+      { "kind": "select", "id": "loc", "label": "Level of consciousness", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "5", "label": "5 — Altered (drowsy / disoriented)" },
+      ] },
+    ],
+    outputLabel: "Westley score",
+    reference: "Westley et al, Am J Dis Child 1981",
+  ),
+  CalculatorMeta(id: "pram",
+    name: "PRAM — Paediatric Asthma Score",
+    searchAliases: ["pram", "asthma score", "pediatric asthma", "asthma clinical score", "wheeze score"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "12-point asthma exacerbation score (suprasternal/scalene work, air entry, wheeze, SpO₂) with treatment ladder.",
+    useCase: "Child with an asthma attack — severity grading and escalation decisions.",
+    tags: ["asthma", "respiratory", "paediatrics", "emergency"],
+    fields: [
+      { "kind": "select", "id": "suprasternal", "label": "Suprasternal indrawing (tracheal tug)", "options": [
+        { "value": "0", "label": "0 — Absent" },
+        { "value": "2", "label": "2 — Present" },
+      ] },
+      { "kind": "select", "id": "scalene", "label": "Scalene retractions (accessory muscles)", "options": [
+        { "value": "0", "label": "0 — Absent" },
+        { "value": "2", "label": "2 — Present" },
+      ] },
+      { "kind": "select", "id": "wheeze", "label": "Wheezing (worst lung field)", "options": [
+        { "value": "0", "label": "0 — Absent" },
+        { "value": "1", "label": "1 — Expiratory only" },
+        { "value": "2", "label": "2 — Inspiratory and expiratory" },
+        { "value": "3", "label": "3 — Audible without stethoscope / silent chest with minimal air entry" },
+      ] },
+      { "kind": "select", "id": "airentry", "label": "Air entry", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "1", "label": "1 — Decreased at bases" },
+        { "value": "2", "label": "2 — Widespread decrease" },
+        { "value": "3", "label": "3 — Absent / minimal" },
+      ] },
+      { "kind": "select", "id": "spo2", "label": "SpO₂ in room air", "options": [
+        { "value": "0", "label": "0 — ≥ 94 %" },
+        { "value": "1", "label": "1 — 90 – 93 %" },
+        { "value": "2", "label": "2 — ≤ 89 %" },
+      ] },
+    ],
+    outputLabel: "PRAM",
+    reference: "Chalut 2000 / Ducharme 2008; table per WHO & Alberta Health Services adaptation",
+  ),
+  CalculatorMeta(id: "cds",
+    name: "Clinical Dehydration Scale",
+    searchAliases: ["dehydration scale", "cds score", "gorelick", "pediatric dehydration", "ors"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "Four-sign dehydration scale for young children (0–8) — appearance, eyes, mucous membranes, tears.",
+    useCase: "Child with vomiting/diarrhoea — dehydration grading and rehydration route.",
+    tags: ["dehydration", "gastroenteritis", "paediatrics", "fluids"],
+    fields: [
+      { "kind": "select", "id": "appearance", "label": "General appearance", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "1", "label": "1 — Thirsty, restless or lethargic but irritable when touched" },
+        { "value": "2", "label": "2 — Drowsy, limp, cold, mottled or difficult to rouse" },
+      ] },
+      { "kind": "select", "id": "eyes", "label": "Eyes", "options": [
+        { "value": "0", "label": "0 — Normal" },
+        { "value": "1", "label": "1 — Slightly sunken" },
+        { "value": "2", "label": "2 — Very sunken" },
+      ] },
+      { "kind": "select", "id": "mucous", "label": "Mucous membranes (tongue)", "options": [
+        { "value": "0", "label": "0 — Moist" },
+        { "value": "1", "label": "1 — Dry" },
+        { "value": "2", "label": "2 — Very dry" },
+      ] },
+      { "kind": "select", "id": "tears", "label": "Tears during crying", "options": [
+        { "value": "0", "label": "0 — Present" },
+        { "value": "1", "label": "1 — Decreased" },
+        { "value": "2", "label": "2 — Absent" },
+      ] },
+    ],
+    outputLabel: "Dehydration scale",
+    reference: "Pringle et al, CMAJ Open 2011; Freedman et al, Pediatrics 2012",
+  ),
+  CalculatorMeta(id: "fluiddeficit",
+    name: "Paediatric Fluid Deficit",
+    searchAliases: ["fluid deficit", "rehydration", "dehydration fluid", "ors volume", "deficit replacement"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "Fluid deficit volume from percent dehydration and weight, with 24-hour replacement schedule and maintenance.",
+    useCase: "Planning IV or oral rehydration volumes for a dehydrated child.",
+    tags: ["fluids", "dehydration", "rehydration", "paediatrics"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Body weight", "unit": "kg", "min": 1, "max": 100, "placeholder": "12" },
+      { "kind": "select", "id": "percent", "label": "Estimated dehydration", "options": [
+        { "value": "5", "label": "Mild — 5 % deficit" },
+        { "value": "10", "label": "Moderate — 10 % deficit" },
+        { "value": "15", "label": "Severe — 15 % deficit" },
+      ] },
+    ],
+    outputLabel: "Fluid deficit",
+    outputUnit: "mL",
+    reference: "Deficit mL = % dehydration × weight × 10; Holliday–Segar maintenance",
+  ),
+  CalculatorMeta(id: "bilirubin",
+    name: "Neonatal Bilirubin — Phototherapy (AAP 2022)",
+    searchAliases: ["jaundice", "bilirubin", "phototherapy", "tsb", "newborn jaundice", "exchange transfusion"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "Hour-specific phototherapy and exchange thresholds for infants ≥ 35 weeks — AAP 2022 estimates (interpolated).",
+    useCase: "Newborn with jaundice — does the total bilirubin cross the phototherapy or exchange line?",
+    tags: ["neonate", "jaundice", "bilirubin", "phototherapy"],
+    fields: [
+      { "kind": "number", "id": "ga", "label": "Gestational age at birth", "unit": "weeks", "min": 35, "max": 43, "placeholder": "39" },
+      { "kind": "number", "id": "hours", "label": "Chronological age", "unit": "hours", "min": 0, "max": 336, "placeholder": "48" },
+      { "kind": "number", "id": "tsb", "label": "Total serum bilirubin (TSB)", "unit": "mg/dL", "min": 0.1, "max": 45, "step": 0.1, "placeholder": "16" },
+      { "kind": "checkbox", "id": "risk", "label": "Neurotoxicity risk factor (haemolysis / G6PD, sepsis, instability, albumin < 3 g/dL)" },
+    ],
+    outputLabel: "Bilirubin action",
+    reference: "Kemper et al, Pediatrics 2022 (AAP) — approximate thresholds",
+    popular: true,
+  ),
+  CalculatorMeta(id: "pedvitals",
+    name: "Paediatric Vitals & Hypotension Cutoff",
+    searchAliases: ["pediatric vitals", "normal vitals children", "hypotension age", "pals vitals", "blood pressure child"],
+    category: CalculatorCategoryId.paediatrics,
+    description: "Age-based PALS reference ranges for heart rate, respiratory rate and blood pressure with the hypotension threshold.",
+    useCase: "Bedside check — are this child's vital signs normal for age, and what SBP defines shock?",
+    tags: ["vitals", "reference", "pals", "paediatrics"],
+    fields: [
+      { "kind": "number", "id": "years", "label": "Age (whole years)", "unit": "years", "min": 0, "max": 18, "placeholder": "4" },
+      { "kind": "number", "id": "months", "label": "Extra months", "unit": "months (0–11)", "min": 0, "max": 11, "required": false, "placeholder": "0" },
+    ],
+    outputLabel: "Hypotension cutoff (SBP)",
+    outputUnit: "mmHg",
+    reference: "PALS 2015 reference ranges (PedsCases chart)",
+  ),
+
+  /* ------------------------- OBSTETRICS & GYNAECOLOGY ------------------------- */
+
+  CalculatorMeta(id: "edd",
+    name: "Pregnancy Dating — Naegele EDD & Gestational Age",
+    searchAliases: ["due date", "naegele", "edd", "gestational age", "lmp", "pregnancy dating", "confinement", "trimester"],
+    category: CalculatorCategoryId.obg,
+    description: "Estimated due date and current gestational age from the last menstrual period, with cycle-length adjustment.",
+    useCase: "Pregnancy dating at booking or any prenatal visit when an early ultrasound is unavailable.",
+    tags: ["pregnancy", "dating", "obstetrics", "antenatal"],
+    fields: [
+      { "kind": "number", "id": "lmpYear", "label": "LMP — year", "unit": "YYYY", "min": 2000, "max": 2035, "placeholder": "2025" },
+      { "kind": "number", "id": "lmpMonth", "label": "LMP — month", "unit": "1–12", "min": 1, "max": 12, "placeholder": "6" },
+      { "kind": "number", "id": "lmpDay", "label": "LMP — day", "unit": "1–31", "min": 1, "max": 31, "placeholder": "15" },
+      { "kind": "number", "id": "cycle", "label": "Usual cycle length", "unit": "days (optional)", "min": 20, "max": 45, "required": false, "placeholder": "28", "helpText": "Defaults to 28 days; longer cycles shift the EDD later, shorter earlier." },
+    ],
+    outputLabel: "Gestational age",
+    reference: "Naegele's rule (LMP + 280 days); ACOG dating criteria",
+    popular: true,
+  ),
+  CalculatorMeta(id: "crl",
+    name: "Gestational Age from CRL (Robinson–Fleming)",
+    searchAliases: ["crl", "crown rump length", "ultrasound dating", "scan dating", "robinson fleming", "first trimester dating"],
+    category: CalculatorCategoryId.obg,
+    description: "First-trimester gestational age from crown–rump length, with EDD projection from the scan date.",
+    useCase: "Dating a pregnancy from an early ultrasound before 9+6 weeks (CRL 10–84 mm).",
+    tags: ["pregnancy", "ultrasound", "dating", "obstetrics"],
+    fields: [
+      { "kind": "number", "id": "crl", "label": "Crown–rump length", "unit": "mm", "min": 10, "max": 84, "step": 0.1, "placeholder": "35" },
+      { "kind": "number", "id": "scanYear", "label": "Scan date — year (optional)", "unit": "YYYY", "min": 2000, "max": 2035, "required": false, "placeholder": "2025" },
+      { "kind": "number", "id": "scanMonth", "label": "Scan date — month", "unit": "1–12", "min": 1, "max": 12, "required": false, "placeholder": "6" },
+      { "kind": "number", "id": "scanDay", "label": "Scan date — day", "unit": "1–31", "min": 1, "max": 31, "required": false, "placeholder": "15" },
+    ],
+    outputLabel: "Gestational age",
+    reference: "Robinson & Fleming 1975; Verburg 2008 variant shown as secondary",
+    popular: true,
+  ),
+  CalculatorMeta(id: "bishop",
+    name: "Bishop Score",
+    searchAliases: ["bishop", "induction", "cervical ripening", "favourable cervix", "labor induction", "preinduction score"],
+    category: CalculatorCategoryId.obg,
+    description: "Cervical readiness score (0–13) from dilation, effacement, station, consistency and position — predicts induction success.",
+    useCase: "Deciding between cervical ripening and direct oxytocin induction, and counselling on vaginal delivery odds.",
+    tags: ["labour", "induction", "obstetrics", "cervix"],
+    fields: [
+      { "kind": "select", "id": "dilation", "label": "Cervical dilation", "options": [
+        { "value": "0", "label": "0 cm — closed" },
+        { "value": "1", "label": "1–2 cm" },
+        { "value": "2", "label": "3–4 cm" },
+        { "value": "3", "label": "5–6 cm" },
+      ] },
+      { "kind": "select", "id": "effacement", "label": "Cervical effacement", "options": [
+        { "value": "0", "label": "0–30 %" },
+        { "value": "1", "label": "40–50 %" },
+        { "value": "2", "label": "60–70 %" },
+        { "value": "3", "label": "≥ 80 %" },
+      ] },
+      { "kind": "select", "id": "station", "label": "Fetal station", "options": [
+        { "value": "0", "label": "−3" },
+        { "value": "1", "label": "−2" },
+        { "value": "2", "label": "−1 / 0" },
+        { "value": "3", "label": "+1 / +2" },
+      ] },
+      { "kind": "select", "id": "consistency", "label": "Cervical consistency", "options": [
+        { "value": "0", "label": "Firm" },
+        { "value": "1", "label": "Medium" },
+        { "value": "2", "label": "Soft" },
+      ] },
+      { "kind": "select", "id": "position", "label": "Cervical position", "options": [
+        { "value": "0", "label": "Posterior" },
+        { "value": "1", "label": "Mid" },
+        { "value": "2", "label": "Anterior" },
+      ] },
+    ],
+    outputLabel: "Bishop score",
+    reference: "Bishop 1964; ACOG induction of labour guidance",
+    popular: true,
+  ),
+  CalculatorMeta(id: "iomgain",
+    name: "Pregnancy Weight Gain — IOM Targets",
+    searchAliases: ["pregnancy weight gain", "iom", "gestational weight gain", "weight gain targets", "booking bmi"],
+    category: CalculatorCategoryId.obg,
+    description: "IOM 2009 total and weekly weight-gain targets from pre-pregnancy BMI, with optional on-track check at today's gestation.",
+    useCase: "Antenatal counselling on weight-gain targets and checking progress at any visit.",
+    tags: ["pregnancy", "nutrition", "obstetrics", "weight"],
+    fields: [
+      { "kind": "number", "id": "weight", "label": "Pre-pregnancy weight", "unit": "kg", "min": 30, "max": 250, "step": 0.1, "placeholder": "62" },
+      { "kind": "number", "id": "height", "label": "Height", "unit": "cm", "min": 120, "max": 210, "step": 0.1, "placeholder": "165" },
+      { "kind": "number", "id": "currentWeight", "label": "Current weight (optional)", "unit": "kg", "min": 30, "max": 300, "step": 0.1, "required": false, "placeholder": "70" },
+      { "kind": "number", "id": "currentWeeks", "label": "Current gestation (optional)", "unit": "weeks", "min": 0, "max": 42, "required": false, "placeholder": "28", "helpText": "Enter both current weight and gestation for the on-track check." },
+    ],
+    outputLabel: "Recommended total gain",
+    outputUnit: "kg",
+    reference: "IOM/NRC 2009 gestational weight-gain guidelines",
+  ),
+  CalculatorMeta(id: "fgscore",
+    name: "Ferriman–Gallwey Hirsutism Score",
+    searchAliases: ["ferriman gallwey", "hirsutism", "fg score", "pcos hair", "terminal hair", "androgen excess"],
+    category: CalculatorCategoryId.obg,
+    description: "Modified 9-area terminal-hair scoring (0–36) with the hirsutism cut-off and PCOS work-up prompts.",
+    useCase: "Quantifying hirsutism when evaluating polycystic ovary syndrome or androgen excess.",
+    tags: ["hirsutism", "pcos", "gynaecology", "endocrine"],
+    fields: [
+      { "kind": "select", "id": "lip", "label": "Upper lip", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
+      },
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
+      },
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
+      },
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "temp",
-    "label": "Temperature",
-    "unit": "°C",
-    "min": 30,
-    "max": 43,
-    "step": 0.1,
-    "placeholder": "36.8"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic BP",
-    "unit": "mmHg",
-    "min": 40,
-    "max": 260,
-    "placeholder": "118"
-  },
-  {
-    "kind": "number",
-    "id": "hr",
-    "label": "Heart rate",
-    "unit": "bpm",
-    "min": 20,
-    "max": 220,
-    "placeholder": "78"
-  },
-  {
-    "kind": "select",
-    "id": "cons",
-    "label": "Consciousness level (ACVPU)",
-    "options": [
-      {
-        "value": "A",
-        "label": "A — Alert"
+    ] },
+      { "kind": "select", "id": "chin", "label": "Chin", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "C",
-        "label": "C — New confusion / delirium"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "V",
-        "label": "V — Responds to voice"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
       },
-      {
-        "value": "P",
-        "label": "P — Responds to pain"
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
       },
-      {
-        "value": "U",
-        "label": "U — Unresponsive"
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  }
-], outputLabel: "NEWS2",  reference: """Royal College of Physicians — NEWS2, 2017""", popular: true),
-  CalculatorMeta(id: "qsofa", name: "qSOFA",  category: CalculatorCategoryId.emergency, description: """Rapid bedside sepsis risk screen (respiratory rate, BP, mentation).""", useCase: """Suspected infection — escalation and lactate/culture trigger.""", tags: ["sepsis", "screening", "quick"], searchAliases: ["sofa", "sepsis screen", "bedside sepsis"], fields: [
-  {
-    "kind": "number",
-    "id": "rr",
-    "label": "Respiratory rate",
-    "unit": "/min",
-    "min": 4,
-    "max": 80,
-    "placeholder": "26"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic BP",
-    "unit": "mmHg",
-    "min": 40,
-    "max": 250,
-    "placeholder": "92"
-  },
-  {
-    "kind": "checkbox",
-    "id": "altered",
-    "label": "Altered mentation (GCS < 15)",
-    "points": 1
-  }
-], outputLabel: "qSOFA",  reference: """Singer et al, JAMA 2016 (Sepsis-3)""", popular: false),
-  CalculatorMeta(id: "sofa", name: "SOFA Score (Sequential Organ Failure Assessment)", abbr: "SOFA", category: CalculatorCategoryId.emergency, description: """Six-organ dysfunction score (0–24): an acute rise ≥ 2 with infection defines sepsis (Sepsis-3) and tracks ICU mortality risk.""", useCase: """ICU severity staging, sepsis definition, day-by-day trajectory monitoring.""", tags: ["icu", "sepsis", "organ failure", "mortality", "critical care"], searchAliases: ["sofa", "organ failure", "sepsis-3", "icu mortality", "organ dysfunction"], fields: [
-  {
-    "kind": "number",
-    "id": "pfr",
-    "label": "PaO₂ / FiO₂ ratio",
-    "unit": "mmHg",
-    "min": 20,
-    "max": 600,
-    "helpText": "e.g. PaO₂ 100 mmHg on FiO₂ 0.5 → 200",
-    "placeholder": "400"
-  },
-  {
-    "kind": "checkbox",
-    "id": "mv",
-    "label": "Mechanical ventilation / respiratory support"
-  },
-  {
-    "kind": "number",
-    "id": "plt",
-    "label": "Platelets",
-    "unit": "×10⁹/L",
-    "min": 1,
-    "max": 800,
-    "placeholder": "180"
-  },
-  {
-    "kind": "number",
-    "id": "bili",
-    "label": "Bilirubin",
-    "unit": "mg/dL",
-    "min": 0.1,
-    "max": 60,
-    "step": 0.1,
-    "placeholder": "1.0"
-  },
-  {
-    "kind": "select",
-    "id": "cardio",
-    "label": "Cardiovascular (worst support state)",
-    "options": [
-      {
-        "value": "0",
-        "label": "0 — MAP ≥ 70 mmHg, no vasoactive support"
+    ] },
+      { "kind": "select", "id": "chest", "label": "Chest (upper and between breasts)", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "1",
-        "label": "1 — MAP < 70 mmHg"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "2",
-        "label": "2 — Dopamine ≤ 5 µg/kg/min or dobutamine (any dose)"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
       },
-      {
-        "value": "3",
-        "label": "3 — Dopamine > 5, or epi/norepi ≤ 0.1 µg/kg/min"
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
       },
-      {
-        "value": "4",
-        "label": "4 — Dopamine > 15, or epi/norepi > 0.1 µg/kg/min"
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "number",
-    "id": "gcs",
-    "label": "Glasgow Coma Scale",
-    "min": 3,
-    "max": 15,
-    "placeholder": "15"
-  },
-  {
-    "kind": "number",
-    "id": "creat",
-    "label": "Creatinine",
-    "unit": "mg/dL",
-    "min": 0.1,
-    "max": 20,
-    "step": 0.1,
-    "placeholder": "1.0"
-  }
-], outputLabel: "SOFA",  reference: """Vincent et al, Intensive Care Med 1996; Sepsis-3 (Singer 2016)""", popular: true),
-  CalculatorMeta(id: "sirs", name: "SIRS Criteria",  category: CalculatorCategoryId.emergency, description: """Classic four-criterion inflammatory screen — two or more meets SIRS; pair with infection suspicion and qSOFA/SOFA for sepsis staging.""", useCase: """Sepsis screening in ED/ward; inflammatory response monitoring.""", tags: ["sepsis", "inflammation", "screening", "infection"], searchAliases: ["sirs", "systemic inflammatory response", "sirs score"], fields: [
-  {
-    "kind": "number",
-    "id": "temp",
-    "label": "Temperature",
-    "unit": "°C",
-    "min": 30,
-    "max": 43,
-    "step": 0.1,
-    "placeholder": "38.5"
-  },
-  {
-    "kind": "number",
-    "id": "hr",
-    "label": "Heart rate",
-    "unit": "bpm",
-    "min": 20,
-    "max": 220,
-    "placeholder": "96"
-  },
-  {
-    "kind": "number",
-    "id": "rr",
-    "label": "Respiratory rate",
-    "unit": "/min",
-    "min": 4,
-    "max": 60,
-    "placeholder": "22"
-  },
-  {
-    "kind": "number",
-    "id": "paco2",
-    "label": "PaCO₂",
-    "unit": "mmHg",
-    "min": 10,
-    "max": 120,
-    "required": false,
-    "placeholder": "optional"
-  },
-  {
-    "kind": "number",
-    "id": "wbc",
-    "label": "White cell count",
-    "unit": "×10⁹/L",
-    "min": 0.1,
-    "max": 100,
-    "step": 0.1,
-    "required": false,
-    "placeholder": "optional"
-  },
-  {
-    "kind": "checkbox",
-    "id": "bandForms",
-    "label": "> 10 % immature band forms"
-  }
-], outputLabel: "SIRS criteria met", outputUnit: "of 4", reference: """Bone et al, Chest 1992 (ACCP/SCCM consensus)""", popular: false),
-  CalculatorMeta(id: "shockindex", name: "Shock Index",  category: CalculatorCategoryId.emergency, description: """Heart rate ÷ systolic BP — a sensitive early flag for occult hypovolaemic shock, transfusion triggers and trauma triage.""", useCase: """Haemorrhage and trauma triage; GI bleeding and septic shock monitoring.""", tags: ["shock", "trauma", "haemorrhage", "triage", "vitals"], searchAliases: ["shock index", "hr sbp ratio", "occult shock", "si score"], fields: [
-  {
-    "kind": "number",
-    "id": "hr",
-    "label": "Heart rate",
-    "unit": "bpm",
-    "min": 20,
-    "max": 220,
-    "placeholder": "112"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic BP",
-    "unit": "mmHg",
-    "min": 40,
-    "max": 250,
-    "placeholder": "98"
-  }
-], outputLabel: "Shock index",  reference: """Allgöwer & Buri, 1967""", popular: false),
-  CalculatorMeta(id: "rts", name: "Revised Trauma Score (RTS)",  category: CalculatorCategoryId.emergency, description: """Physiological trauma severity score combining coded GCS, systolic BP and respiratory rate — field triage and outcome prediction.""", useCase: """Prehospital and ED trauma triage; benchmarking against TRISS methodology.""", tags: ["trauma", "triage", "physiology", "scoring"], searchAliases: ["revised trauma score", "trauma triage score", "rts trauma"], fields: [
-  {
-    "kind": "number",
-    "id": "gcs",
-    "label": "GCS total",
-    "min": 3,
-    "max": 15,
-    "placeholder": "14"
-  },
-  {
-    "kind": "number",
-    "id": "sbp",
-    "label": "Systolic BP",
-    "unit": "mmHg",
-    "min": 0,
-    "max": 250,
-    "placeholder": "102"
-  },
-  {
-    "kind": "number",
-    "id": "rr",
-    "label": "Respiratory rate",
-    "unit": "/min",
-    "min": 0,
-    "max": 60,
-    "placeholder": "18"
-  }
-], outputLabel: "RTS",  reference: """Champion et al, J Trauma 1989""", popular: false),
-  CalculatorMeta(id: "parkland", name: "Parkland Formula (Burn Fluid Resuscitation)",  category: CalculatorCategoryId.emergency, description: """24-hour burn resuscitation volume (4 mL × kg × %TBSA) with the half-in-first-8-hours split and hourly rates.""", useCase: """Fluid planning for major burns — adults ≥ 20 % TBSA, children ≥ 10 %.""", tags: ["burns", "fluids", "resuscitation", "trauma"], searchAliases: ["parkland", "burn fluids", "burn resuscitation", "burn fluid calculator", "lactated ringers burn"], fields: [
-  {
-    "kind": "number",
-    "id": "weight",
-    "label": "Weight",
-    "unit": "kg",
-    "min": 1,
-    "max": 300,
-    "placeholder": "70"
-  },
-  {
-    "kind": "number",
-    "id": "tbsa",
-    "label": "Burn surface area (TBSA)",
-    "unit": "%",
-    "min": 1,
-    "max": 100,
-    "placeholder": "25"
-  },
-  {
-    "kind": "number",
-    "id": "hoursSince",
-    "label": "Hours since burn",
-    "unit": "h",
-    "min": 0,
-    "max": 8,
-    "required": false,
-    "step": 0.5,
-    "placeholder": "0",
-    "helpText": "0 = just occurred. The 8-hour clock starts at the time of injury, not at hospital arrival."
-  }
-], outputLabel: "24-h fluid volume", outputUnit: "mL", reference: """Baxter, J Trauma 1974 (Parkland formula)""", popular: true),
-  CalculatorMeta(id: "tbsanines", name: "TBSA — Rule of Nines",  category: CalculatorCategoryId.emergency, description: """Adult or paediatric burn surface area from body-region checkboxes (Wallace rule of nines) with severity bands and resuscitation triggers.""", useCase: """Rapid burn-size estimation at first assessment, before a formal chart.""", tags: ["burns", "tbsa", "rule of nines", "trauma", "assessment"], searchAliases: ["rule of nines", "tbsa", "burn percentage", "wallace rule", "burn area"], fields: [
-  {
-    "kind": "select",
-    "id": "patient",
-    "label": "Patient",
-    "options": [
-      {
-        "value": "adult",
-        "label": "Adult"
+    ] },
+      { "kind": "select", "id": "upabd", "label": "Upper abdomen", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "child",
-        "label": "Child / infant"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
+      },
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
+      },
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "checkbox",
-    "id": "head",
-    "label": "Head & neck"
-  },
-  {
-    "kind": "checkbox",
-    "id": "armR",
-    "label": "Right arm"
-  },
-  {
-    "kind": "checkbox",
-    "id": "armL",
-    "label": "Left arm"
-  },
-  {
-    "kind": "checkbox",
-    "id": "antTrunk",
-    "label": "Anterior trunk"
-  },
-  {
-    "kind": "checkbox",
-    "id": "postTrunk",
-    "label": "Posterior trunk"
-  },
-  {
-    "kind": "checkbox",
-    "id": "legR",
-    "label": "Right leg"
-  },
-  {
-    "kind": "checkbox",
-    "id": "legL",
-    "label": "Left leg"
-  },
-  {
-    "kind": "checkbox",
-    "id": "perineum",
-    "label": "Perineum / genitalia"
-  }
-], outputLabel: "Burn TBSA", outputUnit: "%", reference: """Wallace, Lancet 1951""", popular: false),
-  CalculatorMeta(id: "lundbrowder", name: "Lund & Browder Burn Chart",  category: CalculatorCategoryId.emergency, description: """Age-adjusted burn surface area chart — the head shrinks and the legs grow with age, giving more accurate TBSA than the rule of nines in children.""", useCase: """Definitive burn-size estimation, especially in children under 15 y.""", tags: ["burns", "tbsa", "lund browder", "paediatric", "chart"], searchAliases: ["lund browder", "lund and browder", "burn chart", "paediatric burn tbsa", "age adjusted tbsa"], fields: [
-  {
-    "kind": "number",
-    "id": "age",
-    "label": "Age",
-    "unit": "years",
-    "min": 0,
-    "max": 100,
-    "placeholder": "4"
-  },
-  {
-    "kind": "checkbox",
-    "id": "head",
-    "label": "Head"
-  },
-  {
-    "kind": "checkbox",
-    "id": "neck",
-    "label": "Neck"
-  },
-  {
-    "kind": "checkbox",
-    "id": "antTrunk",
-    "label": "Anterior trunk"
-  },
-  {
-    "kind": "checkbox",
-    "id": "postTrunk",
-    "label": "Posterior trunk"
-  },
-  {
-    "kind": "checkbox",
-    "id": "armR",
-    "label": "Right arm (whole)"
-  },
-  {
-    "kind": "checkbox",
-    "id": "armL",
-    "label": "Left arm (whole)"
-  },
-  {
-    "kind": "checkbox",
-    "id": "legR",
-    "label": "Right leg (whole)"
-  },
-  {
-    "kind": "checkbox",
-    "id": "legL",
-    "label": "Left leg (whole)"
-  },
-  {
-    "kind": "checkbox",
-    "id": "buttocks",
-    "label": "Buttocks (both)"
-  },
-  {
-    "kind": "checkbox",
-    "id": "perineum",
-    "label": "Perineum / genitalia"
-  }
-], outputLabel: "Burn TBSA", outputUnit: "%", reference: """Lund & Browder, Surg Gynecol Obstet 1944""", popular: false),
-  CalculatorMeta(id: "drip", name: "IV Infusion & Drip Rate",  category: CalculatorCategoryId.emergency, description: """Converts volume, time and drop factor into mL/hr and drops/min for gravity sets.""", useCase: """Ward fluid administration, drug infusions without pumps.""", tags: ["infusion", "iv", "fluids", "drip"], searchAliases: ["drip rate", "infusion rate", "ml per hour", "drops per minute", "gravity set"], fields: [
-  {
-    "kind": "number",
-    "id": "volume",
-    "label": "Volume to infuse",
-    "unit": "mL",
-    "min": 1,
-    "max": 5000,
-    "placeholder": "1000"
-  },
-  {
-    "kind": "number",
-    "id": "hours",
-    "label": "Infusion time",
-    "unit": "hours",
-    "min": 0.25,
-    "max": 72,
-    "step": 0.25,
-    "placeholder": "8"
-  },
-  {
-    "kind": "select",
-    "id": "dropFactor",
-    "label": "Drop factor (macrodrip sets)",
-    "options": [
-      {
-        "value": "10",
-        "label": "10 gtt/mL"
+    ] },
+      { "kind": "select", "id": "lowabd", "label": "Lower abdomen (including pubic line)", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "15",
-        "label": "15 gtt/mL"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "20",
-        "label": "20 gtt/mL"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
       },
-      {
-        "value": "60",
-        "label": "60 gtt/mL (microdrip)"
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  }
-], outputLabel: "Rate", outputUnit: "mL/hr",  popular: true),
-  CalculatorMeta(id: "pedsweight", name: "Paediatric Weight Estimation",  category: CalculatorCategoryId.paediatrics, description: """Estimated weight from age using APLS, Luscombe-Owens and infant formulas.""", useCase: """Emergency weight estimation when actual weight unavailable.""", tags: ["weight", "estimation", "apls", "resus"],  fields: [
-  {
-    "kind": "number",
-    "id": "years",
-    "label": "Age (whole years)",
-    "unit": "years",
-    "min": 0,
-    "max": 16,
-    "placeholder": "4"
-  },
-  {
-    "kind": "number",
-    "id": "months",
-    "label": "Extra months",
-    "unit": "months (0–11)",
-    "min": 0,
-    "max": 11,
-    "required": false,
-    "placeholder": "0"
-  }
-], outputLabel: "Estimated weight", outputUnit: "kg",  popular: false),
-  CalculatorMeta(id: "apgar", name: "APGAR Score",  category: CalculatorCategoryId.paediatrics, description: """Newborn condition at 1 / 5 / 10 minutes — resuscitation guidance from five signs.""", useCase: """Routine newborn assessment; repeat at 5 min when 1-min score is low.""", tags: ["neonate", "newborn", "delivery", "resuscitation"],  fields: [
-  {
-    "kind": "select",
-    "id": "appearance",
-    "label": "Appearance (colour)",
-    "options": [
-      {
-        "value": "2",
-        "label": "2 — Completely pink"
+    ] },
+      { "kind": "select", "id": "uparm", "label": "Upper arms", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "1",
-        "label": "1 — Blue extremities (acrocyanosis)"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "0",
-        "label": "0 — Pale or blue all over"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
+      },
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "pulse",
-    "label": "Pulse",
-    "options": [
-      {
-        "value": "2",
-        "label": "2 — ≥ 100 bpm"
+    ] },
+      { "kind": "select", "id": "lowarm", "label": "Lower arms (forearms)", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "1",
-        "label": "1 — < 100 bpm"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "0",
-        "label": "0 — Absent"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
+      },
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "grimace",
-    "label": "Grimace (reflex irritability)",
-    "options": [
-      {
-        "value": "2",
-        "label": "2 — Cry, cough or sneeze"
+    ] },
+      { "kind": "select", "id": "thigh", "label": "Upper legs (thighs)", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "1",
-        "label": "1 — Grimace only"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "0",
-        "label": "0 — No response"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
+      },
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "activity",
-    "label": "Activity (muscle tone)",
-    "options": [
-      {
-        "value": "2",
-        "label": "2 — Active movement"
+    ] },
+      { "kind": "select", "id": "lowleg", "label": "Lower legs (calves)", "options": [
+      { "value": "0",
+        "label": "0 — No terminal hair"
       },
-      {
-        "value": "1",
-        "label": "1 — Some flexion"
+      { "value": "1",
+        "label": "1 — Minimal (scattered or few)"
       },
-      {
-        "value": "0",
-        "label": "0 — Limp / floppy"
+      { "value": "2",
+        "label": "2 — Moderate (more than minimal, less than heavy)"
+      },
+      { "value": "3",
+        "label": "3 — Heavy (a full masculine pattern is almost present)"
+      },
+      { "value": "4",
+        "label": "4 — Complete masculine pattern"
       }
-    ]
-  },
-  {
-    "kind": "select",
-    "id": "respiration",
-    "label": "Respiration",
-    "options": [
-      {
-        "value": "2",
-        "label": "2 — Strong cry, regular breathing"
-      },
-      {
-        "value": "1",
-        "label": "1 — Slow, irregular, weak cry"
-      },
-      {
-        "value": "0",
-        "label": "0 — Absent breathing"
-      }
-    ]
-  }
-], outputLabel: "APGAR",  reference: """Apgar, Curr Res Anesth Analg 1953""", popular: true),
-  CalculatorMeta(id: "pedsett", name: "Paediatric ETT Size & Depth",  category: CalculatorCategoryId.paediatrics, description: """Cuffed/uncuffed endotracheal tube ID, oral insertion depth and suction catheter size.""", useCase: """Paediatric intubation preparation and bed-side checks.""", tags: ["airway", "ett", "intubation", "resus"], searchAliases: ["ett size", "endotracheal tube", "tube depth", "airway sizing", "cuffed uncuffed"], fields: [
-  {
-    "kind": "number",
-    "id": "years",
-    "label": "Age",
-    "unit": "years",
-    "min": 0,
-    "max": 18,
-    "step": 0.5,
-    "placeholder": "4"
-  }
-], outputLabel: "Uncuffed ETT (ID)", outputUnit: "mm", reference: """APLS / PALS age-based formulas""", popular: false),
+    ] },
+    ],
+    outputLabel: "Ferriman–Gallwey",
+    reference: "Ferriman & Gallwey 1961; modified 9-area (Cook 2011)",
+  ),
+  CalculatorMeta(id: "rmi",
+    name: "Risk of Malignancy Index (RMI)",
+    searchAliases: ["rmi", "ovarian mass", "adnexal mass", "ca 125", "ca125", "ovarian cancer risk", "gyn oncology referral"],
+    category: CalculatorCategoryId.obg,
+    description: "Ultrasound × menopausal status × CA-125 — triages ovarian masses toward gynaecological-oncology referral.",
+    useCase: "Preoperative risk stratification of an ovarian mass in a woman with an adnexal lump.",
+    tags: ["ovarian", "oncology", "gynaecology", "referral"],
+    fields: [
+      { "kind": "checkbox", "id": "uMultilocular", "label": "Multilocular cyst" },
+      { "kind": "checkbox", "id": "uSolid", "label": "Solid areas" },
+      { "kind": "checkbox", "id": "uBilateral", "label": "Bilateral lesions" },
+      { "kind": "checkbox", "id": "uAscites", "label": "Ascites" },
+      { "kind": "checkbox", "id": "uMets", "label": "Intra-abdominal metastases (e.g. omental cake)" },
+      { "kind": "select", "id": "menopause", "label": "Menopausal status", "options": [
+        { "value": "1", "label": "Pre-menopausal (regular periods, or < 12 months amenorrhoea)" },
+        { "value": "3", "label": "Post-menopausal (≥ 12 months amenorrhoea, or > 50 after hysterectomy)" },
+      ] },
+      { "kind": "number", "id": "ca125", "label": "Serum CA-125", "unit": "U/mL", "min": 0, "max": 10000, "step": 1, "placeholder": "45" },
+    ],
+    outputLabel: "RMI",
+    reference: "Jacobs et al 1990 (RMI 1); RCOG/NICE referral threshold ≥ 250",
+    popular: true,
+  ),
+  CalculatorMeta(id: "gdm",
+    name: "GDM Diagnosis — OGTT Thresholds",
+    searchAliases: ["gestational diabetes", "ogtt", "iadpsg", "carpenter coustan", "glucose tolerance", "gct", "glucose challenge", "one step", "two step"],
+    category: CalculatorCategoryId.obg,
+    description: "One-step 75 g OGTT (IADPSG), two-step 100 g OGTT (Carpenter–Coustan) or 50 g screen interpreted against diagnostic thresholds.",
+    useCase: "Interpreting an oral glucose tolerance test between 24 and 28 weeks' gestation.",
+    tags: ["diabetes", "pregnancy", "obstetrics", "glucose"],
+    fields: [
+      { "kind": "select", "id": "test", "label": "Test performed", "options": [
+        { "value": "75", "label": "75 g 2-hour OGTT (one-step, IADPSG)" },
+        { "value": "100", "label": "100 g 3-hour OGTT (two-step, Carpenter–Coustan)" },
+        { "value": "50", "label": "50 g 1-hour glucose challenge screen" },
+      ] },
+      { "kind": "number", "id": "fasting", "label": "Fasting glucose (if done)", "unit": "mg/dL", "min": 20, "max": 400, "required": false, "placeholder": "88" },
+      { "kind": "number", "id": "g1h", "label": "1-hour glucose", "unit": "mg/dL", "min": 20, "max": 500, "required": false, "placeholder": "185" },
+      { "kind": "number", "id": "g2h", "label": "2-hour glucose (if done)", "unit": "mg/dL", "min": 20, "max": 500, "required": false, "placeholder": "150" },
+      { "kind": "number", "id": "g3h", "label": "3-hour glucose (100 g test only)", "unit": "mg/dL", "min": 20, "max": 500, "required": false, "placeholder": "130" },
+    ],
+    outputLabel: "Result",
+    reference: "IADPSG 2010 / HAPO; Carpenter–Coustan thresholds; ADA Standards of Care",
+  ),
+  CalculatorMeta(id: "vbac",
+    name: "VBAC Success — Flamm–Geiger Score",
+    searchAliases: ["vbac", "trial of labor after cesarean", "tolac", "flamm geiger", "vaginal birth after cesarean", "repeat cesarean"],
+    category: CalculatorCategoryId.obg,
+    description: "Admission scoring (0–10) predicting the chance of vaginal birth after one prior caesarean.",
+    useCase: "Counselling a woman with one prior lower-segment caesarean admitted in labour or contemplating TOLAC.",
+    tags: ["labour", "vbac", "obstetrics", "counselling"],
+    fields: [
+      { "kind": "select", "id": "age", "label": "Maternal age", "options": [
+        { "value": "2", "label": "< 40 years" },
+        { "value": "0", "label": "≥ 40 years" },
+      ] },
+      { "kind": "select", "id": "vaghist", "label": "History of vaginal delivery", "options": [
+        { "value": "0", "label": "None" },
+        { "value": "1", "label": "Vaginal birth before the first caesarean only" },
+        { "value": "2", "label": "Vaginal birth after the first caesarean only" },
+        { "value": "4", "label": "Vaginal births both before and after the first caesarean" },
+      ] },
+      { "kind": "select", "id": "reason", "label": "Reason for the first caesarean", "options": [
+        { "value": "0", "label": "Failure to progress (dystocia)" },
+        { "value": "1", "label": "Another reason (breech, fetal distress, etc.)" },
+      ] },
+      { "kind": "select", "id": "effacement", "label": "Cervical effacement on admission", "options": [
+        { "value": "2", "label": "> 75 %" },
+        { "value": "1", "label": "25–75 %" },
+        { "value": "0", "label": "< 25 %" },
+      ] },
+      { "kind": "select", "id": "dilation", "label": "Cervical dilation on admission", "options": [
+        { "value": "1", "label": "≥ 4 cm" },
+        { "value": "0", "label": "< 4 cm" },
+      ] },
+      { "kind": "checkbox", "id": "contra", "label": "Absolute contra-indication present (classical/T uterine incision, prior uterine rupture, transmyometrial surgery, contraindication to vaginal birth)" },
+    ],
+    outputLabel: "Flamm–Geiger score",
+    reference: "Flamm & Geiger, Obstet Gynecol 1997",
+  ),
+  CalculatorMeta(id: "epds",
+    name: "Edinburgh Postnatal Depression Scale",
+    searchAliases: ["epds", "postnatal depression", "postpartum depression", "edinburgh scale", "perinatal mental health", "baby blues"],
+    category: CalculatorCategoryId.obg,
+    description: "Ten-question perinatal mood screen (0–30) with the item-10 self-harm flag and referral thresholds.",
+    useCase: "Screening for depression in pregnancy and the postpartum year (8 weeks is the classic window).",
+    tags: ["mental health", "obstetrics", "screening", "depression"],
+    fields: [
+      { "kind": "select", "id": "q1", "label": "I have been able to laugh and see the funny side of things", "options": [
+        { "value": "0", "label": "As much as I always could" },
+        { "value": "1", "label": "Not quite so much now" },
+        { "value": "2", "label": "Definitely not so much now" },
+        { "value": "3", "label": "Not at all" },
+      ] },
+      { "kind": "select", "id": "q2", "label": "I have looked forward with enjoyment to things", "options": [
+        { "value": "0", "label": "As much as I ever did" },
+        { "value": "1", "label": "Rather less than I used to" },
+        { "value": "2", "label": "Definitely less than I used to" },
+        { "value": "3", "label": "Hardly at all" },
+      ] },
+      { "kind": "select", "id": "q3", "label": "I have blamed myself unnecessarily when things went wrong", "options": [
+        { "value": "3", "label": "Yes, most of the time" },
+        { "value": "2", "label": "Yes, some of the time" },
+        { "value": "1", "label": "Not very often" },
+        { "value": "0", "label": "No, never" },
+      ] },
+      { "kind": "select", "id": "q4", "label": "I have been anxious or worried for no good reason", "options": [
+        { "value": "0", "label": "No, not at all" },
+        { "value": "1", "label": "Hardly ever" },
+        { "value": "2", "label": "Yes, sometimes" },
+        { "value": "3", "label": "Yes, quite a lot" },
+      ] },
+      { "kind": "select", "id": "q5", "label": "I have felt scared or panicky for no very good reason", "options": [
+        { "value": "3", "label": "Yes, quite a lot" },
+        { "value": "2", "label": "Yes, sometimes" },
+        { "value": "1", "label": "No, not much" },
+        { "value": "0", "label": "No, not at all" },
+      ] },
+      { "kind": "select", "id": "q6", "label": "Things have been getting on top of me", "options": [
+        { "value": "3", "label": "Yes, most of the time I haven't been able to cope at all" },
+        { "value": "2", "label": "Yes, sometimes I haven't been coping as well as usual" },
+        { "value": "1", "label": "No, most of the time I have coped quite well" },
+        { "value": "0", "label": "No, I have been coping as well as ever" },
+      ] },
+      { "kind": "select", "id": "q7", "label": "I have been so unhappy that I have had difficulty sleeping", "options": [
+        { "value": "3", "label": "Yes, most of the time" },
+        { "value": "2", "label": "Yes, sometimes" },
+        { "value": "1", "label": "Not very often" },
+        { "value": "0", "label": "No, not at all" },
+      ] },
+      { "kind": "select", "id": "q8", "label": "I have felt sad or miserable", "options": [
+        { "value": "3", "label": "Yes, most of the time" },
+        { "value": "2", "label": "Yes, quite often" },
+        { "value": "1", "label": "Not very often" },
+        { "value": "0", "label": "No, not at all" },
+      ] },
+      { "kind": "select", "id": "q9", "label": "I have been so unhappy that I have been crying", "options": [
+        { "value": "3", "label": "Yes, most of the time" },
+        { "value": "2", "label": "Yes, quite often" },
+        { "value": "1", "label": "Only occasionally" },
+        { "value": "0", "label": "No, never" },
+      ] },
+      { "kind": "select", "id": "q10", "label": "The thought of harming myself has occurred to me", "options": [
+        { "value": "3", "label": "Yes, quite often" },
+        { "value": "2", "label": "Sometimes" },
+        { "value": "1", "label": "Hardly ever" },
+        { "value": "0", "label": "Never" },
+      ] },
+    ],
+    outputLabel: "EPDS",
+    reference: "Cox et al 1987; cut-offs 10/13 with item-10 safety rule",
+    popular: true,
+  ),
+
+  /* ------------------------- SURGERY & PERIOPERATIVE ------------------------- */
+
+  CalculatorMeta(id: "asa",
+    name: "ASA Physical Status",
+    searchAliases: ["asa", "physical status", "anaesthesia classification", "anesthesia class", "perioperative class", "asa e"],
+    category: CalculatorCategoryId.surgery,
+    description: "ASA classification I–VI of comorbidity severity with emergency modifier, descriptors and examples.",
+    useCase: "Documenting pre-anaesthetic fitness and communicating risk severity between teams.",
+    tags: ["anaesthesia", "perioperative", "classification", "risk"],
+    fields: [
+      { "kind": "select", "id": "cls", "label": "ASA physical status", "options": [
+        { "value": "1", "label": "I — normal healthy patient" },
+        { "value": "2", "label": "II — mild systemic disease without functional limitation" },
+        { "value": "3", "label": "III — severe systemic disease with functional limitation" },
+        { "value": "4", "label": "IV — severe disease that is a constant threat to life" },
+        { "value": "5", "label": "V — moribund, not expected to survive without the operation" },
+        { "value": "6", "label": "VI — brain-dead organ donor" },
+      ] },
+      { "kind": "checkbox", "id": "emergency", "label": "Emergency procedure (modifier E)" },
+    ],
+    outputLabel: "ASA class",
+    reference: "ASA Physical Status Classification System (last amended 2020)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "charlson",
+    name: "Charlson Comorbidity Index",
+    searchAliases: ["charlson", "cci", "comorbidity index", "comorbidity score", "10 year survival", "age adjusted charlson"],
+    category: CalculatorCategoryId.surgery,
+    description: "Weighted 17-condition comorbidity score with age adjustment and estimated 10-year survival.",
+    useCase: "Quantifying comorbidity burden before surgery, chemotherapy or when prognosticating chronic disease.",
+    tags: ["comorbidity", "prognosis", "perioperative", "risk"],
+    fields: [
+      { "kind": "select", "id": "age", "label": "Age", "options": [
+        { "value": "0", "label": "< 50 years" },
+        { "value": "1", "label": "50–59 years" },
+        { "value": "2", "label": "60–69 years" },
+        { "value": "3", "label": "70–79 years" },
+        { "value": "4", "label": "≥ 80 years" },
+      ] },
+      { "kind": "checkbox", "id": "mi", "label": "Myocardial infarction (history)", "points": 1 },
+      { "kind": "checkbox", "id": "chf", "label": "Congestive heart failure", "points": 1 },
+      { "kind": "checkbox", "id": "pvd", "label": "Peripheral vascular disease", "points": 1 },
+      { "kind": "checkbox", "id": "cvd", "label": "Cerebrovascular disease (TIA/stroke)", "points": 1 },
+      { "kind": "checkbox", "id": "dementia", "label": "Dementia", "points": 1 },
+      { "kind": "checkbox", "id": "copd", "label": "Chronic obstructive pulmonary disease", "points": 1 },
+      { "kind": "checkbox", "id": "ctd", "label": "Connective tissue disease / rheumatic disease", "points": 1 },
+      { "kind": "checkbox", "id": "pud", "label": "Peptic ulcer disease", "points": 1 },
+      { "kind": "checkbox", "id": "livermild", "label": "Mild liver disease (chronic hepatitis / cirrhosis without portal hypertension)", "points": 1 },
+      { "kind": "checkbox", "id": "dm", "label": "Diabetes mellitus, uncomplicated", "points": 1 },
+      { "kind": "checkbox", "id": "dmcomp", "label": "Diabetes with end-organ damage (retinopathy/neuropathy/nephropathy)", "points": 2 },
+      { "kind": "checkbox", "id": "hemiplegia", "label": "Hemiplegia", "points": 2 },
+      { "kind": "checkbox", "id": "ckd", "label": "Moderate–severe chronic kidney disease", "points": 2 },
+      { "kind": "checkbox", "id": "tumour", "label": "Solid tumour (localised) / leukaemia / lymphoma", "points": 2 },
+      { "kind": "checkbox", "id": "liversev", "label": "Moderate–severe liver disease (portal hypertension, varices)", "points": 3 },
+      { "kind": "checkbox", "id": "mets", "label": "Metastatic solid tumour", "points": 6 },
+      { "kind": "checkbox", "id": "aids", "label": "AIDS", "points": 6 },
+    ],
+    outputLabel: "Charlson index",
+    reference: "Charlson 1987; 10-yr survival 0.983^e^(0.9×CCI)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "rcri",
+    name: "Revised Cardiac Risk Index (Lee)",
+    searchAliases: ["rcri", "lee index", "cardiac risk", "perioperative cardiac", "preoperative cardiac risk", "cardiac complications surgery"],
+    category: CalculatorCategoryId.surgery,
+    description: "Six-criteria index estimating major perioperative cardiac events in non-cardiac surgery.",
+    useCase: "Preoperative cardiac risk stratification and deciding the need for further testing or cardiology input.",
+    tags: ["perioperative", "cardiology", "risk", "surgery"],
+    fields: [
+      { "kind": "checkbox", "id": "highsurg", "label": "High-risk surgery (intraperitoneal, intrathoracic or suprainguinal vascular)" },
+      { "kind": "checkbox", "id": "ihd", "label": "History of ischaemic heart disease (MI, positive treadmill, chest pain, pathologic Q waves)" },
+      { "kind": "checkbox", "id": "chf", "label": "History of congestive heart failure" },
+      { "kind": "checkbox", "id": "cvd", "label": "History of cerebrovascular disease (stroke or TIA)" },
+      { "kind": "checkbox", "id": "dm", "label": "Diabetes requiring insulin therapy" },
+      { "kind": "checkbox", "id": "cr", "label": "Preoperative creatinine > 2.0 mg/dL (177 µmol/L)" },
+    ],
+    outputLabel: "RCRI",
+    reference: "Lee et al, Circulation 1999 (validation cohort)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "surgapgar",
+    name: "Surgical Apgar Score",
+    searchAliases: ["surgical apgar", "sas score", "postoperative apgar", "operative performance", "surgery score"],
+    category: CalculatorCategoryId.surgery,
+    description: "Ten-point score from intraoperative blood loss, lowest heart rate and lowest MAP — predicts 30-day major complications.",
+    useCase: "Immediate postoperative risk stratification and triage of monitoring after general or vascular surgery.",
+    tags: ["postoperative", "risk", "surgery", "recovery"],
+    fields: [
+      { "kind": "number", "id": "ebl", "label": "Estimated blood loss", "unit": "mL", "min": 0, "max": 10000, "step": 10, "placeholder": "200" },
+      { "kind": "number", "id": "lowhr", "label": "Lowest intraoperative heart rate", "unit": "bpm", "min": 20, "max": 220, "placeholder": "60" },
+      { "kind": "number", "id": "lowmap", "label": "Lowest intraoperative MAP", "unit": "mmHg", "min": 10, "max": 150, "placeholder": "80" },
+      { "kind": "checkbox", "id": "brady", "label": "Pathologic bradyarrhythmia occurred (sinus arrest, AV block, or rhythm requiring pacing)" },
+    ],
+    outputLabel: "Surgical Apgar",
+    reference: "Gawande et al, J Am Coll Surg 2007",
+    popular: true,
+  ),
+  CalculatorMeta(id: "stopbang",
+    name: "STOP-Bang OSA Screen",
+    searchAliases: ["stop bang", "stopbang", "osa", "sleep apnea", "obstructive sleep apnea", "preoperative sleep screen"],
+    category: CalculatorCategoryId.surgery,
+    description: "Eight-item obstructive sleep apnoea screen with the refined high-risk rule for preoperative clinics.",
+    useCase: "Identifying undiagnosed OSA before surgery or sedation and flagging perioperative airway precautions.",
+    tags: ["osa", "sleep", "perioperative", "screening"],
+    fields: [
+      { "kind": "checkbox", "id": "snore", "label": "S — Snoring loudly (audible through a closed door)" },
+      { "kind": "checkbox", "id": "tired", "label": "T — Tiredness / daytime sleepiness" },
+      { "kind": "checkbox", "id": "observed", "label": "O — Observed apnoea or gasping during sleep" },
+      { "kind": "checkbox", "id": "pressure", "label": "P — Pressure: treated or untreated hypertension" },
+      { "kind": "checkbox", "id": "bmi", "label": "B — BMI > 35 kg/m²" },
+      { "kind": "checkbox", "id": "age", "label": "A — Age > 50 years" },
+      { "kind": "checkbox", "id": "neck", "label": "N — Neck circumference > 40 cm" },
+      { "kind": "checkbox", "id": "gender", "label": "G — Gender: male" },
+    ],
+    outputLabel: "STOP-Bang",
+    reference: "Chung et al 2008; refined rule 2016",
+  ),
+  CalculatorMeta(id: "cfs",
+    name: "Clinical Frailty Scale (Rockwood)",
+    searchAliases: ["frailty", "clinical frailty scale", "cfs", "rockwood frailty", "elderly fitness", "frail"],
+    category: CalculatorCategoryId.surgery,
+    description: "Nine-point global frailty descriptor scale (1 very fit → 9 terminally ill) guiding goals of care.",
+    useCase: "Bedside frailty grading before surgery, ICU admission or renally-cleared therapy decisions.",
+    tags: ["frailty", "geriatrics", "perioperative", "prognosis"],
+    fields: [
+      { "kind": "select", "id": "cfs", "label": "Clinical Frailty Scale level", "options": [
+        { "value": "1", "label": "1 — Very fit (robust, active, energetic, regular exercise)" },
+        { "value": "2", "label": "2 — Well (no active disease, but less fit than very fit)" },
+        { "value": "3", "label": "3 — Managing well (medical problems well controlled)" },
+        { "value": "4", "label": "4 — Vulnerable (not dependent on others, but symptoms limit activities)" },
+        { "value": "5", "label": "5 — Mildly frail (limited dependence on others for IADLs)" },
+        { "value": "6", "label": "6 — Moderately frail (help with outside activity and housekeeping)" },
+        { "value": "7", "label": "7 — Severely frail (dependent for personal care)" },
+        { "value": "8", "label": "8 — Very severely frail (completely dependent, approaching end of life)" },
+        { "value": "9", "label": "9 — Terminally ill (life expectancy < 6 months)" },
+      ] },
+    ],
+    outputLabel: "Clinical Frailty Scale",
+    reference: "Rockwood et al 2005 (Canadian Study of Health & Aging)",
+    popular: true,
+  ),
+  CalculatorMeta(id: "ariscat",
+    name: "ARISCAT — Postoperative Pulmonary Risk",
+    searchAliases: ["ariscat", "postoperative pulmonary complications", "ppc risk", "lung risk surgery", "pulmonary risk index"],
+    category: CalculatorCategoryId.surgery,
+    description: "Seven preoperative variables predicting postoperative pulmonary complication risk (1.6 / 13.3 / 42.1 %).",
+    useCase: "Identifying patients needing lung-protective strategies, regional anaesthesia or preoperative conditioning.",
+    tags: ["perioperative", "pulmonary", "risk", "surgery"],
+    fields: [
+      { "kind": "select", "id": "age", "label": "Age", "options": [
+        { "value": "0", "label": "≤ 50 years" },
+        { "value": "3", "label": "51–80 years" },
+        { "value": "16", "label": "> 80 years" },
+      ] },
+      { "kind": "select", "id": "spo2", "label": "Preoperative SpO₂ (room air)", "options": [
+        { "value": "0", "label": "≥ 96 %" },
+        { "value": "8", "label": "91–95 %" },
+        { "value": "24", "label": "≤ 90 %" },
+      ] },
+      { "kind": "select", "id": "infection", "label": "Respiratory infection in the last month", "options": [
+        { "value": "0", "label": "None" },
+        { "value": "10", "label": "Upper respiratory" },
+        { "value": "17", "label": "Lower respiratory" },
+      ] },
+      { "kind": "select", "id": "anemia", "label": "Preoperative anaemia (Hct ≤ 33 % / Hb ≤ 10 g/dL)", "options": [
+        { "value": "0", "label": "No" },
+        { "value": "11", "label": "Yes" },
+      ] },
+      { "kind": "select", "id": "site", "label": "Surgical site", "options": [
+        { "value": "0", "label": "Peripheral / lower abdominal / other" },
+        { "value": "15", "label": "Upper abdominal" },
+        { "value": "24", "label": "Intrathoracic" },
+      ] },
+      { "kind": "select", "id": "duration", "label": "Expected duration of surgery", "options": [
+        { "value": "0", "label": "< 2 hours" },
+        { "value": "16", "label": "2–3 hours" },
+        { "value": "23", "label": "> 3 hours" },
+      ] },
+      { "kind": "select", "id": "emergency", "label": "Emergency surgery", "options": [
+        { "value": "0", "label": "Elective" },
+        { "value": "8", "label": "Emergency" },
+      ] },
+    ],
+    outputLabel: "ARISCAT score",
+    reference: "Canet et al, Anesthesiology 2010 (EURICUS validation)",
+  ),
+  CalculatorMeta(id: "apache2",
+    name: "APACHE II Score",
+    searchAliases: ["apache ii", "apache2", "icu severity", "critical care score", "icu mortality", "physiology score"],
+    category: CalculatorCategoryId.surgery,
+    description: "ICU severity-of-illness score (0–71) from 12 physiologic variables, age and chronic health with predicted mortality.",
+    useCase: "Severity benchmarking and mortality estimation for ICU admissions, assessed on the worst values of the first 24 h.",
+    tags: ["critical care", "icu", "severity", "mortality"],
+    fields: [
+      { "kind": "number", "id": "age", "label": "Age", "unit": "years", "min": 16, "max": 120, "placeholder": "60" },
+      { "kind": "number", "id": "temp", "label": "Temperature (worst)", "unit": "°C", "min": 30, "max": 43, "step": 0.1, "placeholder": "38.6" },
+      { "kind": "number", "id": "map", "label": "Mean arterial pressure (worst)", "unit": "mmHg", "min": 30, "max": 250, "placeholder": "115" },
+      { "kind": "number", "id": "hr", "label": "Heart rate (worst)", "unit": "bpm", "min": 20, "max": 250, "placeholder": "120" },
+      { "kind": "number", "id": "rr", "label": "Respiratory rate (worst)", "unit": "/min", "min": 0, "max": 80, "placeholder": "28" },
+      { "kind": "number", "id": "pao2", "label": "PaO₂ (only if FiO₂ ≤ 0.5)", "unit": "mmHg", "min": 20, "max": 400, "required": false, "placeholder": "80", "helpText": "Fill PaO₂ OR the A–a gradient below — whichever matches the patient's FiO₂." },
+      { "kind": "number", "id": "aado2", "label": "A–a gradient (only if FiO₂ > 0.5)", "unit": "mmHg", "min": 0, "max": 700, "required": false, "placeholder": "—" },
+      { "kind": "number", "id": "na", "label": "Serum sodium (worst)", "unit": "mEq/L", "min": 90, "max": 200, "placeholder": "152" },
+      { "kind": "number", "id": "k", "label": "Serum potassium (worst)", "unit": "mEq/L", "min": 1, "max": 10, "step": 0.1, "placeholder": "5.6" },
+      { "kind": "number", "id": "cr", "label": "Serum creatinine (worst)", "unit": "mg/dL", "min": 0.1, "max": 15, "step": 0.01, "placeholder": "2.1" },
+      { "kind": "checkbox", "id": "arf", "label": "Acute renal failure (creatinine points doubled)" },
+      { "kind": "number", "id": "hct", "label": "Haematocrit (worst)", "unit": "%", "min": 5, "max": 80, "placeholder": "50" },
+      { "kind": "number", "id": "wbc", "label": "White cell count (worst)", "unit": "×10⁹/L", "min": 0.1, "max": 100, "step": 0.1, "placeholder": "21" },
+      { "kind": "number", "id": "gcs", "label": "Glasgow Coma Scale", "unit": "3–15", "min": 3, "max": 15, "placeholder": "10" },
+      { "kind": "select", "id": "chronic", "label": "Chronic health status", "options": [
+        { "value": "0", "label": "None — no severe organ-system insufficiency" },
+        { "value": "2", "label": "Severe organ insufficiency — non-operative / emergency post-op (+2)" },
+        { "value": "5", "label": "Severe organ insufficiency — elective post-op (+5)" },
+      ] },
+    ],
+    outputLabel: "APACHE II",
+    reference: "Knaus et al, Crit Care Med 1985",
+    popular: true,
+  ),
+  CalculatorMeta(id: "hinchey",
+    name: "Hinchey Staging — Diverticulitis",
+    searchAliases: ["hinchey", "diverticulitis staging", "diverticulitis severity", "perforated diverticulitis", "hartmann"],
+    category: CalculatorCategoryId.surgery,
+    description: "Hinchey stage I–IV for perforated diverticulitis with stage-appropriate management pathways.",
+    useCase: "Grading acute complicated diverticulitis on imaging and choosing between antibiotics, drainage and surgery.",
+    tags: ["diverticulitis", "surgery", "staging", "acute abdomen"],
+    fields: [
+      { "kind": "select", "id": "stage", "label": "Hinchey stage (from CT)", "options": [
+        { "value": "1", "label": "I — pericolic abscess / confined inflammation" },
+        { "value": "2", "label": "II — pelvic, distant intra-abdominal or retroperitoneal abscess" },
+        { "value": "3", "label": "III — generalised purulent peritonitis" },
+        { "value": "4", "label": "IV — generalised faecal peritonitis" },
+      ] },
+    ],
+    outputLabel: "Hinchey stage",
+    reference: "Hinchey et al 1978; WSES 2020 guidance",
+  ),
 ];

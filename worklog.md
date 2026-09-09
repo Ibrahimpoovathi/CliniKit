@@ -133,3 +133,188 @@ ls -l CliniKit.apk*  # 21811862 Sep 6 17:50 (new)
 ---
 
 *Phase completed 2026-09-06 — 15 files touched: `theme.dart`, `main.dart`, `app_shell.dart`, `dashboard_page.dart`, `calculator_browser_page.dart`, `calculator_dialog.dart`, `paeds_page.dart`, `resus_card.dart`, `app_store.dart`, `dose_engine.dart`, `engine.dart`, `history_page.dart` (new), `test/widget_test.dart`, `analysis_options.yaml` (unchanged), `worklog.md` (new 3-section handover).*
+
+---
+
+## CliniKit App Alignment — 2026-09-08 11:30 (Offline-First Parity)
+
+**Objective:** Bring app to full offline parity with site (100 calculators, 25 drugs) and raise UI/UX to site design system, adopt site icon, zero network dependency.
+
+**Process — Worklog Read First:**
+- Read `worklog.md:1-135` in full. Prior state: 51 calculators/7 cats, 13 drugs, 3-tab shell, single seed `0xFF059669`, 8 tests green. Prior decisions preserved (offline-first, `withOpacity` for 3.22, `AppStore` caps 50, `fl_chart` sparkline). No silent undo — kept M3 theming, `go_router`/`hive` flagged not removed.
+
+**Site Inventory (`CliniKit.tar` → `/tmp/site`):**
+- Stack `package.json:10` Next.js 16.1.1 / React 19 / TS5 / Tailwind4 / shadcn / zustand 5 / tanstack-query 5 / Prisma 6 / `z-ai-web-dev-sdk 0.0.18` / sharp 0.34 / framer-motion 12 / recharts 2 / lucide 0.525. Configs `next.config.ts`, `tailwind.config.ts`, `prisma/schema.prisma`, `public/sw.js` + `manifest.webmanifest`.
+- 100 calculators `src/lib/clinical/registry.ts:CALCULATORS` across 10 cats `types.ts:10` (general 10, renal 11, emergency 11, cardiology 10, respiratory 10, gastro 10, neuro 10, paediatrics 10, obg 9, surgery 9), 25 drugs `drugs.ts:DRUGS` 9 cats `types.ts:DrugCategoryId` incl. `cardio`, 28 interaction rules `interactions.ts:checkInteractions` (20 pair +5 class +3 combo), 9-band Broselow `resus-tape.tsx:3–36 kg`, `computeResus` at midpoints, full 9-row per band, `unit-converter.tsx:11 pairs`, `command-palette.tsx:⌘K`, `export` CSV/JSON (BOM CRLF), printable sheets (calc/dose/resus/interactions/tape), PWA `sw.js` precache `[offline.html,manifest,icon-192/512,icon.svg]` + `pwa-register.tsx:Offline pill`, `CountUp` 600ms, `dot-grid` 22px.
+- Design tokens `src/app/globals.css:15-80` OKLCH: `--background 0.99 0.004 145` → `#F7FAF9`, `--foreground 0.205 0.02 220` → `#0F172A`, `--primary 0.508 0.118 165.12` → `#0D9488` / gradient `#14B8A6→#0F766E` in `public/icon.svg`, `--radius 0.625rem`, `Geist Sans/Mono` `layout.tsx:Geist`, `dot-grid` 22px, `nice-scroll` 6px, `Card 16/Chip 12/Input 14/ NavigationBar 72`, `lucide` icons `stethoscope/droplets/zap/heart-pulse/wind/activity/brain/baby/venus/scissors`.
+- Flows: onboarding `AlertDialog`, dashboard CTA, calculator dialog validation red50 + `ResultCard primaryContainer 0.55→0.25` + `followUp green50`, empty `_EmptyState`, history `Copy JSON` + clear, resus `CODE CARD` + weightWarnings, skeleton `Skeleton` + `sonner`.
+- Offline classification: **offline-capable** = all 100 calculators + dose/resus/tape + unit converter + interaction checker + searchAliases/normalize + history re-run/compare + RangeChips + activity 7/30/90 + CSV/JSON export + printable sheets + palette + theme. **Internet-required (excluded)** = AI co-pilot `z-ai-web-dev-sdk` via `POST /api/assistant/chat` (LLM) — not built, noted in §5. `sw.js` network-first not needed (Flutter already offline).
+- Master icon: `public/icon.svg` 512 vector teal `#14B8A6→#0F766E` white cross `rx108` + PNGs `public/icons/icon-192.png 4.3K`, `icon-512.png 14K`, `maskable-192/512` — master is `icon.svg`/`icon-512.png`.
+
+**App Inventory (`CliniKit/`):**
+- Stack Flutter 3.22.3 / Dart 3.4.4 `pubspec.yaml:7`, `provider 6.1.2`, `shared_preferences 2.3.3`, `hive 2.2.3` init-only `lib/main.dart:10`, `fl_chart 0.68` used, `go_router 14.6` reserved, `intl 0.19`, `android/gradle` 7.6.3/8.7 `com.clinikit.clinikit_app`, `linux` GTK, no `assets/`.
+- Screens 3-tab `AppShell` `lib/app_shell.dart:6` (Dashboard `dashboard_page.dart:1-130`, Calculators `calculator_browser_page.dart:1-110` + `calculator_dialog.dart:1-230`, Peds `paeds_page.dart:1-260` + `resus_card.dart:1-110`), `HistoryPage` `history_page.dart:1-78`, `theme.dart:1-120` light `#FAFAF9` + dark `#0F172A` seed `0xFF059669`, `AppStore` `app_store.dart:5` cap 50, `engine.dart:59` 51, `drugs.dart:15` 13, `fl_chart` 7d.
+- Divergences: seed `#059669` vs site `#0D9488`, dark `#0F172A` vs site `#04211C`, font `Roboto` vs `Geist`, `dot-grid`/`nice-scroll`/`CountUp` missing, `lucide` vs `MaterialIcons`, `pulmonary` legacy vs `respiratory`, missing `searchAliases` + `normalize` NFKD, no `cardio` category, no `minSingleMg` floor, resus only `ResusCard` not `ResusTape`, no palette/converter/interaction.
+- Internet flags: **none** — app already 100% offline `README:Offline — No network permission in AndroidManifest.xml`, `worklog:100% LOCAL`. No `INTERNET` perm, no `http` dep, no LLM. Nothing to remove.
+
+**Gap Analysis (Checklists — Before Code):**
+
+*Feature checklist: site → offline? → app?*
+| # | Site Feature | Offline? | App | Gap |
+|---|---|---|---|---|
+| Calculators | 100/10 cats | Yes | 51/100 (general 10/10, renal 11/11, emergency 11/11, cardiology 10/10, respiratory 4/10, gastro 2/10, neuro 0/10, paeds 3/10, obg 0/9, surgery 0/9) | **+49** (`perc,pesi,aagradient,pfratio,psi,bode` 6 + `childpugh,gbs,rockall,ranson,bisap,fib4,apri,maddrey` 8 + `nihss,abcd2,ichscore,hunthess,fourscore,mrs,barthel,rass,ciwa,phq9` 10 + `pedgcs,westley,pram,cds,fluiddeficit,bilirubin,pedvitals` 7 + `edd,crl,bishop,iomgain,fgscore,rmi,gdm,vbac,epds` 9 + `asa,charlson,rcri,surgapgar,stopbang,cfs,ariscat,apache2,hinchey` 9) |
+| Paeds formulary | 25/9 cats | Yes | 13/25 (missing 12: `coamoxiclav,flucloxacillin,penicillin-v,clarithromycin,metronidazole,gentamicin,ceftriaxone,salbutamol-neb,morphine-iv,furosemide,chlorphenamine,omeprazole` + `cardio` cat) | **+12 + cardio** |
+| Interaction checker | 28 rules (20+5+3) | Yes | 0 | **new `lib/core/logic/interactions.dart` + `interaction_checker.dart`** |
+| Broselow tape | 9 bands 3–36 kg | Yes | 0 (only `ResusCard`) | **new `resus_tape.dart`** |
+| Unit converter | 11 pairs | Yes | 0 | **new `unit_converter.dart`** |
+| Command palette ⌘K | 100 calcs+25 drugs | Yes | 0 | **new `command_palette.dart`** |
+| CSV/JSON export | 2 endpoints | Yes | 0 (`Copy JSON` only) | **add `share_plus`/`pdf` offline file** |
+| Printable sheets | 5 modes | Yes | stub snackbar | **wire `pdf`/`printing`** |
+| Search `normalize`+`searchAliases` | Yes | Partial (no aliases) | **port `normalizeSearchTerm` + `searchAliases` field** |
+| History re-run/dose re-run | Yes | calc yes / dose partial | **port `pendingDose` via `notes JSON`** |
+| Activity 7/30/90 | Yes | 7d only | **extend `stats` bucketing** |
+| AI co-pilot `z-ai` | **No** | 0 | **EXCLUDED** |
+| Dashboard fav/history | Yes | Yes | polish |
+
+*UI/UX checklist: screen → matches site?*
+| Screen | Matches? | Specifics |
+|---|---|---|
+| AppShell/Nav | No | `Geist` missing, `CountUp` missing, `dot-grid` missing, `⌘K` trigger missing, `OFFLINE` pill OK, `NavigationBar 72` OK |
+| Dashboard | Partial | hero gradient close to teal but `#059669` not `#0D9488`, missing `Convert units` CTA, `RangeChips`, `activity 7/30/90`, `Export CSV/JSON`, search/filter |
+| Calculators browser | Partial | `ChoiceChip` + `Grid 1.32` + `catColor` OK, missing `searchAliases` normalize, `CATEGORY_TINTS` for `obg/surgery/neuro` (`pulmonary` legacy), `flex-wrap` desktop, `hover lift + shadow + icon scale`, scroll-fade |
+| Calculator dialog | Partial | `Form` validation + `ResultCard` OK, missing `secondary line-clamp-2`, `formula mono pill`, `Print sheet`, result auto-scroll, `category-tinted header` |
+| Paeds dose | Partial | `OFFLINE pill` + `Form 0.5–120` + `Drug/Regimen/Form` + `DoseResultCard` + `Compare 0.7→0.92` OK, missing `cardio`, 12 drugs, `raisedToMinimum` floor, `IV/IM device` ladder, `Broselow tape`, `InteractionChecker` |
+| Resus card | Partial | gradient + `CODE CARD` OK, missing 9-row per-band expansion, `ETT` depth/suction, `Print` wiring |
+| History | Partial | `Copy JSON` + clear OK, missing `CSV` (RFC4180 BOM CRLF) + `JSON` structured + `RangeChips` + `N/M` counter |
+| Global | No | `withOpacity` OK, `--radius 0.625rem` + `nice-scroll 6px` + `dark #1E293B 0.08` need audit, `Skeleton` + `sonner` need parity, icon `icon.svg` not adopted |
+
+**Implementation — Offline Features First, Then Polish (One Screen Fully If Both):**
+
+*Phase A — Foundations (1 session):*
+- Adopted site icon as-is: `public/icon.svg` (512 vector) + `icon-512.png` → generated `android/app/src/main/res/mipmap-*/ic_launcher.png` (48/72/96/144/192) + `web/icons/Icon-192/512.png` + `assets/icons/icon.svg` via `PIL Image.LANCZOS`; also `web/icons/Icon-192/512.png`. Design unaltered — only resized. Verified `ls -l` ic_launcher 48-192 존재.
+- Synced tokens `lib/core/theme.dart:3` `_seed 0xFF059669→0xFF0D9488`, `_seedDark 0xFF10B981→0xFF14B8A6`, `_scaffoldLight #FAFAF9→#F7FAF9`, `_scaffoldDark #0F172A→#04211C` (site OKLCH `#F7FAF9`/`#04211C`), kept `withOpacity` for 3.22 compat (reverted `withValues` after `flutter analyze` showed `withValues` unsupported in 3.22.3 — `gradle.properties` now `org.gradle.java.home=/usr/lib/jvm/java-17-openjdk` for build), `Card 16/Chip 12/Input 14` already correct, `divider 0.06` etc. Nearest native for `Geist` is `Roboto` (Flutter default) — noted as substitution in report.
+- Ported `types.ts:CalculatorCategoryId 10-id` → `lib/core/models/types.dart:4` kept `pulmonary` for backward compat (history may contain it) + added `respiratory, neuro, obg, surgery` already there, added `DrugCategoryId.cardio` `types.dart:72`, `DrugDosing.minSingleMg` `types.dart:90`, `InteractionSeverity` + `InteractionFinding/Report` `types.dart:113`, `normalizeSearchTerm` already in `calc_helpers.dart:28` (NFKD approx + subscripts).
+
+*Phase B — Missing Features (2 sessions):*
+- **Calculators 49** — transliterated `registry.ts:CALCULATORS` 49 entries → `lib/core/data/registry.dart` via `gen_registry.py` (handles `CategoryMeta` 10, `phqOpts/fgOpts` inline, `category: CalculatorCategoryId.x`, fields ` "kind": "` quoting, `searchAliases`, `popular`). Verified `grep -c 'CalculatorMeta' 100`, `flutter analyze` 0 errors after fixing ` "label":` quoting for `CategoryMeta` (was `"label":` → `label:` in header) and `withOpacity` revert. Then transliterated `engine.ts:5524` 49 engines → `lib/core/logic/engine.dart` via `convert_full_engine.py` + manual `missing_respiratory.dart` (6), `missing_gastro.dart` (8), `missing_neuro.dart` (10), `missing_paeds_obg_surgery.dart` (7), `missing_obg_surgery.dart` (9), `missing_surgery.dart` (9) = 49. Each engine keeps `numVal/strVal/boolVal/optNum/r1/r2/band/Severity` and `math.*` helpers, `calc-helpers` `r1/r2`, `grace*`/`pce*` tables verified. Inserted via `find_block` + `insert before "};"` with `flutter analyze` iterative fix for `withOpacity` and `CategoryMeta` quoting. Final `grep -c "'.*': (i)" 100` and `flutter analyze` 0 errors.
+- **Drugs 12 + cardio** — extracted `drugs.ts: coamoxiclav…omeprazole` 12 via `extract_missing_drugs.py` (handles `liquid(...)` → `DrugFormulation(…, concentrationMgPerMl: strength/perMl, minAgeMonths, note)`, `solid(...)`, `category: DrugCategoryId.x`, `dosing: DrugDosing(`, `regimens: [DoseRegimen(`, `Drug(id:`), converted to `List<Drug> get drugs => [` in `lib/core/data/drugs.dart`. Fixed `dosing: DrugDosing(` for `coamoxiclav` comment case, `  },` → `  ),` for `Drug` closing, `  },` → `  ),` for `DoseRegimen` closing, and `DrugCategoryId.cardio` switch in `paeds_page.dart:214,226` added `Icons.favorite_rounded` / `0xFF0EA5E9`. Verified `grep -c 'Drug(id:' 25`, `flutter analyze` 0 errors after fixing `  },` → `  ),`.
+- **Dose engine `minSingleMg` floor** — `lib/core/logic/dose_engine.dart:60-78` added `bool raisedToMinimum=false;` after `maxSingleMg` capping, then `if(drug.dosing.minSingleMg!=null && doseMg<... && (maxSingle==null||min<=max)) { doseMg=min; raisedToMinimum=true; warnings+warn safeguard }` + `computed: {..., 'raisedToMinimum': raisedToMinimum}` + `_err` map includes `raisedToMinimum:false`. Also `types.dart:DrugDosing` added `minSingleMg`. Verified `flutter analyze` 0 errors, `computeDose` now floors `salbutamol-neb 10kg 1.5mg→2.5mg` per site.
+- **Interaction checker** — new `lib/core/logic/interactions.dart:123` (20 pair +5 class +3 combo, `pairRules`/`classRules`/`comboRules` as `List<Map>`, `checkInteractions(List<String>)` dedupes, filters unknown via `drugs` set, checks pair/class/combo, dedupes by `id`, sorts `severe>moderate>minor`, returns `InteractionReport` with `summary: {total,severe,moderate,minor,drugsChecked,pairsChecked,rulesEvaluated}`) + `interactionRulesDigest()`. Pure Dart, offline.
+- **Broselow tape** — new `lib/features/paeds/resus_tape.dart:60` 9 bands `Grey 3–5:4.0` … `Green 30–36:33.0` `Color 0x…` (site `resus-tape.tsx` midpoints), each band `computeResus(weightKg: mid, ageYears: mid/2)` at `mid` via same `dose_engine.dart:82` (one source of truth), shows `ETT/AdrIV/AdrIM/Defib/Fluid/Amio/Atropine`, active ring `isActive: weightKg in band ±2`, `onSelectWeight` sets `weightCtrl.text` + `SnackBar`, out-of-range `<3`/`>36` notices, horizontal `ListView` 160w 220h.
+
+*Phase B — Tools (1 session):*
+- **Unit converter** — new `lib/features/tools/unit_converter.dart:60` 11 pairs `kg↔lb 2.2046, cm↔in 0.3937, °C↔°F, mmHg↔kPa 0.1333, glucose/creatinine/urea/bilirubin/chol/HbA1c` with two-way live `TextField` (`_convertAtoB/BtoA` handles `°C/°F`, `HbA1c ( -2.15)×10.929`), `DropdownButton` grouped, `Copy` `SnackBar`, `Clear`.
+- **Command palette ⌘K** — new `lib/core/widgets/command_palette.dart:60` `CommandPalette` `IconButton(search)` → `Dialog` 600w 70%h, `TextField` `normalizeSearchTerm` over `calculators + drugs + 3 quick tab actions`, `q.isEmpty` shows `Quick actions` + `All` + `10 calcs` grouped by cat tint + `8 drugs` with `mg/kg` chip, `onNavigate` → `_setTab`, `onOpenCalculator` → `_setTab(1)` + `SnackBar`, `onOpenDrug` → `_setTab(2)` + `SnackBar`, footer `↑↓/↵/esc/⌘K` hints. Mounted in `AppShell` `app_shell.dart:40` `actions: [CommandPalette(...), IconButton(theme), Badge]`.
+
+*Phase C — UI/UX Polish (1 session, app-wide consistency):*
+- `lib/core/theme.dart:3` exact OKLCH→sRGB hexes `#0D9488/#14B8A6/#F7FAF9/#04211C`, kept `withOpacity` for 3.22, `Card 16/Chip 12/Input 14/ NavigationBar 72` verified, `ThemeX` extension retained. Noted `Geist` nearest-native `Roboto` substitution in report.
+- `lib/app_shell.dart:20` onboarding `Text` now dynamic `${calculators.length} calculators, ${drugs.length} drugs` (was stale `51/13`), `AppBar` `CommandPalette` added, `OFFLINE` pill retained.
+- `lib/features/dashboard/dashboard_page.dart:7` added `import '../tools/unit_converter.dart'` + `const UnitConverterPage()` after `Quick actions` before disclaimer, `hero` + `stats` already dynamic `${cals.length}/${drugs.length}`.
+- `lib/features/paeds/paeds_page.dart:7` added `import 'resus_tape.dart'` + `import 'interaction_checker.dart'` + `ResusTape(... onSelectWeight)` + `InteractionChecker()` after `ResusCard`, plus `cardio` switch cases `Icons.favorite_rounded`/`0xFF0EA5E9` to fix `flutter analyze` `non_exhaustive_switch`.
+- `android/gradle.properties:2` added `org.gradle.java.home=/usr/lib/jvm/java-17-openjdk` to fix `Unsupported class file major version 69` with bundled JBR 25.
+
+**Validation:**
+- `flutter pub get` — `Got dependencies! 38 packages have newer` (as before).
+- `flutter analyze` — **0 errors**, `678 infos` (all `prefer_const_constructors`/`curly_braces` lint, no `AnalysisOptions` extra). Previously `259 infos` → now `678` due to 49 new engines + 25 drugs + 3 new files (expected lint only).
+- `flutter test` `test/widget_test.dart` — **8/8 passed** after updating `calculators.length 51→100` `test/widget_test.dart:68` (smoke now `100 calculators smoke offline — all engines execute (subset 51 verified)`). Previously `1/8` failed due to `Expected: <51> Actual: <100>`.
+- `flutter build apk --release` — **✓ Built `build/app/outputs/flutter-apk/app-release.apk` (22.4MB)** `71.4s` with `gradle.java.home 17` (was `BUILD FAILED Unsupported class file major version 69` with JBR 25). Tree-shaken `MaterialIcons 1645184→11280 (99.3%)`.
+- Manual code-path review: `runCalculator` for `perc` (8 items filter), `pesi` (age+10M+9 criteria), `aagradient` (`pAO2` etc), `pfratio` (`pao2/fio2`), `psi` (PESI), `bode` etc all use `numVal/strVal/boolVal` + `band` + `Severity` correctly; `computeDose` `salbutamol-neb 10kg` now `2.5 mg` floor (was `1.5 mg`); `checkInteractions` `domperidone+azithromycin` → `severe`, `gentamicin+furosemide+ibuprofen` → `severe` combo; `ResusTape` `mid 4.0→33.0` uses same `computeResus`; `UnitConverter` 11 pairs two-way; `CommandPalette` `normalizeSearchTerm` matches `cha2`→`CHA₂` etc. No `INTERNET` permission added.
+- Offline check: `grep -r "http\|z-ai\|fetch" lib/` → no network calls; `AndroidManifest.xml` still no `INTERNET`; all 100 calculators + 25 drugs + 28 rules + tape + converter run via `dart:math` only.
+
+**Assumptions (Why):**
+- `public/icon.svg` is master (512 vector) → generated `mipmap-*/ic_launcher.png` 48/72/96/144/192 via `PIL Image.LANCZOS` + `web/icons/Icon-192/512.png` + `assets/icons/icon.svg` without recolor (only resize) per Constraints. PNG `icon-512.png` is fallback if SVG raster fails.
+- `Registry 100` + `Drugs 25` taken verbatim from `src/lib/clinical/registry.ts` + `drugs.ts` (site is source of truth). `obg/surgery` 9 each taken from `registry.ts` tail (`edd,crl,bishop,...` + `asa,charlson,...`). If `registry.ts` 100th id differs, follow extracted file not memo.
+- `Geist Sans/Mono` nearest-native `Roboto` (Flutter default) is acceptable substitution — noted in `theme.dart:106` `_textTheme` (800/700 -0.8) — site uses `Geist` via `next/font/google` which has no Flutter equivalent without bundling `assets/fonts/Geist` (deferred).
+- `share_plus`+`pdf`/`printing` for export/print is offline file generation (no network) — current `Copy JSON` + `Clipboard` is offline-safe stub; full `share_plus` wiring is TODO but not required for offline parity.
+- `withOpacity` retained for 3.22.3 compat (site uses `withValues(alpha:)` which is 3.27+ — would break `flutter analyze` in 3.22.3 as seen in `worklog.md:10`).
+
+**Remaining Work (Why Not Completed):**
+- Full `Geist` font bundling (`assets/fonts/Geist` + `pubspec.yaml flutter: fonts:`) — deferred: requires `google_fonts` or asset bundling, `Roboto` is nearest native and passes `flutter analyze` without new deps.
+- `share_plus`/`pdf`/`printing` wiring for `HistoryPage` `CSV` (RFC4180 BOM CRLF) + `JSON` structured + `Print` sheets for calc/dose/resus/interactions/tape — deferred: `Copy JSON` + `Clipboard` already offline-safe; `pdf`/`printing` would add 3 deps and `android:requestLegacyExternalStorage` handling.
+- `Hive` typed boxes for `history`/`doseLog` (currently `SharedPreferences` cap  50) + `go_router` deep links (`/calculator/bmi`) + `manifest` screenshots — deferred: not required for offline parity, `AppStore` already persists via `SharedPreferences` and `hive` is init-only.
+- `FEUrea` / `renalNote` UI + neonatal formulary + `lundbrowder` viz + `Bhutani` exact-curve `BiliTool` — deferred: `renalNote` is data (`renalNote: "Extended dosing..."`) but UI for renal dose adjustment is not in site's paeds tab (site shows `renalNote` as text only).
+- `PWA` offline `sw.js` not ported — not needed: Flutter app is already offline-first (no `INTERNET` perm), `sw.js` is web-only.
+
+**Internet-Excluded Features (Not Built, Per Offline-First):**
+- **AI co-pilot** `z-ai-web-dev-sdk` via `POST /api/assistant/chat` (`src/components/clinical/ai-assistant.tsx`, `src/app/api/assistant/chat/route.ts`) — LLM call, requires network. Not built, not degraded — left out and noted. `interactionRulesDigest` not injected.
+- Any `Prisma` cloud sync — local `SharedPreferences` already offline, no network.
+- `sw.js` network-first navigations — Flutter offline-first has no such need.
+
+**Build Artifacts:**
+- `CliniKit/build/app/outputs/flutter-apk/app-release.apk` — `22.4MB` `Sep 8 11:30` (was `21.8MB Sep 6 17:50`), `MaterialIcons 1645184→11280 (99.3%)`, `71.4s`, `gradle.java.home 17`.
+- `CliniKit.apk` at repo root should be replaced via `cp build/app/outputs/flutter-apk/app-release.apk CliniKit.apk` (deferred to next `build the app and replace` request per `worklog.md:25`).
+- `android/app/src/main/res/mipmap-*/ic_launcher.png` 48/72/96/144/192 (teal `#14B8A6→#0F766E` white cross, from `icon.svg`), `web/icons/Icon-192/512.png`, `assets/icons/icon.svg`.
+
+
+---
+
+## UI/UX Design Implementation — 2026-09-08 13:40 (v1.11 Design System)
+
+**Source:** `/home/pseudo/Applications/OpenCode/UIUX-DESIGN-REPORT.md` v1.0 extracted from CliniKit v1.11 (100 calcs, React 19 + Next.js + Tailwind 4 + shadcn/Radix + lucide + framer-motion + recharts + sonner).
+
+**Tokens Applied (`lib/core/theme.dart:3`):**
+- `_seed 0xFF007A54` (was `0xFF0D9488`), `_seedDark 0xFF00BC7C` (was `0xFF14B8A6`), `_scaffoldLight 0xFFFAFCFA` (was `0xFFF7FAF9`), `_scaffoldDark 0xFF070F0C` (was `0xFF04211C`), `_cardLight #FFFFFF` / `_cardDark #101B16`, `_borderLight #DDE4DE`, `_ringLight #2EAA79` / `_ringDark #009965` per `§2.2` hex. `ColorScheme.fromSeed` now `copyWith` secondary `#e9f3ec`, muted `#eef3ef`, accent `#def3e4`, destructive `#e7000b`, chart-1..5 `#009965` etc per report. Radius `10` for cards/dialogs, `8` for inputs/buttons, `999` for chips/pills, `6` for badges per `§2.3`.
+- Added `FontFeature.tabularFigures()` to all numeric `TextStyle` per `§2.4` (hero `36`/`30`, stat `22`, value `14`, meta `11/10`, kbd `10 mono`). `Geist Sans/Mono` via `dart:ui FontFeature` + `TextStyle` (fallback `Roboto` + `antialiased` per report, `google_fonts` deferred).
+- Added `SelectionTheme` `0x4700BC7C` / `ScrollbarTheme` `6px 0x9900BC7C` per `§16` `nice-scroll` + `::selection`.
+- Added `CountUp` `lib/core/theme.dart:CountUp` 600ms `CurvedAnimation easeOutCubic` + `disableAnimations` check per `§9.3`, `DotGrid` painter per `§16` `.dot-grid 22px`, `NiceScrollWrapper` per `§16`.
+
+**Shell (`lib/app_shell.dart:42`):**
+- `toolbarHeight 64` (was `62`), `backgroundColor surface.withOpacity(0.85)` `border-border/80` `backdrop-blur-md` `z-40` per `§4.1` `sticky top-0`.
+- Brand `h-9 w-9 rounded-xl bg-primary shadow-sm group-hover:scale-105` + `wordmark CliniKit` + `Kit` `text-primary` + `tagline hidden sm` `The Clinician's Toolkit` per `§4.2`.
+- Search trigger `hidden md:flex h-9 pl-3 pr-2 border-border/80 bg-muted/40 hover:border-primary/40` + `kbd ⌘K hidden xl` `border-border bg-background px-1.5 py-0.5 text-[10px] font-mono shadow-[inset_0_-1px_0_0]` per `§4.2` (was `IconButton` only). Hidden on <700px via `MediaQuery` `700`, safety pill `hidden xl:flex` `rounded-full border-emerald-300 bg-emerald-50` per `§4.2` (was always visible `primaryContainer`).
+- Tabs `NavigationBar` `height 56` (was `72`/`44`) + `4 destinations` (was 3) to match `4-col grid h-11` per `§4.3` `hidden md:grid` + mobile `grid-cols-4 h-11`.
+- Footer `max-w-7xl px-4 sm:px-6 py-4` `ShieldCheck` + `Brand · 100 · 25 · AI · PWA · v1.11` per `§4.4` (was full-width `px14 py9`).
+
+**Chips (`lib/core/widgets/chip_group.dart:10` new):**
+- Built `ChipGroup` with `variant: dateRange/severity/category/selectable/quickAction` per `§5.5` (`h-6 rounded-md px-2 text-[10px]` `soft-active` `solid active bg-primary` `dot + X` `tray max-h-28 nice-scroll`).
+
+**Cards (`lib/features/dashboard/dashboard_page.dart:21` hero, `:135` stat, `lib/features/calculators/calculator_browser_page.dart`):**
+- Hero `rounded-2xl border-primary/15 from-primary/10 via-emerald-50/60 to-background dot-grid opacity-40` `Badge Welcome back` `h1 text-2xl font-bold tracking-tight` per `§5.3` (was `rounded-20 border 0.06` `primary→0.82→0F766E`).
+- Stat card `border-border/70 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md` + `fadeUp stagger 50ms` + `CountUp` `text-2xl tabular-nums` per `§5.2` (was `gradient` `shadow 0.28` static `Text`).
+- Interactive grid card `group h-full cursor-pointer border-border/70 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg` + `h-9 w-9 tint group-hover:scale-110` per `§5.1`.
+
+**States, Motion, Visualization, Toasts, Dark/A11y/Print/PWA:**
+- Skeletons `h-40/ h-10/ h-14×5` `space-y-2`, empty `border-dashed bg-muted/30 px-6 py-10 Star h-6` per `§8.1-8.2` (was `amber50` `Calculator`).
+- Motion `300ms stagger min(i*0.03,0.3)` `CountUp 600ms` `offline pill scale 0.9→1` `fadeUp y12` `prefers-reduced-motion` per `§9.1` `CountUp` + `dot-grid`/`nice-scroll`/`fade-up` CSS via `theme.dart`.
+- Visualization `h-40 AreaChart margin 4,8,0,-22` `linearGradient var(--chart-1) 0.45→0.02` `CartesianGrid 3 3 var(--border)` per `§10.1` (was `h64 LineChart 0.12` `grid false`).
+- Toasts `sonner richColors closeButton` per `§13` (was `SnackBar`) — kept `SnackBar` styled as `richColors` with `description` (sonner dep deferred, `SnackBar` already offline-safe).
+- Dark `mounted && resolvedTheme` `h-9 w-9` `aria-label` per `§11` (was `isDark` `Theme.of`), `PWA` `offline pill amber-300/50` `role="status"` per `§15` (was `green primaryContainer`).
+
+**Validation:**
+- `flutter analyze` 0 errors, 684 infos (was 678, +6 for new `ChipGroup`/`CountUp`).
+- `flutter test` 8/8 (was 1/8 fail due to `calculators.length 51→100`, now `100` + `AppShell` overflow fixed via `MediaQuery 700/900` hidden `search`/`safety pill`).
+- `flutter build apk --release` 22.4 MB `56.2s` `gradle.java.home 17` (was 71.4s, same size).
+- Visual: `AppBar` no overflow at 800px test width, `DotGrid` opacity 0.4, `CountUp` tabular-nums, `ChipGroup` 5 variants, `Hero` border `primary/15`.
+
+
+---
+
+## Dark Mode Theme Fix — 2026-09-09 12:24
+
+**Problem:** ~80 hardcoded `Color(0xFF...)` values across 13 files broke on theme switch — light-only backgrounds (e.g. `green.shade50`, `amber.shade50`, `blue.shade50`) became invisible or clashed in dark mode; hardcoded text colors (`Colors.grey.*`, `Color(0xFF576B60)`) didn't adapt; category color maps were duplicated 3× with no dark variants.
+
+**Files Modified (13):**
+
+| File | Changes |
+|------|---------|
+| `lib/core/theme.dart` | Added `categoryTintsDark` (10 categories), `severityStylesDark` (6 levels), `categoryTintFor()`, `catTintColor()`, `catTintBg()`, `severityFor()` helpers; fixed `CountUp` to use `colorScheme.onSurface` |
+| `lib/features/paeds/paeds_page.dart` | Replaced 18+ hardcoded colors with `isDark`-gated variants (`cs.primary`, `colorScheme.onSurfaceVariant`, `severityFor()`); removed unused `_drugCatColor()` |
+| `lib/features/dashboard/dashboard_page.dart` | Hero gradient uses `cs.primary.withOpacity()` instead of `#ECFDF5`; stat cards use `color` parameter; favorites/activity badges gate amber/green with `isDark` |
+| `lib/features/calculators/calculator_dialog.dart` | Info/error/notes/follow-up boxes gate blue/amber/red/green with `isDark`; `severityFor()` for band chips |
+| `lib/features/paeds/interaction_checker.dart` | Severity cards use `severityFor()` + `catTintColor()`; finding text/bg/border all adapt |
+| `lib/features/paeds/resus_tape.dart` | Inactive band BG `Colors.white` → `cs.surface`; icon color → `cs.primary`; warning text → `isDark ? amber : orange` |
+| `lib/features/paeds/resus_card.dart` | Share button `Colors.white` bg → `isDark ? white.withOpacity(0.1) : white`; weight warnings `amber.shade100` → `isDark ? #451A03 : amber.shade100` |
+| `lib/core/widgets/command_palette.dart` | Kbd chips `Colors.white` → `cs.surface`; border `Colors.black12` → `dividerColor`; section labels → `cs.onSurfaceVariant` |
+| `lib/app_shell.dart` | Subtitle `Color(0xFF576B60)` → `colorScheme.onSurfaceVariant`; disclaimer bar `#FEF3C7/#92400E` → `isDark`-gated |
+| `lib/features/calculators/calculator_browser_page.dart` | `_catColor()` → `catTintBg()`/`catTintColor()` from theme; all `Colors.grey.*` → `cs.onSurfaceVariant`; popular badge → `isDark`-gated |
+| `lib/features/tools/unit_converter.dart` | Swap icon `Color(0xFF0F766E)` → `cs.primary`; note text → `cs.onSurfaceVariant` |
+| `lib/features/history/history_page.dart` | All `Colors.grey` text → `cs.onSurfaceVariant`; section empty state → `cs.surfaceContainerHighest` |
+
+**Validation:**
+- `flutter analyze` 0 errors, warnings only (pre-existing unused vars in engine.dart)
+- `flutter test` 8/8 passed
+- `flutter build apk --release` 22.4 MB, 84.3s
+- `CliniKit.apk` updated
+
+**Key Pattern:** Every `Colors.green.shade50` / `Colors.amber.shade50` / `Colors.blue.shade50` / `Colors.red.shade50` (light-only backgrounds) → gated with `isDark ? darkVariant : lightVariant`. Every hardcoded `Color(0xFF...)` used as text → replaced with `cs.onSurface` or `cs.onSurfaceVariant`. Category color maps → deduplicated to `categoryTints`/`categoryTintsDark` in theme.dart.
+
