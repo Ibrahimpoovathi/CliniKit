@@ -318,3 +318,61 @@ ls -l CliniKit.apk*  # 21811862 Sep 6 17:50 (new)
 
 **Key Pattern:** Every `Colors.green.shade50` / `Colors.amber.shade50` / `Colors.blue.shade50` / `Colors.red.shade50` (light-only backgrounds) → gated with `isDark ? darkVariant : lightVariant`. Every hardcoded `Color(0xFF...)` used as text → replaced with `cs.onSurface` or `cs.onSurfaceVariant`. Category color maps → deduplicated to `categoryTints`/`categoryTintsDark` in theme.dart.
 
+
+---
+
+## Blank Results Fix — 2026-09-09 22:34 (P0 regression)
+
+**Symptom:** After tapping Calculate, every calculator showed a blank white area instead of answers, both themes.
+
+**Root cause:** `lib/features/calculators/calculator_dialog.dart:146` in `_ResultCard.build` called `.name` via a `dynamic` receiver:
+`severityFor(context, result.primary['severity'].name)` (`primary` is `dynamic`).
+In this build (Flutter 3.22.3 / Dart 3.4.4) dynamic dispatch of `.name` on the `Severity` enum throws `NoSuchMethodError: Class 'Severity' has no instance getter 'name'` — verified by widget test (fails on old line, passes on new). In release mode the throw renders as a blank box where the answer should be. Static dispatch (`Severity.normal.name`) works fine, which is why engine smoke tests never caught it.
+
+**Fix (logic untouched, visual-only safe access):**
+- Added `_sevKey(dynamic s)` helper: `is Severity` type-test (promotes to static dispatch) → `s.name`; `is String` → lowercase; else `'info'` fallback (matches `severityFor` fallback).
+- Line 146 → `severityFor(context, _sevKey(result.primary is Map ? result.primary['severity'] : null))`.
+- Line 180 `b.severity.name` left as-is: `Band.severity` is statically typed `Severity`, so static dispatch is safe.
+
+**Regression test:** `test/widget_test.dart` — new `CalculatorDialog shows result after Calculate (BMI)` pumps the real dialog, enters 70kg/170cm, taps Calculate, asserts `24.2` + interpretation render. Verified it FAILS on the old line (NoSuchMethodError) and PASSES with the fix. Note: test taps `find.text('Calculate')` because `FilledButton.icon` factory builds private `_FilledButtonWithIcon`, invisible to `byType(FilledButton)`.
+
+**Validation:** `flutter analyze` 0 errors; `flutter test` 9/9; `flutter build apk --release` 22.4MB; `CliniKit.apk` updated — reinstall to restore results.
+
+---
+
+## UI Fixes: Tile Overflow, Chip Text, Share Button — 2026-09-09
+
+*(Executed after the Dark Mode Theme Fix, before the App Display Name change; appended out of chronological order.)*
+
+**Reported issues (3):**
+1. Calculator tiles in the browser grid had content overflowing their bounds.
+2. Category selection `ChoiceChip` text stayed white in light theme — invisible on light chips.
+3. Share/Print card button in Peds Dose stayed red in dark theme — should be white text.
+
+**Fixes (logic untouched, visual-only):**
+
+| # | File:Line | Before | After |
+|---|-----------|--------|-------|
+| 1 | `lib/features/calculators/calculator_browser_page.dart:68` | Grid `childAspectRatio: 1.32` — cards too short for icon row + popular/abbr row + 2-line title + 2-line description + tags | `childAspectRatio: 1.1` (taller cards); removed `const Spacer()` from `_CalcCard` so tags sit directly below description with `SizedBox(height:6)` instead of forcing overflow |
+| 2 | `lib/core/theme.dart:57` | Light `chipTheme.labelStyle` had no `color` — unselected `ChoiceChip` labels fell back to white | Added `color: Color(0xFF576B60)` (`onSurfaceVariant`) to light chipTheme `labelStyle` |
+| 3 | `lib/features/paeds/resus_card.dart:55` | Share/Print `OutlinedButton` hardcoded `foregroundColor: Colors.red.shade700`, `side: red.shade200` in both themes | `foregroundColor: isDark ? Colors.white : Colors.red.shade700`, `side: isDark ? Colors.white24 : Colors.red.shade200` |
+
+**Validation:**
+- `flutter analyze` 0 errors (only pre-existing info/warning lints)
+- `flutter test` 8/8 passed
+- `flutter build apk --release` 22.4MB, 53.9s; `CliniKit.apk` refreshed
+
+---
+
+## App Display Name — 2026-09-09 21:46
+
+**Request:** installed app showed `clinikit_app` as its launcher name; change to just `CliniKit`.
+
+**Fix:**
+- `android/app/src/main/AndroidManifest.xml:3` — `android:label="clinikit_app"` → `android:label="CliniKit"`.
+- `pubspec.yaml:1` (`name: clinikit_app`) deliberately untouched — Dart package name must stay `snake_case`; it does not affect the launcher label.
+- No `strings.xml` exists under `android/app/src/main/res/`; direct `android:label` edit is the complete fix for Android.
+
+**Validation:**
+- `grep android:label` confirms `CliniKit`
+- `flutter build apk --release` 22.4MB, 23.5s; `CliniKit.apk` refreshed — reinstall to see the new launcher name

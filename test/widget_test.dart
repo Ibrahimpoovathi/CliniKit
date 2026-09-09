@@ -9,6 +9,7 @@ import 'package:clinikit_app/core/logic/dose_engine.dart';
 import 'package:clinikit_app/core/data/registry.dart';
 import 'package:clinikit_app/core/utils/calc_helpers.dart';
 import 'package:clinikit_app/features/dashboard/dashboard_page.dart';
+import 'package:clinikit_app/features/calculators/calculator_dialog.dart';
 
 void main() {
   test('100 calculators smoke offline — all engines execute (subset 51 verified)', () {
@@ -141,5 +142,21 @@ void main() {
     await t.pumpWidget(ChangeNotifierProvider.value(value: store, child: MaterialApp(theme: ThemeData(useMaterial3:true, colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF059669))), home: Scaffold(body: DashboardPage(onNavigate: (_){})))));
     expect(find.text('Fast, reliable answers at the point of care'), findsOneWidget);
     expect(find.text('Calculators'), findsOneWidget);
+  });
+
+  testWidgets('CalculatorDialog shows result after Calculate (BMI)', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = AppStore();
+    final calc = calculators.firstWhere((c) => c.id == 'bmi');
+    await t.pumpWidget(ChangeNotifierProvider.value(value: store, child: MaterialApp(home: Scaffold(body: CalculatorDialog(calc: calc)))));
+    await t.pumpAndSettle();
+    await t.enterText(find.widgetWithText(TextFormField, 'Weight (kg)'), '70');
+    await t.enterText(find.widgetWithText(TextFormField, 'Height (cm)'), '170');
+    await t.pump();
+    await t.tap(find.text('Calculate'));
+    await t.pumpAndSettle();
+    // result card must render the computed value, not a blank/error box
+    expect(find.text('24.2'), findsOneWidget);
+    expect(find.textContaining('falls in the'), findsOneWidget);
   });
 }

@@ -143,7 +143,7 @@ class _ResultCard extends StatelessWidget {
   @override Widget build(BuildContext context){
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness==Brightness.dark;
-    final sevStyle = severityFor(context, result.primary['severity'].name);
+    final sevStyle = severityFor(context, _sevKey(result.primary is Map ? result.primary['severity'] : null));
     return Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(
       gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors:[cs.primaryContainer.withOpacity(0.55), cs.primaryContainer.withOpacity(0.25)]),
       borderRadius: BorderRadius.circular(16),
@@ -205,6 +205,11 @@ class _ResultCard extends StatelessWidget {
         ])),
       ],
     ]));
+  }
+  String _sevKey(dynamic s){
+    if(s is Severity) return s.name;
+    if(s is String && s.isNotEmpty) return s.toLowerCase();
+    return 'info';
   }
   Color _sevColor(dynamic s, BuildContext c){
     final cs = Theme.of(c).colorScheme;
