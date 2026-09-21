@@ -7,6 +7,7 @@ import 'package:clinikit_app/core/store/app_store.dart';
 import 'package:clinikit_app/core/logic/engine.dart';
 import 'package:clinikit_app/core/logic/dose_engine.dart';
 import 'package:clinikit_app/core/data/registry.dart';
+import 'package:clinikit_app/core/data/drugs.dart';
 import 'package:clinikit_app/core/utils/calc_helpers.dart';
 import 'package:clinikit_app/features/dashboard/dashboard_page.dart';
 import 'package:clinikit_app/features/calculators/calculator_dialog.dart';
@@ -158,5 +159,39 @@ void main() {
     // result card must render the computed value, not a blank/error box
     expect(find.text('24.2'), findsOneWidget);
     expect(find.textContaining('falls in the'), findsOneWidget);
+  });
+
+  test('formulary integrity — 59 unique drugs, no duplicates', () {
+    expect(drugs.length, 59);
+    final ids = drugs.map((d) => d.id).toList();
+    expect(ids.toSet().length, ids.length);
+    for (final d in drugs) {
+      expect(d.dosing.regimens, isNotEmpty, reason: '${d.id} regimens');
+      expect(d.formulations, isNotEmpty, reason: '${d.id} formulations');
+    }
+    expect(drugCategories.map((c) => c.id).toSet().length, drugCategories.length);
+  });
+
+  test('dose engine — reference-aligned and fixed-dose regimens', () {
+    // gentamicin 5 mg/kg OD (reference)
+    var r = computeDose(drugId: 'gentamicin', formulationId: 'iv40', regimenId: 'od', weightKg: 20);
+    expect(r.ok, true);
+    expect(r.computed['doseMg'], 100);
+    // ceftriaxone 50 mg/kg BD (reference)
+    r = computeDose(drugId: 'ceftriaxone', formulationId: 'vial1g', regimenId: 'std', weightKg: 20);
+    expect(r.ok, true);
+    expect(r.computed['doseMg'], 1000);
+    // albendazole fixed 400 mg for ≥2 y regardless of weight
+    r = computeDose(drugId: 'albendazole', formulationId: 'syp400', regimenId: 'o2', weightKg: 16, ageMonths: 48);
+    expect(r.ok, true);
+    expect(r.computed['doseMg'], 400);
+    // montelukast fixed 4 mg band
+    r = computeDose(drugId: 'montelukast', formulationId: 'syp4', regimenId: 'od4', weightKg: 14, ageMonths: 48);
+    expect(r.ok, true);
+    expect(r.computed['doseMg'], 4);
+    // oseltamivir 30 mg band
+    r = computeDose(drugId: 'oseltamivir', formulationId: 'syp12', regimenId: 'w15', weightKg: 14, ageMonths: 30);
+    expect(r.ok, true);
+    expect(r.computed['doseMg'], 30);
   });
 }

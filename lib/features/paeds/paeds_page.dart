@@ -95,7 +95,7 @@ class _S extends State<PaedsPage>{
           isExpanded:true,
           decoration: const InputDecoration(labelText:'Select drug', prefixIcon: Icon(Icons.search_rounded, size:18)),
           items: filteredDrugs.map((d)=> DropdownMenuItem(value:d, child: Row(children:[
-            Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:3), decoration: BoxDecoration(color: catTintBg(context, d.category.name), borderRadius: BorderRadius.circular(6)), child: Text(d.category.toString().split('.').last.toUpperCase(), style: TextStyle(fontSize:8, fontWeight: FontWeight.w800, color: catTintColor(context, d.category.name)))),
+            Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:3), decoration: BoxDecoration(color: drugTintBg(context, d.category.name), borderRadius: BorderRadius.circular(6)), child: Text(d.category.toString().split('.').last.toUpperCase(), style: TextStyle(fontSize:8, fontWeight: FontWeight.w800, color: drugTintColor(context, d.category.name)))),
             const SizedBox(width:8),
             Expanded(child: Text(d.genericName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize:12.5, fontWeight: FontWeight.w700))),
           ]))).toList(),
@@ -117,7 +117,7 @@ class _S extends State<PaedsPage>{
             border: Border.all(color: selectedRegimen==r.id? cs.primary.withOpacity(0.3): Theme.of(context).dividerColor),
           ), child: RadioListTile<String>(
             title: Text(r.label, style: const TextStyle(fontSize:12.5, fontWeight: FontWeight.w700)),
-            subtitle: Text('${r.mgPerKg} mg/kg • ${r.perDay}×/day${r.note!=null?' • ${r.note}':''}', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            subtitle: Text('${r.fixedMg!=null ? 'Fixed ${r.fixedMg} mg' : '${r.mgPerKg} mg/kg'} • ${r.perDay}×/day${r.note!=null?' • ${r.note}':''}', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
             value:r.id, groupValue:selectedRegimen, onChanged:(v)=> setState(()=> selectedRegimen=v), activeColor: cs.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), dense:true,
           ))),
           const SizedBox(height:6),
@@ -231,6 +231,9 @@ class _S extends State<PaedsPage>{
       case DrugCategoryId.emergency: return Icons.sos_rounded;
       case DrugCategoryId.gi: return Icons.monitor_heart_rounded;
       case DrugCategoryId.cardio: return Icons.favorite_rounded;
+      case DrugCategoryId.anthelmintic: return Icons.bug_report_rounded;
+      case DrugCategoryId.antiviral: return Icons.biotech_rounded;
+      case DrugCategoryId.supplement: return Icons.health_and_safety_rounded;
     }
   }
 }

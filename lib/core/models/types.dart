@@ -69,7 +69,7 @@ class CalcOutput {
 }
 
 // Paeds types
-enum DrugCategoryId { analgesic, antibiotic, antiemetic, respiratory, steroid, antihistamine, emergency, gi, cardio }
+enum DrugCategoryId { analgesic, antibiotic, antiemetic, respiratory, steroid, antihistamine, emergency, gi, cardio, anthelmintic, antiviral, supplement }
 class DrugCategoryMeta { final DrugCategoryId id; final String label, icon; const DrugCategoryMeta(this.id,this.label,this.icon); }
 enum FormulationKind { liquid, solid, injection }
 class DrugFormulation {
@@ -83,7 +83,7 @@ class DrugFormulation {
   final String? note;
   const DrugFormulation({required this.id, required this.label, required this.kind, required this.route, required this.strengthMg, required this.perUnit, required this.concentrationMgPerMl, required this.device, required this.stepMl, this.minAgeMonths, this.note});
 }
-class DoseRegimen { final String id, label; final double mgPerKg; final int perDay; final bool prn; final String? note; const DoseRegimen({required this.id, required this.label, required this.mgPerKg, required this.perDay, this.prn=false, this.note}); }
+class DoseRegimen { final String id, label; final double mgPerKg; final double? fixedMg; final int perDay; final bool prn; final String? note; const DoseRegimen({required this.id, required this.label, required this.mgPerKg, required this.perDay, this.fixedMg, this.prn=false, this.note}); }
 class DrugDosing {
   final double minMgPerKgDose, maxMgPerKgDose;
   final List<DoseRegimen> regimens;

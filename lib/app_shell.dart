@@ -177,7 +177,7 @@ class _DisclaimerBar extends StatelessWidget {
           child: Row(children:[
             Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(6)), child: Icon(Icons.shield_rounded, size:13, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E))),
             const SizedBox(width:8),
-            Expanded(child: Text('Clinical decision support only — verify against local protocols. Not a substitute for clinical judgment. • CliniKit • 100 calculators • 25 paediatric drugs • 100% offline • v1.11', style: TextStyle(fontSize:11, fontWeight: FontWeight.w500, height:1.3, fontFeatures: const [FontFeature.tabularFigures()]))),
+            Expanded(child: Text('Clinical decision support only — verify against local protocols. Not a substitute for clinical judgment. • CliniKit • ${calculators.length} calculators • ${drugs.length} paediatric drugs • 100% offline • v1.11', style: TextStyle(fontSize:11, fontWeight: FontWeight.w500, height:1.3, fontFeatures: const [FontFeature.tabularFigures()]))),
           ]),
         ),
       ),

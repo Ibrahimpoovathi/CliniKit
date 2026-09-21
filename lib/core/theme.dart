@@ -238,6 +238,7 @@ const categoryTints = {
   'neuro': {'bg': Color(0xFFFDF4FF), 'text': Color(0xFF86198F)},
   'obg': {'bg': Color(0xFFFCE7F3), 'text': Color(0xFF9D174D)},
   'surgery': {'bg': Color(0xFFF5F5F4), 'text': Color(0xFF44403C)},
+  'pulmonary': {'bg': Color(0xFFEDE9FE), 'text': Color(0xFF5B21B6)},
 };
 
 const categoryTintsDark = {
@@ -251,6 +252,7 @@ const categoryTintsDark = {
   'neuro': {'bg': Color(0xFF701A75), 'text': Color(0xFFF5D0FE)},
   'obg': {'bg': Color(0xFF831843), 'text': Color(0xFFFBCFE8)},
   'surgery': {'bg': Color(0xFF292524), 'text': Color(0xFFD6D3D1)},
+  'pulmonary': {'bg': Color(0xFF2E1065), 'text': Color(0xFFC4B5FD)},
 };
 
 Map<String, Color> categoryTintFor(BuildContext context, String key) {
@@ -261,6 +263,47 @@ Map<String, Color> categoryTintFor(BuildContext context, String key) {
 
 Color catTintColor(BuildContext context, String key) => categoryTintFor(context, key)['text']!;
 Color catTintBg(BuildContext context, String key) => categoryTintFor(context, key)['bg']!;
+
+// ── Drug category tints (keyed by DrugCategoryId.name) ──
+
+const drugCategoryTints = {
+  'analgesic': {'bg': Color(0xFFDCFCE7), 'text': Color(0xFF166534)},
+  'antibiotic': {'bg': Color(0xFFE0F2FE), 'text': Color(0xFF0369A1)},
+  'antiemetic': {'bg': Color(0xFFF5F3FF), 'text': Color(0xFF6D28D9)},
+  'respiratory': {'bg': Color(0xFFCFFAFE), 'text': Color(0xFF0E7490)},
+  'steroid': {'bg': Color(0xFFFFEDD5), 'text': Color(0xFF9A3412)},
+  'antihistamine': {'bg': Color(0xFFFCE7F3), 'text': Color(0xFF9D174D)},
+  'gi': {'bg': Color(0xFFF0F9E8), 'text': Color(0xFF3F6212)},
+  'emergency': {'bg': Color(0xFFFEF2F2), 'text': Color(0xFF991B1B)},
+  'cardio': {'bg': Color(0xFFFFE4E6), 'text': Color(0xFF881337)},
+  'anthelmintic': {'bg': Color(0xFFFEF3C7), 'text': Color(0xFF92400E)},
+  'antiviral': {'bg': Color(0xFFE0E7FF), 'text': Color(0xFF3730A3)},
+  'supplement': {'bg': Color(0xFFF5F5F4), 'text': Color(0xFF44403C)},
+};
+
+const drugCategoryTintsDark = {
+  'analgesic': {'bg': Color(0xFF052E16), 'text': Color(0xFF86EFAC)},
+  'antibiotic': {'bg': Color(0xFF0C4A6E), 'text': Color(0xFFBAE6FD)},
+  'antiemetic': {'bg': Color(0xFF2E1065), 'text': Color(0xFFDDD6FE)},
+  'respiratory': {'bg': Color(0xFF083344), 'text': Color(0xFFA5F3FC)},
+  'steroid': {'bg': Color(0xFF431407), 'text': Color(0xFFFFEDD5)},
+  'antihistamine': {'bg': Color(0xFF831843), 'text': Color(0xFFFBCFE8)},
+  'gi': {'bg': Color(0xFF1A2E05), 'text': Color(0xFFBEF264)},
+  'emergency': {'bg': Color(0xFF450A0A), 'text': Color(0xFFFECACA)},
+  'cardio': {'bg': Color(0xFF4C0519), 'text': Color(0xFFFECDD3)},
+  'anthelmintic': {'bg': Color(0xFF451A03), 'text': Color(0xFFFDE68A)},
+  'antiviral': {'bg': Color(0xFF1E1B4B), 'text': Color(0xFFC7D2FE)},
+  'supplement': {'bg': Color(0xFF292524), 'text': Color(0xFFD6D3D1)},
+};
+
+Map<String, Color> drugTintFor(BuildContext context, String key) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final map = isDark ? drugCategoryTintsDark : drugCategoryTints;
+  return map[key] ?? (isDark ? {'bg': const Color(0xFF1E2A23), 'text': const Color(0xFF9BA99F)} : {'bg': const Color(0xFFF5F5F4), 'text': const Color(0xFF64748B)});
+}
+
+Color drugTintColor(BuildContext context, String key) => drugTintFor(context, key)['text']!;
+Color drugTintBg(BuildContext context, String key) => drugTintFor(context, key)['bg']!;
 
 // ── Custom utilities §16 ──
 

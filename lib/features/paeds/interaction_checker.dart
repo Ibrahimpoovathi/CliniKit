@@ -35,7 +35,7 @@ class _S extends State<InteractionChecker> {
             label: Text(d.genericName, style: const TextStyle(fontSize:11)),
             selected: sel,
             onSelected: (v){ setState(()=> v? selected.add(d.id): selected.remove(d.id)); },
-            avatar: CircleAvatar(radius:6, backgroundColor: catTintColor(context, d.category.name)),
+            avatar: CircleAvatar(radius:6, backgroundColor: drugTintColor(context, d.category.name)),
           );
         }).toList()),
         const SizedBox(height:8),

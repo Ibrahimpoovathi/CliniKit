@@ -376,3 +376,32 @@ In this build (Flutter 3.22.3 / Dart 3.4.4) dynamic dispatch of `.name` on the `
 **Validation:**
 - `grep android:label` confirms `CliniKit`
 - `flutter build apk --release` 22.4MB, 23.5s; `CliniKit.apk` refreshed — reinstall to see the new launcher name
+
+---
+
+## Formulary Expansion to Reference Table — 2026-09-10 13:48 (25 → 59 drugs)
+
+**Request:** check the app's Peds Dose section against the user's "Pediatric Doses of Common Drugs" reference table (66 entries, 10 sections); then per user scope: fix 3 data bugs, adopt reference numbers, add all missing drugs phased, update worklog.
+
+**Audit verdict (reported before build):** 9 match, 8 differ in numbers, ~34 absent, 5 app-only (adrenaline-IM, dexamethasone, furosemide, morphine-IV, omeprazole — kept). Plus 3 data-integrity bugs found during the check (below).
+
+**Bug 1 — 11 duplicate Drug blocks:** `lib/core/data/drugs.dart` contained `flucloxacillin, penicillin-v, clarithromycin, metronidazole, gentamicin, ceftriaxone, salbutamol-neb, morphine-iv, furosemide, chlorphenamine, omeprazole` twice each (Phase-B2 insert ran twice) → `drugs.length` was 36: dropdown/chips/stats showed repeats while the disclaimer hardcoded 25. Fixed via span-slice dedupe script (backup `/tmp/drugs_backup.dart`): 36 → 25 unique, 0 dup ids, file tail + `getDrug` intact, analyze clean.
+
+**Bug 2 — drug tint keys mismatch:** dark-mode refactor had wired drug badges to `categoryTints` (keyed by *calculator* categories), so 8/9 drug categories fell back to grey. Added `drugCategoryTints` + `drugCategoryTintsDark` in `lib/core/theme.dart` keyed by `DrugCategoryId.name` (12 keys incl. new cats) + `drugTintFor/drugTintColor/drugTintBg` helpers; `paeds_page.dart:98` dropdown badge and `interaction_checker.dart:38` avatar now use them. Also added missing `pulmonary` key to calculator `categoryTints` (+dark).
+
+**Bug 3 — no cardio filter:** `drugCategories` list had 8 entries; `cardio` (furosemide) had no filter chip. Added `cardio` + new `anthelmintic/antiviral/supplement` metas (`drugs.dart:4-18`); `paeds_page.dart:223` `_catIcon` gained `bug_report/biotech/health_and_safety` cases; `types.dart:72` enum extended (existing values untouched, so history/dose-log compat preserved).
+
+**Dose alignment (reference adopted, 8 drugs):** gentamicin default → 5 mg/kg OD (tds kept alternate, caps 400/5); ceftriaxone default → 50 mg/kg BD + OD alternate kept (meningitis q12h kept); cephalexin default → 20 mg/kg QDS + bd/tds alternates kept (caps raised 1000/4000/100 per kg); cefixime default → 5 mg/kg BD + 8 mg/kg OD alternate kept (cap 10/kg/d); ibuprofen default → 8 mg/kg q8h (PRN alt kept); ondansetron → 0.1 mg/kg q8h PRN; chlorphenamine → 0.1 mg/kg q8h, max 3/d (0.3/kg/d); cetirizine 0.25 OD kept + reference age-band schedule added to regimen note. Pen-G vs Pen-V and cloxacillin vs flucloxacillin kept as distinct entries (both now present).
+
+**Fixed-dose support (minimal, additive):** `DoseRegimen.fixedMg` (optional, `types.dart:86`); `dose_engine.dart:54-60` bypasses mg/kg clamp for fixed regimens (raw = fixedMg, max-single cap still applies, `Fixed dose` safeguard); `paeds_page.dart:120` regimen subtitle shows `Fixed X mg` when set. Used by: albendazole 200/400, montelukast 4/5/10, oseltamivir 7 weight bands, fexofenadine 15/30/60, levocetirizine 2.5/5 (>6 y). Band selection is by clearly labeled regimen + formulation `minAgeMonths` guards + cautions (engine has no band auto-select; labels state the band).
+
+**34 new drugs added** (`drugs.dart`, each with indications/regimens/formulations/cautions per reference + conservative caps):
+- Antibiotics 17: ampicillin, cloxacillin, penicillin-g (units→mg with 1 mg Na ≈ 1,667 U note), piperacillin-tazobactam (per-pip), meropenem, cotrimoxazole (per-TMP + PCP alt), levofloxacin (`minAgeMonths: 216` → danger warning by design, restricted), amikacin, cefpodoxime, cefoperazone (per-cefo), cefotaxime, ceftazidime, cefuroxime (oral + IV regimens), colistin (mg + IU note), doxycycline (`minAgeMonths: 96` dental staining), linezolid, vancomycin-IV (oral C. diff noted as separate protocol)
+- Anthelmintic 3: albendazole, dec, ivermectin — Analgesic 2: diclofenac (`minAgeMonths: 12`), mefenamic-acid — Antihistamine 3: fexofenadine, levocetirizine, hydroxyzine — Antiviral 2: acyclovir (oral + IV regimens), oseltamivir — Respiratory 2: levosalbutamol (half-salbutamol dosing), montelukast (boxed-warning caution) — GI 3: pantoprazole, lansoprazole, ranitidine (withdrawn-in-many-countries caution) — Supplement 2: iron + calcium (both elemental-dose cautions)
+- Out of scope (unchanged): interaction rules for new drugs, resus card/tape, export/print.
+
+**Counts dynamic:** `app_shell.dart:180` disclaimer now `${calculators.length} calculators • ${drugs.length} paediatric drugs` (was hardcoded 100/25); onboarding + dashboard already dynamic.
+
+**Tests (+2, 11/11):** `formulary integrity — 59 unique drugs` (count, unique ids, every drug has regimens + formulations, category metas unique) and `dose engine — reference-aligned and fixed-dose regimens` (gentamicin 100 mg, ceftriaxone 1000 mg, albendazole 400 fixed, montelukast 4, oseltamivir 30).
+
+**Validation:** `flutter analyze` 0 errors; `flutter test` 11/11; `flutter build apk --release` 22.5MB, 77.6s; `CliniKit.apk` refreshed — reinstall to see 59-drug formulary.

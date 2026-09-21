@@ -51,13 +51,18 @@ DoseResult computeDose({required String drugId, required String formulationId, r
       safeguards.add(DoseSafeguard('warn','Weight–age mismatch','Verify weight'));
     } else safeguards.add(DoseSafeguard('ok','Weight plausible','Typical ~${exp.round()} kg'));
   }
+  final bool isFixed = regimen.fixedMg!=null;
   double std=regimen.mgPerKg; double mpk = mgPerKg??std;
   bool clamped=false;
-  if(mpk>drug.dosing.maxMgPerKgDose){ mpk=drug.dosing.maxMgPerKgDose; clamped=true; }
-  else if(mpk<drug.dosing.minMgPerKgDose){ mpk=drug.dosing.minMgPerKgDose; clamped=true; }
-  if(clamped) warnings.add('Requested dose outside ${drug.dosing.minMgPerKgDose}-${drug.dosing.maxMgPerKgDose} mg/kg — clamped to $mpk');
-  safeguards.add(DoseSafeguard('ok','Recommended range','${drug.dosing.minMgPerKgDose}-${drug.dosing.maxMgPerKgDose} mg/kg (selected $mpk)'));
-  final raw=mpk*weightKg; bool cappedSingle=false; bool raisedToMinimum=false; double doseMg=raw;
+  if(isFixed){
+    safeguards.add(DoseSafeguard('ok','Fixed dose','${_fmtMg(regimen.fixedMg!)} mg — not weight-scaled; verify age/weight band'));
+  } else {
+    if(mpk>drug.dosing.maxMgPerKgDose){ mpk=drug.dosing.maxMgPerKgDose; clamped=true; }
+    else if(mpk<drug.dosing.minMgPerKgDose){ mpk=drug.dosing.minMgPerKgDose; clamped=true; }
+    if(clamped) warnings.add('Requested dose outside ${drug.dosing.minMgPerKgDose}-${drug.dosing.maxMgPerKgDose} mg/kg — clamped to $mpk');
+    safeguards.add(DoseSafeguard('ok','Recommended range','${drug.dosing.minMgPerKgDose}-${drug.dosing.maxMgPerKgDose} mg/kg (selected $mpk)'));
+  }
+  final raw=isFixed? regimen.fixedMg! : mpk*weightKg; bool cappedSingle=false; bool raisedToMinimum=false; double doseMg=raw;
   if(drug.dosing.maxSingleMg!=null && raw>drug.dosing.maxSingleMg!){ doseMg=drug.dosing.maxSingleMg!; cappedSingle=true; warnings.add('Weight-based ${_fmtMg(raw)} mg exceeds max single — capped ${_fmtMg(doseMg)} mg'); safeguards.add(DoseSafeguard('warn','Capped at maximum single','${_fmtMg(doseMg)} mg ceiling'));} else safeguards.add(DoseSafeguard('ok','Within max single','≤ ${drug.dosing.maxSingleMg??'—'} mg'));
   if(drug.dosing.minSingleMg!=null && doseMg<drug.dosing.minSingleMg! && (drug.dosing.maxSingleMg==null || drug.dosing.minSingleMg!<=drug.dosing.maxSingleMg!)){
     warnings.add('Weight-based ${_fmtMg(raw)} mg below minimum effective ${ _fmtMg(drug.dosing.minSingleMg!)} mg — raised to floor');
