@@ -1,15 +1,17 @@
 # CliniKit — The Clinician's Toolkit
 
-> **Offline Clinical Calculators & Paediatric Dosing** — Fast, reliable answers at the point of care. No network required.
+> **Offline Clinical Calculators & Paediatric Dosing** — 100 calculators, 59 drugs, zero network. Fast, reliable answers at the point of care.
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.4.4%2B-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![Dart SDK](https://img.shields.io/badge/Dart-%5E3.4.4-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Version](https://img.shields.io/badge/version-1.0.0%2B1-emerald?label=CliniKit)](pubspec.yaml)
-[![Offline](https://img.shields.io/badge/offline-100%25-success?logo=offline)](lib/core/logic/engine.dart)
+[![Flutter](https://img.shields.io/badge/Flutter-3.22.3-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart SDK](https://img.shields.io/badge/Dart-3.4.4-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![Version](https://img.shields.io/badge/version-1.4.0%2B4-emerald?label=CliniKit)](pubspec.yaml)
+[![Calculators](https://img.shields.io/badge/calculators-100-blue)](lib/core/data/registry.dart)
+[![Drugs](https://img.shields.io/badge/drugs-59-teal)](lib/core/data/drugs.dart)
+[![Tests](https://img.shields.io/badge/tests-11%2F11-success)](test/widget_test.dart)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Linux-lightgrey)](android/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> ⚠️ **Clinical Decision Support Only** — `lib/app_shell.dart:19` — _"Clinical decision support only — verify against local protocols."_ This app does not replace clinical judgment.
+> ⚠️ **Clinical Decision Support Only** — always verify against local protocols and formularies. This app does not replace clinical judgment. Verify critical doses and resuscitation values with a second checker.
 
 ---
 
@@ -17,9 +19,12 @@
 
 - [Overview](#overview)
 - [Features](#-features)
-- [Clinical Calculators — 51 across 7 Categories](#-clinical-calculators--51-across-7-categories)
-- [Paediatric Dosing — 13 Drugs](#-paediatric-dosing--13-drugs)
-- [Resuscitation Card](#-resuscitation-card)
+- [Clinical Calculators — 100 across 10 Categories](#-clinical-calculators--100-across-10-categories)
+- [Paediatric Dosing — 59 Drugs across 12 Categories](#-paediatric-dosing--59-drugs-across-12-categories)
+- [Interaction Checker](#-interaction-checker)
+- [Broselow Tape & Resuscitation Card](#-broselow-tape--resuscitation-card)
+- [Unit Converter](#-unit-converter)
+- [Command Palette](#-command-palette)
 - [Screenshots](#-screenshots)
 - [Architecture](#️-architecture)
 - [Project Structure](#-project-structure)
@@ -40,24 +45,20 @@
 
 ## Overview
 
-**CliniKit** (`clinikit_app` `1.0.0+1` in `pubspec.yaml:1-4`) is a Flutter offline-first toolkit for clinicians, ported from a TypeScript clinical engine (`src/lib/clinical/engine.ts`) to Dart.
+**CliniKit** (`clinikit_app` `1.4.0+4` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
 
-- **51 calculators** declared in `lib/core/data/registry.dart:15` and executed by `runCalculator()` in `lib/core/logic/engine.dart:59`
-- **13 paediatric drugs** in `lib/core/data/drugs.dart:15` with weight/age-aware dosing via `computeDose()` in `lib/core/logic/dose_engine.dart:29`
-- **9-item resuscitation cheat card** + ETT sizing via `computeResus()` in `lib/core/logic/dose_engine.dart:82`
-- **100% offline** — all formulas, drug tables and thresholds are in-code Dart constants; no API, no sync
-- **3-tab shell** (`lib/app_shell.dart:6-22`): Dashboard · Calculators · Peds Dose, with persistent disclaimer bottom sheet
+- **100 calculators** across 10 categories, declared in `lib/core/data/registry.dart` and executed by `runCalculator()` in `lib/core/logic/engine.dart`
+- **59 paediatric drugs** across 12 categories in `lib/core/data/drugs.dart`, with weight/age-aware dosing (including fixed-dose band regimens) via `computeDose()` in `lib/core/logic/dose_engine.dart`
+- **28-rule interaction checker** (`lib/core/logic/interactions.dart`) — pair, class and combo rules with severity chips
+- **9-band Broselow tape** (`lib/features/paeds/resus_tape.dart`, 3–36 kg) + **9-item resuscitation card** with ETT sizing via `computeResus()`
+- **11-pair unit converter** and **⌘K command palette** (fuzzy search across calculators, drugs, tabs)
+- **100% offline** — all formulas, drug tables and thresholds are in-code Dart constants; no API, no sync, no `INTERNET` permission in `AndroidManifest.xml`
+- **4-tab shell** (`lib/app_shell.dart`): Dashboard · Calculators · Peds Dose · History, with theme toggle, search trigger, history badge and disclaimer bar
 
-Description from `pubspec.yaml:2`:
+Description from `pubspec.yaml`:
 
 ```
 CliniKit - Offline Clinical Calculators & Paediatric Dosing
-```
-
-Tagline in UI — `lib/app_shell.dart:12`:
-
-```
-CliniKit — The Clinician's Toolkit
 ```
 
 ---
@@ -66,182 +67,371 @@ CliniKit — The Clinician's Toolkit
 
 | Area | Detail | Source |
 |------|--------|--------|
-| **Calculators** | 51 searchable, category-grouped, `popular` flagged, with bands/interpretation/formula | `lib/core/data/registry.dart`, `lib/core/logic/engine.dart` |
+| **Calculators** | 100 searchable, category-grouped, `popular` flagged, with severity bands, interpretation, formula, notes, follow-up | `lib/core/data/registry.dart`, `lib/core/logic/engine.dart` |
 | **Search** | Normalized diacritic/subscript/dash-tolerant search across name/description/useCase/tags/aliases | `lib/core/utils/calc_helpers.dart:normalizeSearchTerm` |
-| **Paeds Dosing** | Weight (0.5–120 kg) + ageMonths, regimen/formulation picker, volume/tablet math, safeguards | `lib/core/logic/dose_engine.dart:29` |
-| **Resus Card** | Weight-based arrest/anaphylaxis/defib/fluid/antiarrhythmic dosing + ETT for age | `lib/core/logic/dose_engine.dart:82`, `lib/features/paeds/resus_card.dart` |
+| **Paeds Dosing** | Weight (0.5–120 kg) + age, regimen/formulation picker, fixed-dose band regimens, volume/tablet math, safeguards (ok/warn/danger) | `lib/core/logic/dose_engine.dart:computeDose` |
+| **Interaction Checker** | 28 rules (pair/class/combo), severity chips, load-from-dose-log, clear | `lib/core/logic/interactions.dart`, `lib/features/paeds/interaction_checker.dart` |
+| **Broselow Tape** | 9 bands 3–36 kg, tap-to-set weight, per-band ETT/adrenaline/defib/fluid/amio/atropine | `lib/features/paeds/resus_tape.dart` |
+| **Resus Card** | Weight-based arrest/anaphylaxis/defib/fluid/antiarrhythmic dosing + ETT for age | `lib/core/logic/dose_engine.dart:computeResus`, `lib/features/paeds/resus_card.dart` |
+| **Unit Converter** | 11 clinical pairs with two-way live conversion | `lib/features/tools/unit_converter.dart` |
+| **Command Palette** | ⌘K fuzzy search across calculators, drugs and tabs | `lib/core/widgets/command_palette.dart` |
 | **Compare** | _Compare all formulations_ bottom sheet that re-runs `computeDose` per formulation | `lib/features/paeds/paeds_page.dart` |
-| **Dashboard** | Gradient header, stat cards (calculators/drugs/history), favorites chips, recent history | `lib/features/dashboard/dashboard_page.dart` |
-| **History** | Last 50 calculations + 50 dose logs, favorites set | `lib/core/store/app_store.dart:8-35` |
+| **Dashboard** | Hero panel, CountUp stats (calculators/drugs/history), activity sparkline, favorites, recent history, unit converter | `lib/features/dashboard/dashboard_page.dart` |
+| **History** | Last 50 calculations + 50 dose logs, favorites set, copy JSON, clear | `lib/core/store/app_store.dart`, `lib/features/history/history_page.dart` |
 | **Offline** | No network permission in `android/app/src/main/AndroidManifest.xml` | `android/` |
-| **Theming** | Material 3 emerald seed `0xFF059669`, light `#FAFAF9` + dark variant | `lib/core/theme.dart:2-3` |
+| **Theming** | Material 3, emerald seed, light + dark, reduced-motion respect, tabular numerals | `lib/core/theme.dart` |
 
 ---
 
-## 📊 Clinical Calculators — 51 across 7 Categories
+## 📊 Clinical Calculators — 100 across 10 Categories
 
-Registry: `lib/core/data/registry.dart:3-11` — 7 `CategoryMeta`; each `CalculatorMeta` (`lib/core/models/types.dart:39`) defines `id`, `name`, `abbr`, `description`, `useCase`, `tags`, `searchAliases`, `fields` (`number`/`select`/`checkbox`), `outputLabel`/`outputUnit`, `reference`, `popular`.
+Registry: `lib/core/data/registry.dart` — each `CalculatorMeta` defines `id`, `name`, `abbr`, `description`, `useCase`, `tags`, `searchAliases`, `fields` (`number`/`select`/`checkbox`), `outputLabel`/`outputUnit`, `reference`, `popular`. Engine: `engines` map in `lib/core/logic/engine.dart`, dispatched by `runCalculator(id, inputs)` with `CalculationError` on bad input.
 
-Engine: `lib/core/logic/engine.dart:63` — `engines: Map<String, CalcOutput Function(Map)>` dispatched by `runCalculator(id, inputs)` with `CalculationError` on bad input.
+✅ = popular (pinned/surfaced first).
 
 ### General & Bedside Essentials — 10
 
-| # | ID | Name | Output | Formula / Engine | Popular |
-|---|----|------|--------|------------------|---------|
-| 1 | `bmi` | Body Mass Index (BMI) | kg/m² | `weight/(height_m)^2` + WHO bands | ✅ |
-| 2 | `map` | Mean Arterial Pressure | mmHg | `DBP + (SBP-DBP)/3` + perfusion tiers | ✅ |
-| 3 | `bsa` | Body Surface Area (Mosteller) | m² | `sqrt(h*w/3600)` + Du Bois/Haycock cross-check | ✅ |
-| 4 | `ibw` | Ideal Body Weight (Devine) | kg | `base(45.5F/50M)+2.3*in_over_5ft` + %IBW | ✅ |
-| 5 | `abw` | Adjusted Body Weight | kg | `IBW+0.4*(actual-IBW)` if `actual>IBW` | — |
-| 6 | `weightdose` | Weight-Based Dosing | mg | `w * mg/kg` + cap + `*perDay` | ✅ |
-| 7 | `ebv` | Estimated Blood Volume | mL | `w * factor` 70M/65F/75child/80infant/85neonate/100preterm + ATLS tiers | — |
-| 8 | `abl` | Allowable Blood Loss | mL | `EBV*(Hct0-HctMin)/Hct0` + Bourke `/meanHct` + 3:1 crystalloid | — |
-| 9 | `pedsfluids` | Maintenance Fluids (4-2-1 Rule) | mL/hr | `≤10:4*w, ≤20:40+2*(w-10), >20:60+(w-20)` | ✅ |
-|10| `holliday` | Paediatric Maintenance (Holliday–Segar) | mL/day | `100*10+50*next10+20*rest` mL/day + electrolyte composition | — |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 1 | `bmi` | Body Mass Index (BMI) | ✅ |
+| 2 | `map` | Mean Arterial Pressure (MAP) | ✅ |
+| 3 | `bsa` | Body Surface Area (Mosteller) | ✅ |
+| 4 | `ibw` | Ideal Body Weight (Devine) | ✅ |
+| 5 | `abw` | Adjusted Body Weight | — |
+| 6 | `weightdose` | Weight-Based Dosing | ✅ |
+| 7 | `ebv` | Estimated Blood Volume (EBV) | — |
+| 8 | `abl` | Allowable Blood Loss | — |
+| 9 | `pedsfluids` | Maintenance Fluids (4-2-1 Rule) | ✅ |
+| 10 | `holliday` | Paediatric Maintenance Fluids (Holliday–Segar) | — |
 
 ### Cardiology — 10
 
-| # | ID | Name | Output | Reference | Popular |
-|---|----|------|--------|-----------|---------|
-|11| `qtc` | Corrected QT (QTc) | ms | Bazett `QT/sqrt(RR)` + Fridericia `QT/RR^1/3` | — |
-|12| `heart` | HEART Score | 0-10 | History+ECG+Age+Risk+Trop each 0-2 | ✅ |
-|13| `timi` | TIMI Risk (UA/NSTEMI) | 0-7 | 7 binary criteria | — |
-|14| `grace` | GRACE ACS Risk | score→% | `agePts+hrPts+sbpPts+crPts+Killip+arrest39+stdev28+enzymes14` + interpolation `graceMort` table | ✅ |
-|15| `cha2ds2vasc` | CHA₂DS₂-VASc | 0-9 | CHF+HTN+Stroke2+Age +Sex+VASc+DM | ✅ |
-|16| `hasbled` | HAS-BLED | 0-9 | 9×1pt | — |
-|17| `orbit` | ORBIT Bleeding | 0-7 | O1+R2+B2+I1+T1 | — |
-|18| `ascvd` | ASCVD PCE 10y | % | Goff 2014 Pooled Cohort `1 - S10^exp(sum-mean)` race/sex coeffs | ✅ |
-|19| `framingham` | Framingham 10y CVD | % | PCE *1.3 (D’Agostino broader endpoint) | — |
-|20| `killip` | Killip Classification | I-IV →6/17/38/81% | Killip & Kimball 1967 | — |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 11 | `qtc` | Corrected QT Interval (QTc) | — |
+| 12 | `heart` | HEART Score (Chest Pain) | ✅ |
+| 13 | `timi` | TIMI Risk Score (UA/NSTEMI) | — |
+| 14 | `grace` | GRACE ACS Risk Score | ✅ |
+| 15 | `cha2ds2vasc` | CHA₂DS₂-VASc Score | ✅ |
+| 16 | `hasbled` | HAS-BLED Score | — |
+| 17 | `orbit` | ORBIT Bleeding Score | — |
+| 18 | `ascvd` | ASCVD Risk — Pooled Cohort Equations | ✅ |
+| 19 | `framingham` | Framingham 10-Year CVD Risk | — |
+| 20 | `killip` | Killip Classification (AMI) | — |
 
 ### Renal, Electrolytes & Acid–Base — 11
 
-| # | ID | Name | Output | Formula |
-|---|----|------|--------|---------|
-|21| `crcl` | Creatinine Clearance (Cockcroft-Gault) | mL/min | `[(140-age)*w*(0.85F)]/(72*Scr)` |
-|22| `egfr` | eGFR (CKD-EPI 2021) | mL/min/1.73m² | `142*min(Scr/k,1)^a*max(Scr/k,1)^-1.2*0.9938^age*1.012F` race-free |
-|23| `fena` | Fractional Excretion Na | % | `(UNa*PCr)/(PNa*UCr)*100` |
-|24| `corrna` | Corrected Sodium | mEq/L | `Na+1.6*(glu-100)/100` (+2.4 if >400) |
-|25| `freewater` | Free Water Deficit | L | `TBW*(Na/target-1)` TBW 0.6M/0.5F |
-|26| `corrca` | Corrected Calcium | mg/dL | `Ca+0.8*(4-alb)` |
-|27| `agap` | Anion Gap | mEq/L | `Na-(Cl+HCO3)` + `+2.5*(4-alb)` |
-|28| `winters` | Winter's Formula | mmHg | `1.5*HCO3+8 ±2` |
-|29| `deltaratio` | Delta Ratio | ratio | `(AG-12)/(24-HCO3)` |
-|30| `osmolality` | Serum Osmolality (Calc) | mOsm/kg | `2*Na+glu/18+BUN/2.8` |
-|31| `osmolargap` | Osmolar Gap | mOsm/kg | `measured-(2*Na+glu/18+BUN/2.8+ethanol/3.7)` |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 21 | `crcl` | Creatinine Clearance (Cockcroft-Gault) | ✅ |
+| 22 | `egfr` | eGFR (CKD-EPI 2021) | — |
+| 23 | `fena` | Fractional Excretion of Sodium | — |
+| 24 | `corrna` | Corrected Sodium (Hyperglycaemia) | ✅ |
+| 25 | `freewater` | Free Water Deficit | ✅ |
+| 26 | `corrca` | Corrected Calcium (Albumin) | — |
+| 27 | `agap` | Anion Gap (± albumin-corrected) | ✅ |
+| 28 | `winters` | Winter's Formula | — |
+| 29 | `deltaratio` | Delta Ratio (ΔAG / ΔHCO₃) | — |
+| 30 | `osmolality` | Serum Osmolality (Calculated) | — |
+| 31 | `osmolargap` | Osmolar Gap | ✅ |
 
-### Pulmonary & ID — 4
+### Respiratory — 10
 
-| # | ID | Name | Output | Scoring |
-|---|----|------|--------|---------|
-|32| `wellsdvt` | Wells DVT | score | 10 items + alt-2 → Low≤0 Mod1-2 High≥3 |
-|33| `wellspe` | Wells PE | score | 7 items 1-3pts → <2 low 2-6 mod >6 high |
-|34| `curb65` | CURB-65 | 0-5 | Confusion+Urea>7+RR≥30+BP low+Age≥65 |
-|35| `centor` | Centor/McIsaac | 0-5 | Fever+nodes+tonsils+nocough+age 3-14+1 ≥45-1 |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 32 | `wellsdvt` | Wells Score — DVT | — |
+| 33 | `wellspe` | Wells Score — PE | ✅ |
+| 34 | `perc` | PERC Rule — PE Exclusion | — |
+| 35 | `pesi` | PESI — PE Severity Index | ✅ |
+| 36 | `aagradient` | A–a Gradient | — |
+| 37 | `pfratio` | P/F Ratio & Berlin ARDS | ✅ |
+| 38 | `curb65` | CURB-65 Score | — |
+| 39 | `psi` | PSI / PORT Score | — |
+| 40 | `centor` | Centor / McIsaac Score | — |
+| 41 | `bode` | BODE Index (COPD) | — |
 
-### GI & Hepatology — 2
+### Gastroenterology & Hepatology — 10
 
-| # | ID | Name | Output | Formula |
-|---|----|------|--------|---------|
-|36| `meldna` | MELD-Na | score | `MELD=(0.957lnCr+0.378lnBili+1.12lnINR+0.643)*10` + `MELD+1.32*(137-Na)-0.033*MELD*(137-Na)` |
-|37| `alvarado` | Alvarado Score | 0-10 | Migration1+Anorexia1+Nausea1+Tenderness2+Rebound1+Fever1+Leuko2+Shift1 |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 42 | `childpugh` | Child–Pugh Score | ✅ |
+| 43 | `meldna` | MELD-Na Score | — |
+| 44 | `gbs` | Glasgow–Blatchford Score | ✅ |
+| 45 | `rockall` | Rockall Score (Complete) | — |
+| 46 | `ranson` | Ranson Criteria — Pancreatitis | — |
+| 47 | `bisap` | BISAP Score | — |
+| 48 | `fib4` | FIB-4 Index | — |
+| 49 | `apri` | APRI Score | — |
+| 50 | `maddrey` | Maddrey Discriminant Function | — |
+| 51 | `alvarado` | Alvarado Score | — |
 
 ### Emergency & Critical Care — 11
 
-| # | ID | Name | Output | Notes |
-|---|----|------|--------|-------|
-|38| `gcs` | Glasgow Coma Scale | 3-15 | E1-4+V1-5+M1-6 | 
-|39| `news2` | NEWS2 | 0-* | RR+SpO2+O2+Temp+SBP+HR+ACVPU |
-|40| `qsofa` | qSOFA | 0-3 | RR≥22+SBP≤100+altered |
-|41| `sofa` | SOFA | 0-24 | PF+PLT+Bili+Cardio+GCS+Creat 0-4 each |
-|42| `sirs` | SIRS Criteria | 0-4 | Temp+HR+RR/WBC criteria |
-|43| `shockindex` | Shock Index | ratio | `HR/SBP` |
-|44| `rts` | Revised Trauma Score | 0-7.84 | `0.9368*GCScode+0.7326*SBPcode+0.2908*RRcode` |
-|45| `parkland` | Parkland Burn Fluid | mL | `4*mL*kg*%TBSA` half first 8h |
-|46| `tbsanines` | TBSA Rule of Nines | % | head9+arms9+trunks18+legs18+perineum1 |
-|47| `lundbrowder` | Lund & Browder Chart | % | Age-interpolated `lbCoeffs(age)` lerp `lbAnchors:0,1,5,10,15,20` |
-|48| `drip` | IV Infusion & Drip Rate | gtt/min+mL/hr | `gtt/min=(vol*dropFactor)/(hrs*60)` |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 52 | `gcs` | Glasgow Coma Scale (GCS) | ✅ |
+| 53 | `news2` | NEWS2 (National Early Warning Score 2) | ✅ |
+| 54 | `qsofa` | qSOFA | — |
+| 55 | `sofa` | SOFA Score (Sequential Organ Failure Assessment) | ✅ |
+| 56 | `sirs` | SIRS Criteria | — |
+| 57 | `shockindex` | Shock Index | — |
+| 58 | `rts` | Revised Trauma Score (RTS) | — |
+| 59 | `parkland` | Parkland Formula (Burn Fluid Resuscitation) | ✅ |
+| 60 | `tbsanines` | TBSA — Rule of Nines | — |
+| 61 | `lundbrowder` | Lund & Browder Burn Chart | — |
+| 62 | `drip` | IV Infusion & Drip Rate | ✅ |
 
-### Paediatrics — 3
+### Neurology — 10
 
-| # | ID | Name | Output | Formula |
-|---|----|------|--------|---------|
-|49| `pedsweight` | Paediatric Weight Estimation | kg | `<1y (m+9)/2`, `1-12y 2*age+8`, `>12y 3*age+7` |
-|50| `apgar` | APGAR Score | 0-10 | Appearance+Pulse+Grimace+Activity+Respiration |
-|51| `pedsett` | Paediatric ETT Size & Depth | mm/cm | `cuffed age/4+3.5`, `uncuffed age/4+4`, `depth age/2+12`; <1y 3.0/3.5 |
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 63 | `nihss` | NIH Stroke Scale (NIHSS) | ✅ |
+| 64 | `abcd2` | ABCD² Score — Post-TIA Stroke Risk | — |
+| 65 | `ichscore` | ICH Score (Intracerebral Haemorrhage) | ✅ |
+| 66 | `hunthess` | Hunt & Hess Grade (SAH) | — |
+| 67 | `fourscore` | FOUR Score (Coma) | — |
+| 68 | `mrs` | Modified Rankin Scale (mRS) | — |
+| 69 | `barthel` | Barthel Index of ADL | — |
+| 70 | `rass` | RASS — Richmond Agitation–Sedation Scale | — |
+| 71 | `ciwa` | CIWA-Ar — Alcohol Withdrawal | ✅ |
+| 72 | `phq9` | PHQ-9 — Depression Severity | ✅ |
 
-> All names/descriptions/references taken verbatim from `lib/core/data/registry.dart`. Engines in `lib/core/logic/engine.dart:63-~600` plus shared helpers `lbAnchors`, `burnBands`, `grace*`, `RiskCoefs/pceCoefs`, `pceRisk`.
+### Paediatrics — 10
+
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 73 | `pedsweight` | Paediatric Weight Estimation | — |
+| 74 | `apgar` | APGAR Score | ✅ |
+| 75 | `pedsett` | Paediatric ETT Size & Depth | — |
+| 76 | `pedgcs` | Paediatric Glasgow Coma Scale | — |
+| 77 | `westley` | Westley Croup Score | — |
+| 78 | `pram` | PRAM — Paediatric Asthma Score | — |
+| 79 | `cds` | Clinical Dehydration Scale | — |
+| 80 | `fluiddeficit` | Paediatric Fluid Deficit | — |
+| 81 | `bilirubin` | Neonatal Bilirubin — Phototherapy (AAP 2022) | ✅ |
+| 82 | `pedvitals` | Paediatric Vitals & Hypotension Cutoff | — |
+
+### Obstetrics & Gynaecology — 9
+
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 83 | `edd` | Pregnancy Dating — Naegele EDD & Gestational Age | ✅ |
+| 84 | `crl` | Gestational Age from CRL (Robinson–Fleming) | ✅ |
+| 85 | `bishop` | Bishop Score | ✅ |
+| 86 | `iomgain` | Pregnancy Weight Gain — IOM Targets | — |
+| 87 | `fgscore` | Ferriman–Gallwey Hirsutism Score | — |
+| 88 | `rmi` | Risk of Malignancy Index (RMI) | ✅ |
+| 89 | `gdm` | GDM Diagnosis — OGTT Thresholds | — |
+| 90 | `vbac` | VBAC Success — Flamm–Geiger Score | — |
+| 91 | `epds` | Edinburgh Postnatal Depression Scale | ✅ |
+
+### Surgery & Perioperative — 9
+
+| # | ID | Name | Popular |
+|---|----|------|---------|
+| 92 | `asa` | ASA Physical Status | ✅ |
+| 93 | `charlson` | Charlson Comorbidity Index | ✅ |
+| 94 | `rcri` | Revised Cardiac Risk Index (Lee) | ✅ |
+| 95 | `surgapgar` | Surgical Apgar Score | ✅ |
+| 96 | `stopbang` | STOP-Bang OSA Screen | — |
+| 97 | `cfs` | Clinical Frailty Scale (Rockwood) | ✅ |
+| 98 | `ariscat` | ARISCAT — Postoperative Pulmonary Risk | — |
+| 99 | `apache2` | APACHE II Score | ✅ |
+| 100 | `hinchey` | Hinchey Staging — Diverticulitis | — |
+
+> All names/descriptions/references taken from `lib/core/data/registry.dart`. Engines in `lib/core/logic/engine.dart` plus shared helpers (`lbCoeffs`, `burnBands`, `grace*`, `pceCoefs`/`pceRisk`, `band()`, `r1`/`r2`).
 
 ---
 
-## 💊 Paediatric Dosing — 13 Drugs
+## 💊 Paediatric Dosing — 59 Drugs across 12 Categories
 
-Formulary: `lib/core/data/drugs.dart:15` — each `Drug` (`lib/core/models/types.dart:95`) carries `DrugDosing{minMgPerKgDose, maxMgPerKgDose, regimens, maxSingleMg, maxDailyMg, maxDailyMgPerKg, minAgeMonths, renalNote}` + `List<DrugFormulation{kind, route, strengthMg, concentrationMgPerMl, device, stepMl, minAgeMonths}}` + `indications/cautions/brandExamples`.
+Formulary: `lib/core/data/drugs.dart` — each `Drug` (`lib/core/models/types.dart`) carries `DrugDosing` (mg/kg range, regimens incl. optional `fixedMg` band doses, max single/daily caps, min effective floor, age/renal guards) + `DrugFormulation` list (kind, route, strength, concentration, device, step, age guards) + `indications`/`cautions`/`brandExamples`.
 
-Engine: `lib/core/logic/dose_engine.dart:29` — `computeDose({drugId, formulationId, regimenId, weightKg, ageMonths, mgPerKg})`.
+Engine: `computeDose({drugId, formulationId, regimenId, weightKg, ageMonths, mgPerKg})` in `lib/core/logic/dose_engine.dart`.
 
-| # | Drug ID | Generic Name | Class | Category | Regimens (mg/kg) | Max Single / Daily | Forms | Min Age |
-|---|---------|--------------|-------|----------|------------------|--------------------|-------|---------|
-| 1 | `paracetamol` | Paracetamol (Acetaminophen) | Analgesic/antipyretic | Analgesic | `15 q6h ×4`, `15 q4-6h PRN` (10-15) | 1000 mg / 4000 mg (60/kg) | syrup120 24mg/mL, susp250 50mg/mL, drops100 100mg/mL, IV10 10mg/mL, tab500 | — |
-| 2 | `ibuprofen` | Ibuprofen | NSAID | Analgesic | `10 q8h ×3`, `7.5 q6-8h PRN` (5-10) | 400 / 2400 (30/kg) | susp100 20mg/mL, susp200 40mg/mL, tab200 | 3 mo |
-| 3 | `amoxicillin` | Amoxicillin | Aminopenicillin | Antibiotic | `15 TID (=45/d)`, `40 BID (=80/d)` (15-45) | 1000 / 3000 (90/kg) | susp125 25mg/mL, susp250 50mg/mL, cap250, cap500 | — |
-| 4 | `azithromycin` | Azithromycin | Macrolide | Antibiotic | `10 OD×3`, `10×2→5×3` (5-12) | 500 / 500 (12/kg) | susp200 40mg/mL, tab250 | — |
-| 5 | `cephalexin` | Cephalexin | 1st-gen ceph | Antibiotic | `15 BID`, `12.5 TDS` (12.5-25) | 500 / 2000 (50/kg) | susp125 25mg/mL, susp250 50mg/mL, cap500 | — |
-| 6 | `cefixime` | Cefixime | 3rd-gen oral ceph | Antibiotic | `8 OD`, `4 BD` (4-8) | 200 / 400 (8/kg) | susp100 20mg/mL, tab100, tab200 | 6 mo |
-| 7 | `ondansetron` | Ondansetron | 5-HT₃ antiemetic | Antiemetic | `0.15 PRN max3/d` (0.1-0.15) | 8 / 24 (0.45/kg) | sol4 0.8mg/mL, tab4, IV2 2mg/mL | 4 mo |
-| 8 | `salbutamol-oral` | Salbutamol (oral) | β₂-agonist | Respiratory | `0.1 TDS` (0.1-0.15) | 4 / 12 (0.45/kg) | syrup2 0.4mg/mL | 6 mo |
-| 9 | `prednisolone` | Prednisolone | Corticosteroid | Steroid | `1.5 OD asthma`, `2 OD nephrotic` (1-2) | 60 / 60 (2/kg) | sol15 3mg/mL, sol5 1mg/mL, tab5 | — |
-|10| `dexamethasone` | Dexamethasone | Corticosteroid | Steroid | `0.6 once croup`, `0.15 mild` (0.15-0.6) | 12 / 16 (0.6/kg) | syr0.5 0.1mg/mL, IV4 4mg/mL | — |
-|11| `cetirizine` | Cetirizine | 2nd-gen antihistamine | Antihistamine | `0.25 OD` (0.2-0.25) | 10 / 10 (0.25/kg) | syrup5 1mg/mL, drops 10mg/mL, tab10 | 6 mo |
-|12| `domperidone` | Domperidone | Dopamine antagonist | GI | `0.25 TDS before food` (0.2-0.25) | 10 / 30 (0.75/kg) | susp5 1mg/mL | — |
-|13| `adrenaline-im` | Adrenaline IM | Sympathomimetic (anaphylaxis) | Emergency | `0.01 IM q5-15m PRN` (0.008-0.01) | 0.5 / 2 (0.03/kg) | IM1 1mg/mL (1:1000) — auto 0.15/0.3 mg | — |
+### Analgesic / Antipyretic — 4
 
-### Dose Engine Safeguards — `lib/core/logic/dose_engine.dart:29-80`
+| Drug ID | Generic Name | Default Regimen | Forms |
+|---------|--------------|-----------------|-------|
+| `paracetamol` | Paracetamol (Acetaminophen) | 15 mg/kg q6h | syrup, suspension, drops, IV, tabs |
+| `ibuprofen` | Ibuprofen | 8 mg/kg q8h | suspensions, tabs |
+| `diclofenac` | Diclofenac | 1 mg/kg q8h | tabs |
+| `mefenamic-acid` | Mefenamic acid | 8 mg/kg q8h | suspensions, tabs |
 
-- **Weight gate** 0.5–120 kg; **age gate** `minAgeMonths` + formulation age; neonatal `<1mo` warning
-- **Weight–age mismatch** vs expected `(m+9)/2` (<12mo) or `2*y+8` — warns if `<0.5×` or `>1.8×` expected → `warn: Weight–age mismatch`
-- **mg/kg clamp** to `[min,max]` with warning; **max single cap** (`maxSingleMg`); **daily cap** min(`maxDailyMg`, `maxDailyMgPerKg*w`)
-- **Liquid:** `volumeMl = doseMg/conc` rounded *down* to `stepMl` (floor if rounding exceeds), floor to `stepMl`, device advice (`1/5/10/20 mL oral syringe` per volume), flags `≤0.2 mL` dangerously small, `≥15 mL` large
-- **Solid:** `tablets = doseMg/strength` quantized to `0.5` tablet (floor if over), `measuringAdvice` + fraction warnings
-- Returns `DoseResult{ok, drug, formulation, regimen, computed{displayAmount, doseMg, dailyMg, mgPerKgActual, ...}, safeguards[level:ok/warn/danger], warnings, measuringAdvice}` — `lib/core/models/types.dart:104`
+### Antibiotic — 28
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `amoxicillin` | Amoxicillin | 15 mg/kg 3×/d; high-dose 40 mg/kg 2×/d |
+| `coamoxiclav` | Amoxicillin + Clavulanate | per-amox 8.3 TDS / 12.5 BD / 22.5 BD refractory |
+| `ampicillin` | Ampicillin | 50 mg/kg q6h IV/IM |
+| `flucloxacillin` | Flucloxacillin | 25 mg/kg 4×/d |
+| `cloxacillin` | Cloxacillin | 25 mg/kg q6h |
+| `penicillin-v` | Phenoxymethylpenicillin (Pen V) | 12.5 mg/kg QDS |
+| `penicillin-g` | Benzylpenicillin (Pen G) IV | 50,000 U/kg (≈30 mg/kg) q6h |
+| `piperacillin-tazobactam` | Piperacillin + Tazobactam | 100 mg/kg (pip) q8h |
+| `meropenem` | Meropenem | 20 mg/kg q8h; 40 meningitis |
+| `cotrimoxazole` | Cotrimoxazole (TMP + SMZ) | 3 mg/kg (TMP) BD; PCP 5 mg/kg q6h |
+| `azithromycin` | Azithromycin | 10 mg/kg OD ×3 d |
+| `clarithromycin` | Clarithromycin | 7.5 mg/kg 2×/d |
+| `levofloxacin` | Levofloxacin | 10 mg/kg OD (restricted) |
+| `amikacin` | Amikacin | 15 mg/kg OD |
+| `gentamicin` | Gentamicin | 5 mg/kg OD (traditional TDS alt) |
+| `cephalexin` | Cephalexin | 20 mg/kg QDS |
+| `cefixime` | Cefixime | 5 mg/kg BD |
+| `cefpodoxime` | Cefpodoxime | 5 mg/kg BD |
+| `cefoperazone` | Cefoperazone (+ Sulbactam) | 50 mg/kg BD (150/d alt) |
+| `cefotaxime` | Cefotaxime | 50 mg/kg q8h (q6h meningitis) |
+| `ceftazidime` | Ceftazidime | 50 mg/kg q8h |
+| `ceftriaxone` | Ceftriaxone | 50 mg/kg BD (meningitis q12h) |
+| `cefuroxime` | Cefuroxime | 15 mg/kg BD oral; 50 q8h IV |
+| `colistin` | Colistin (Colistimethate) | 0.83 mg/kg q8h (≈25,000 IU/dose) |
+| `doxycycline` | Doxycycline | 2.2 mg/kg BD (≥8 y) |
+| `linezolid` | Linezolid | 10 mg/kg q8h |
+| `vancomycin` | Vancomycin IV | 15 mg/kg q6h (20 severe) |
+| `metronidazole` | Metronidazole | 7.5 mg/kg TDS (10 severe) |
+
+### Antiemetic — 1
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `ondansetron` | Ondansetron | 0.1 mg/kg q8h PRN |
+
+### Respiratory — 4
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `salbutamol-oral` | Salbutamol (oral) | 0.1 mg/kg 3×/d |
+| `salbutamol-neb` | Salbutamol (nebulised) | 0.15 mg/kg (floor 2.5, cap 5) |
+| `levosalbutamol` | Levosalbutamol | 0.05 oral TDS / 0.075 neb |
+| `montelukast` | Montelukast | fixed 4 / 5 / 10 mg OD by age |
+
+### Corticosteroid — 2
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `prednisolone` | Prednisolone | 1.5 mg/kg OD asthma; 2 nephrotic |
+| `dexamethasone` | Dexamethasone | 0.6 mg/kg croup once; 0.15 mild |
+
+### Antihistamine — 5
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `cetirizine` | Cetirizine | 0.25 mg/kg OD (age bands noted) |
+| `chlorphenamine` | Chlorphenamine | 0.1 mg/kg q8h PRN |
+| `fexofenadine` | Fexofenadine | fixed 15 / 30 / 60 mg BD by age |
+| `levocetirizine` | Levocetirizine | 0.125 mg/kg OD; fixed 2.5/5 >6 y |
+| `hydroxyzine` | Hydroxyzine | 0.5 mg/kg q6h |
+
+### GI — 5
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `domperidone` | Domperidone | 0.25 mg/kg 3×/d |
+| `omeprazole` | Omeprazole | 1 mg/kg OD |
+| `pantoprazole` | Pantoprazole | 1 mg/kg OD |
+| `lansoprazole` | Lansoprazole | 1 mg/kg OD |
+| `ranitidine` | Ranitidine | 3 mg/kg BD oral; 1 mg/kg q8h IV |
+
+### Emergency — 2
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `adrenaline-im` | Adrenaline IM — anaphylaxis | 0.01 mg/kg IM q5–15 min (cap 0.5) |
+| `morphine-iv` | Morphine IV/IM | 0.05 mg/kg IV / 0.1 IM |
+
+### Cardiac — 1
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `furosemide` | Furosemide | 1 mg/kg OD/BD; 0.5 IV slow |
+
+### Anthelmintic — 3
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `albendazole` | Albendazole | fixed 200 mg (1–2 y) / 400 mg (≥2 y) |
+| `dec` | Diethylcarbamazine | 2 mg/kg q8h |
+| `ivermectin` | Ivermectin | 0.2 mg/kg single |
+
+### Antiviral — 2
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `acyclovir` | Acyclovir | 20 mg/kg QDS oral; 10–20 q8h IV |
+| `oseltamivir` | Oseltamivir | fixed 12–75 mg BD by age/weight band |
+
+### Supplements — 2
+
+| Drug ID | Generic Name | Default Regimen |
+|---------|--------------|-----------------|
+| `iron` | Iron (elemental) | 3 mg/kg OD (1.5 BD alt) |
+| `calcium` | Calcium (elemental) | 50 mg/kg BD (50–150/d) |
+
+### Dose Engine Safeguards — `lib/core/logic/dose_engine.dart`
+
+- **Weight gate** 0.5–120 kg; **age guards** (`minAgeMonths` on drug and formulation) with danger/warn safeguards; neonatal `<1 mo` warning
+- **Weight–age plausibility** vs expected weight — warns on mismatch
+- **mg/kg clamp** to `[min,max]` with warning; **max single cap**; **min effective floor** (`minSingleMg`); **daily cap** vs min(`maxDailyMg`, `maxDailyMgPerKg × w`)
+- **Fixed-dose path** (`DoseRegimen.fixedMg`) for band doses — skips weight scaling, keeps caps, adds `Fixed dose` safeguard
+- **Liquids:** volume = dose/conc rounded to `stepMl`, device advice by volume, flags ≤0.2 mL (error-prone) and ≥15 mL oral (large)
+- **Solids:** tablet count quantized to 0.5 with fraction warnings
+- Returns `DoseResult` with computed values, safeguards (`ok`/`warn`/`danger`), warnings and measuring advice
 
 ---
 
-## 🚨 Resuscitation Card
+## 🚨 Interaction Checker
 
-`computeResus({weightKg, ageYears})` — `lib/core/logic/dose_engine.dart:82-103` + UI `lib/features/paeds/resus_card.dart`
+`lib/core/logic/interactions.dart` + `lib/features/paeds/interaction_checker.dart` — 28 rules (pair, class and combo), evaluated offline:
 
-**Triggered:** Embedded in `PaedsPage` below dosing result (`lib/features/paeds/paeds_page.dart`) — `ResusCard(weightKg, ageYears=age/12)`.
+- Severity chips (severe / moderate / minor), per-finding title, drugs involved, detail, recommendation and monitoring
+- Multi-select drug chips with category dots, "load from dose log", clear
+- Example rules: domperidone + macrolide QT (severe), gentamicin + furosemide + ibuprofen renal triple (severe), paracetamol + ibuprofen (minor/info)
 
-| Item | Detail | Dose | Notes |
-|------|--------|------|-------|
-| Adrenaline IV/IO — arrest | 0.01 mg/kg q3–5 min | `0.01*w` mg, cap 1 mg → `mL 1:10 000` | `capped` flag |
-| Adrenaline IM — anaphylaxis | 0.01 mg/kg IM | cap 0.5 mg → `mL 1:1000` | anterolateral thigh |
-| Defibrillation | 2 J/kg → 4 J/kg | `ceil(2*w) J` → `ceil(4*w) J` | |
-| Fluid bolus | 20 mL/kg | `20*w mL` | |
-| Amiodarone | 5 mg/kg max 300 | cap 300 | slow |
-| Lidocaine | 1 mg/kg max 100 | cap 100 | IV/IO |
-| Atropine | 0.02 mg/kg min0.1 max0.5 | `max(0.1,min(0.02*w,0.5))` | `0.1 mg/mL` |
-| Dextrose 10% | 5 mL/kg | `5*w mL` | |
-| Lorazepam | 0.1 mg/kg max 4 | cap 4 | over 2 min |
+---
 
-**ETT sizing** (`ageYears`):
-- `2–18y`: cuffed `age/4+3.5`, uncuffed `age/4+4`, depth `age/2+12 cm`, suction `2*cuffed-2 Fr` (rounded to 0.5)
-- `<2y`: cuffed `2.5–3.0 mm`, uncuffed `3.0–3.5 mm`
-- Warnings: `<3 kg neonatal`, `>50 kg adult`
+## 🩺 Broselow Tape & Resuscitation Card
 
-UI: `Colors.red.shade50` card with `Icons.sos` header `Resuscitation — X kg` (`lib/features/paeds/resus_card.dart:17`), value-capped indicators, `Print card` stub `onPressed:(){}`.
+**Broselow tape** (`lib/features/paeds/resus_tape.dart`) — 9 bands, 3–36 kg (Grey → Green), horizontal scroll; tap a band to set the dosing weight. Each band shows ETT cuffed, adrenaline IV/IM, defibrillation, fluids, amiodarone and atropine, computed live from `computeResus()` at the band midpoint.
+
+**Resuscitation card** (`computeResus()` in `lib/core/logic/dose_engine.dart` + `lib/features/paeds/resus_card.dart`):
+
+| Item | Detail | Dose |
+|------|--------|------|
+| Adrenaline IV/IO — arrest | 0.01 mg/kg q3–5 min | cap 1 mg |
+| Adrenaline IM — anaphylaxis | 0.01 mg/kg IM | cap 0.5 mg |
+| Defibrillation | 2 J/kg → 4 J/kg | ceiled |
+| Fluid bolus | 20 mL/kg | — |
+| Amiodarone | 5 mg/kg | cap 300 mg |
+| Lidocaine | 1 mg/kg | cap 100 mg |
+| Atropine | 0.02 mg/kg | min 0.1, max 0.5 mg |
+| Dextrose 10% | 5 mL/kg | — |
+| Lorazepam | 0.1 mg/kg | cap 4 mg |
+
+**ETT sizing** (by age): 2–18 y → cuffed `age/4+3.5`, uncuffed `age/4+4`, depth `age/2+12 cm`, suction derived; <2 y fixed ranges. Weight warnings for <3 kg (neonatal) and >50 kg (adult).
+
+---
+
+## 🔄 Unit Converter
+
+`lib/features/tools/unit_converter.dart` — 11 clinical pairs with two-way live conversion: weight kg↔lb, length cm↔in, temperature °C↔°F, pressure mmHg↔kPa, glucose mg/dL↔mmol/L, creatinine mg/dL↔µmol/L, urea mg/dL↔mmol/L, bilirubin mg/dL↔µmol/L, cholesterol mg/dL↔mmol/L, HbA1c %↔mmol/mol.
+
+---
+
+## ⌘ Command Palette
+
+`lib/core/widgets/command_palette.dart` — ⌘K fuzzy search (`normalizeSearchTerm`) across all 100 calculators, 59 drugs and 4 tabs, with quick-jump actions and keyboard hints.
 
 ---
 
 ## 📸 Screenshots
 
-> _No image assets are bundled (`pubspec.yaml:26-27` declares only `uses-material-design: true`). Add to `screenshots/` and reference here._
+> _No image assets are bundled (`pubspec.yaml` declares only `uses-material-design: true`). Add to `screenshots/` and reference here._
 
 | Dashboard | Calculators | Peds Dose | Resus Card |
 |-----------|-------------|-----------|------------|
 | `lib/features/dashboard/dashboard_page.dart` | `lib/features/calculators/calculator_browser_page.dart` | `lib/features/paeds/paeds_page.dart` | `lib/features/paeds/resus_card.dart` |
-| Gradient header + stats + favorites + recent | Search + category `ChoiceChip` + `GridView 2-col` + favorite ★ | Weight/age + drug/regimen/form + result + compare sheet | Red card + 9 items + ETT |
+| Hero + CountUp stats + sparkline + favorites + recent | Search + category chips + 2-col grid + ★ | Weight/age + drug/regimen/form + result + compare + tape + interactions | Red card + 9 items + ETT |
 
 Placeholder paths: `screenshots/dashboard.png`, `screenshots/calculators.png`, `screenshots/paeds.png`, `screenshots/resus.png`.
 
@@ -250,85 +440,95 @@ Placeholder paths: `screenshots/dashboard.png`, `screenshots/calculators.png`, `
 ## 🏗️ Architecture
 
 ```
-MaterialApp (lib/main.dart:18)
- └─ ChangeNotifierProvider<AppStore> (provider 6.1.2)
-     └─ AppShell StatefulWidget (lib/app_shell.dart:6)  tab=0..2
-         ├─ AppBar: logo+title+subtitle + brightness snackbar
+MaterialApp (lib/main.dart)
+ └─ ChangeNotifierProvider<AppStore> (provider)
+     └─ AppShell StatefulWidget (lib/app_shell.dart)  tab=0..3
+         ├─ AppBar: brand + search trigger + safety pill + theme toggle + history badge
          ├─ Body: pages[tab]
-         │   ├─ [0] DashboardPage(onNavigate) (lib/features/dashboard/dashboard_page.dart)
-         │   ├─ [1] CalculatorBrowserPage   (lib/features/calculators/calculator_browser_page.dart)
-         │   │     └─ showModalBottomSheet → CalculatorDialog (lib/features/calculators/calculator_dialog.dart)
-         │   │           └─ runCalculator() → CalcOutput → addHistory()
-         │   └─ [2] PaedsPage               (lib/features/paeds/paeds_page.dart)
-         │         ├─ computeDose() → DoseResult → addDoseLog() + compare sheet
-         │         └─ ResusCard → computeResus() (lib/features/paeds/resus_card.dart)
-         ├─ NavigationBar (M3) 3 destinations (lib/app_shell.dart:14)
-         └─ bottomSheet disclaimer (lib/app_shell.dart:19)
+         │   ├─ [0] DashboardPage(onNavigate)
+         │   │     └─ hero + stats + sparkline + favorites + recent + UnitConverterPage
+         │   ├─ [1] CalculatorBrowserPage
+         │   │     └─ showModalBottomSheet → CalculatorDialog → runCalculator() → addHistory()
+         │   ├─ [2] PaedsPage
+         │   │     ├─ computeDose() → DoseResult → addDoseLog() + compare sheet
+         │   │     ├─ ResusCard → computeResus()
+         │   │     ├─ ResusTape → onSelectWeight
+         │   │     └─ InteractionChecker → checkInteractions()
+         │   └─ [3] HistoryPage (calculations + doses, copy JSON, clear)
+         ├─ _DisclaimerBar (dynamic calculator/drug counts)
+         └─ NavigationBar (M3) 4 destinations
 ```
 
-**Navigation:** `go_router 14.6.0` is in `pubspec.yaml:19` but **not used** — `lib/main.dart:18` uses vanilla `MaterialApp(home: AppShell)`. All navigation is local `setState(tab)` + `showModalBottomSheet`/`DraggableScrollableSheet 0.92`.
+**Navigation:** `go_router` is declared but unused — all navigation is local `setState(tab)` + `showModalBottomSheet`/`DraggableScrollableSheet` + ⌘K palette.
 
-**State:** Single `AppStore extends ChangeNotifier` (`lib/core/store/app_store.dart:5`) — `favorites/history/doseLog/patient` + `SharedPreferences` + `notifyListeners()` consumed via `context.watch<AppStore>()`/`read<AppStore>()`.
+**State:** Single `AppStore extends ChangeNotifier` — favorites/history/doseLog/patient + theme/search-sort prefs, persisted via `SharedPreferences`, consumed via `watch`/`read`.
 
-**Logic isolation:** UI ↔ `core/models/types.dart` ↔ `core/logic/{engine,dose_engine}.dart` ↔ `core/data/{registry,drugs}.dart` ↔ `core/utils/calc_helpers.dart` (`numVal/optNum/strVal/boolVal`, `r1/r2`, `band()`, `normalizeSearchTerm`).
+**Logic isolation:** UI ↔ `core/models/types.dart` ↔ `core/logic/{engine,dose_engine,interactions}.dart` ↔ `core/data/{registry,drugs}.dart` ↔ `core/utils/calc_helpers.dart` (`numVal`/`optNum`/`strVal`/`boolVal`/`checkboxVal`, `r1`/`r2`, `band()`, `normalizeSearchTerm`, `CalculationError`).
 
 ---
 
 ## 📁 Project Structure
 
 ```
-CliniKit_App/
+CliniKit/
 ├── lib/
-│   ├── main.dart                          # Hive.initFlutter() + AppStore.load() + Provider root
-│   ├── app_shell.dart                     # 3-tab NavigationBar shell + disclaimer
+│   ├── main.dart                          # AppStore.load() + Provider root + themeMode
+│   ├── app_shell.dart                     # 4-tab shell, brand, search trigger, disclaimer
 │   ├── core/
-│   │   ├── theme.dart                     # lightTheme/darkTheme M3 seed 0xFF059669
-│   │   ├── models/types.dart              # Severity, CalculatorCategoryId, CalculatorMeta, Band, CalcOutput, Drug*, DoseResult, Resus*
-│   │   ├── utils/calc_helpers.dart        # CalculationError, numVal, r1/r2, clamp, band, normalizeSearchTerm
+│   │   ├── theme.dart                     # light/dark M3 themes, severity + category tints, CountUp, DotGrid
+│   │   ├── models/types.dart              # Severity, CategoryIds, CalculatorMeta, Band, CalcOutput, Drug*, DoseResult, Resus*, Interaction*
+│   │   ├── utils/calc_helpers.dart        # CalculationError, numVal/optNum/strVal/boolVal/checkboxVal, r1/r2, band, normalizeSearchTerm
 │   │   ├── data/
-│   │   │   ├── registry.dart              # 51 CalculatorMeta + 7 CategoryMeta (GENERATED)
-│   │   │   └── drugs.dart                 # 13 Drug + 8 DrugCategoryMeta (GENERATED)
+│   │   │   ├── registry.dart              # 100 CalculatorMeta + 10 CategoryMeta
+│   │   │   └── drugs.dart                 # 59 Drug + 12 DrugCategoryMeta
 │   │   ├── logic/
-│   │   │   ├── engine.dart                # runCalculator + 51 engines + lbCoeffs/burnBands/grace/pce helpers
-│   │   │   └── dose_engine.dart           # computeDose + computeResus
-│   │   └── store/app_store.dart           # AppStore ChangeNotifier + SharedPreferences (favorites/history/doseLog cap 50)
+│   │   │   ├── engine.dart                # runCalculator + 100 engines + shared helpers
+│   │   │   ├── dose_engine.dart           # computeDose (mg/kg + fixed-dose) + computeResus
+│   │   │   └── interactions.dart          # 28 interaction rules + checkInteractions
+│   │   ├── store/app_store.dart           # AppStore ChangeNotifier + SharedPreferences (caps 50)
+│   │   └── widgets/
+│   │       ├── chip_group.dart            # ChipVariant family (5 recipes)
+│   │       └── command_palette.dart       # ⌘K search dialog
 │   └── features/
-│       ├── dashboard/dashboard_page.dart  # gradient header, _StatCard, favorites ActionChip, history ListView
+│       ├── dashboard/dashboard_page.dart  # hero, CountUp stats, sparkline, favorites, recent, converter
 │       ├── calculators/
-│       │   ├── calculator_browser_page.dart # search TextField + ChoiceChip row + GridView cards +★
-│       │   └── calculator_dialog.dart       # dynamic fields + Calculate → CalcOutput card + bands/notes
-│       └── paeds/
-│           ├── paeds_page.dart            # weight/age + drug/regimen/form + result + compare sheet + ResusCard
-│           └── resus_card.dart            # 9-item red card + ETT sizing
-├── android/                               # Gradle 7.6.3/8.7, namespace com.clinikit.clinikit_app, MainActivity.kt
+│       │   ├── calculator_browser_page.dart # search + category chips + grid + favorites
+│       │   └── calculator_dialog.dart       # dynamic fields + Calculate → result card + bands/notes
+│       ├── paeds/
+│       │   ├── paeds_page.dart            # patient + drug/regimen/form + result + compare + resus + tape + interactions + log
+│       │   ├── resus_card.dart            # 9-item resus card + ETT
+│       │   ├── resus_tape.dart            # 9-band Broselow tape
+│       │   └── interaction_checker.dart   # multi-select interaction checker
+│       ├── tools/unit_converter.dart      # 11-pair bedside converter
+│       └── history/history_page.dart      # calculations + doses, copy JSON, clear
+├── android/                               # Gradle 7.6.3, namespace com.clinikit.clinikit_app, no INTERNET permission
 ├── linux/                                 # CMake/GTK flutter_linux
-├── test/widget_test.dart                  # 51 smoke + dose + AppShell widget test
-├── pubspec.yaml                           # flutter, provider, shared_preferences, hive*, intl, fl_chart*, go_router*
-├── analysis_options.yaml                  # flutter_lints/flutter.yaml
-├── .metadata                              # project_type: app, platforms android/linux
-├── CliniKit.apk                           # prebuilt APK at repo root
-└── README.md                              # ← this file (replaced 16-line boilerplate)
+├── test/widget_test.dart                  # 11 tests (engines, dose, resus, dialog, formulary, store, shell)
+├── pubspec.yaml                           # flutter, provider, shared_preferences, hive, fl_chart, go_router…
+├── analysis_options.yaml                  # flutter_lints
+├── CliniKit.apk                           # prebuilt release APK at repo root
+└── README.md                              # ← this file
 ```
 
-*No `assets/` folder — all data in-code.*
+*No `assets/` folder — all clinical data is in-code.*
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Dependency | Version | Used | Purpose | File |
-|------------|---------|------|---------|------|
-| `flutter` | SDK `>=3.4.4 <4.0.0` | ✅ | Framework, M3, `MaterialApp`, `NavigationBar` | `pubspec.yaml:6` |
-| `provider` | `^6.1.2` | ✅ | `ChangeNotifierProvider.value` + `watch/read` | `lib/main.dart:2`, `lib/core/store/app_store.dart:1` |
-| `shared_preferences` | `^2.2.3` | ✅ | `favorites`/`patient`/`history`/`doseLog` persistence | `lib/core/store/app_store.dart:2` |
-| `hive` + `hive_flutter` | `^2.2.3` / `^1.1.0` | ⚠️ Vestigial | `Hive.initFlutter()` called in `lib/main.dart:10` but no box opened | `pubspec.yaml:15-16` |
-| `intl` | `^0.19.0` | ✅ | Date/number formatting (declared) | `pubspec.yaml:17` |
-| `fl_chart` | `^0.68.0` | ⚠️ Reserved | Declared, zero imports — future growth/trend charts | `pubspec.yaml:18` |
-| `go_router` | `^14.6.0` | ⚠️ Reserved | Declared, not used — shell uses `int tab` | `pubspec.yaml:19` |
-| `cupertino_icons` | `^1.0.6` | ✅ | iOS icons | `pubspec.yaml:12` |
-| `flutter_lints` | `^3.0.0` | ✅ | `analysis_options.yaml:1` includes `package:flutter_lints/flutter.yaml` | `pubspec.yaml:23` |
+| Dependency | Version | Used | Purpose |
+|------------|---------|------|---------|
+| `flutter` | SDK `>=3.4.4 <4.0.0` | ✅ | Framework, M3, `MaterialApp`, `NavigationBar` |
+| `provider` | `^6.1.2` | ✅ | `ChangeNotifierProvider` + `watch`/`read` |
+| `shared_preferences` | `^2.3.3` | ✅ | favorites/patient/history/doseLog/theme persistence |
+| `hive` + `hive_flutter` | `^2.2.3` / `^1.1.0` | ⚠️ Vestigial | `Hive.initFlutter()` called, no box opened |
+| `fl_chart` | `^0.68.0` | ✅ | Dashboard 7-day activity sparkline |
+| `go_router` | `^14.6.0` | ⚠️ Reserved | Declared, not used — shell uses `int tab` |
+| `intl` | `^0.19.0` | ✅ | Date/number formatting (declared) |
+| `cupertino_icons` | `^1.0.6` | ✅ | iOS icons |
+| `flutter_lints` | `^3.0.0` | ✅ | `analysis_options.yaml` |
 
-Platforms: `android` (Gradle 7.6.3/8.7, Kotlin, `com.clinikit.clinikit_app`), `linux` (CMake/GTK), `root` per `.metadata`.
+Platforms: `android` (Gradle 7.6.3, Kotlin, `com.clinikit.clinikit_app`), `linux` (CMake/GTK).
 
 ---
 
@@ -336,9 +536,10 @@ Platforms: `android` (Gradle 7.6.3/8.7, Kotlin, `com.clinikit.clinikit_app`), `l
 
 ### Prerequisites
 
-- Flutter stable `>=3.4.4` (`b0850bee` per `.metadata`) — https://docs.flutter.dev/get-started/install
-- Dart SDK `>=3.4.4 <4.0.0` (`pubspec.yaml:7`)
-- Android SDK + NDK (via `flutter`) for APK; Linux: `cmake`, `gtk3`, `clang`
+- Flutter `3.22.3` — https://docs.flutter.dev/get-started/install
+- Dart SDK `>=3.4.4 <4.0.0`
+- Android SDK (via `flutter`) for APK; Linux: `cmake`, `gtk3`, `clang`
+- JDK 17 for Gradle builds: `org.gradle.java.home` is set in `android/gradle.properties`
 
 ```bash
 flutter --version
@@ -349,7 +550,7 @@ dart --version
 
 ```bash
 git clone <repo-url>
-cd CliniKit_App
+cd CliniKit
 
 # 1. Fetch deps
 flutter pub get
@@ -369,22 +570,18 @@ flutter run -d android      # Android device/emulator
 ### Verify
 
 ```bash
-flutter test               # runs test/widget_test.dart (3 tests)
-flutter analyze --fatal-infos
+flutter test                     # 11 tests
+flutter analyze
 ```
 
 ---
 
 ## 📦 Build & Release
 
-Prebuilt: `CliniKit.apk` at repo root (no extra config).
+Prebuilt: `CliniKit.apk` at repo root (22.5 MB, release).
 
 ```bash
-# Debug APK
-flutter build apk --debug
-# → build/app/outputs/flutter-apk/app-debug.apk
-
-# Release APK (signing via android/app/build.gradle debugSigningConfig unless configured)
+# Release APK
 flutter build apk --release
 # → build/app/outputs/flutter-apk/app-release.apk
 
@@ -399,152 +596,148 @@ flutter build linux
 flutter clean && flutter pub get
 ```
 
-Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`, `compileSdk`/`ndk` from Flutter, Java 1.8, `MainActivity` `FlutterActivity` singleTop `android:windowSoftInputMode="adjustResize"`.
+Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`, `MainActivity` `FlutterActivity` singleTop, `android:label="CliniKit"`, no `INTERNET` permission.
 
 ---
 
 ## 📖 Usage Guide
 
-### Dashboard — `lib/features/dashboard/dashboard_page.dart`
+### Dashboard
 
-1. Gradient header shows `Fast, reliable answers at the point of care` + live counts `${calculators.length} calculators across ${categories.length} sections, plus ${drugs.length} drugs — 100% offline.`
-2. `_StatCard` row: Calculators / Drugs / History counts from `watch<AppStore>()`.
-3. Favorites card: `ActionChip`s from `favorites={'bmi','cha2ds2vasc','crcl','pedsfluids','corrna'}` defaults (`lib/core/store/app_store.dart:6`).
-4. Recent 5 history entries with `Clear history` → `clearHistory()`.
-5. CTA buttons `Open calculators` / `Paediatric dosing` → `onNavigate(1|2)` to `AppShell`.
-6. Disclaimer card with `Icons.shield`.
+1. Hero panel with live counts (`${calculators.length} calculators … ${drugs.length} paediatric drugs`).
+2. CountUp stat cards: Calculators / Drugs / History.
+3. 7-day activity sparkline from history buckets + top-category chips.
+4. Favorites card (star calculators to pin), recent 5 calculations with `View all` / `Clear history`.
+5. Quick actions (`Browse Calculators` / `Peds Dosing`), embedded unit converter, safety disclaimer card.
 
-### Calculators — `lib/features/calculators/calculator_browser_page.dart` + `calculator_dialog.dart`
+### Calculators
 
-1. Header `Clinical calculators` + count.
-2. **Search** `TextField` → `normalizeSearchTerm()` (`lib/core/utils/calc_helpers.dart`) against `name/description/useCase/abbr/tags/searchAliases`.
-3. Horizontal `ChoiceChip` row for 7 categories — `selectedCat` filter; sorting favorites first then `popular`.
-4. `GridView.builder` 2 columns, `aspect 1.35`, card: `primaryContainer` icon, ★ favorite toggle `toggleFavorite(id)`, name/description, 2 tag chips.
-5. Tap → `showModalBottomSheet → DraggableScrollableSheet 0.92` → `CalculatorDialog`:
-   - Seeds `values` with first select option / `false` for checkbox (`initState`).
-   - Maps `fields` → `TextFormField`/`DropdownButtonFormField`/`CheckboxListTile`.
-   - **Calculate** → `runCalculator(calc.id, inputs)` coerces number `String→double.tryParse`, `validateAgainstFields`, throws `CalculationError` → red error container; on success `addHistory({calculatorId,calculatorName,category,primaryValue,primaryUnit,createdAt})` + result card.
-   - Result card `primaryContainer`: `primary value+unit`, `interpretation`, `formula Chip`, `secondary` rows, `bands` (active highlighted primary), amber `notes`, `reference`, `followUp`.
+1. Header with validated-tools count + verified pill.
+2. **Search** `TextField` → `normalizeSearchTerm()` against name/description/useCase/abbr/tags/aliases; sort menu (popular / A–Z / category).
+3. Horizontal category chips (All + 10 categories with counts); result count + clear.
+4. 2-column grid cards: tinted category icon, ★ favorite toggle, POPULAR/abbr pills, name, description, tag chips. Empty state when no match.
+5. Tap → bottom-sheet `CalculatorDialog` (sticky header, category icon, use-case box):
+   - Dynamic `number` / `select` / `checkbox` fields with min/max validation.
+   - **Calculate** → `runCalculator()` → `addHistory()` + result card: severity pill, value + unit, interpretation, formula chip, secondary rows, interpretation bands, clinical notes, follow-up, reference.
 
-### Peds Dose — `lib/features/paeds/paeds_page.dart`
+### Peds Dose
 
-1. **Patient card:** `weightCtrl=16kg`, `ageCtrl=48mo` + category `ChoiceChip`s (display filter).
-2. **Drug card:** `DropdownButton<Drug>`, RadioList regimen `(mgPerKg • perDay)`, RadioList formulation `(route • strength • device/liquid)` — uses `getDrug()`/`getFormulation()` helpers (`lib/core/data/drugs.dart:31`).
-3. **Calculate** → `computeDose(drugId, formulationId, regimenId, weightKg, ageMonths, mgPerKg)` → `addDoseLog()` + result card (primaryContainer): drug name, `doseMg` badge + `displayAmount`, `safeguards` Chips colored by `level` (`ok` green / `warn` amber / `danger` red), amber warnings, daily dose line.
-4. **Compare all formulations** → bottom sheet iterates `drug.formulations`, calls `computeDose` per formulation, `Use this` button selects.
-5. Embedded `ResusCard(weightKg, ageYears=age/12)` — see above.
-6. Recent doses 5 from `doseLog`.
+1. **Patient card:** weight (0.5–120 kg) + age (months) with validation, weight presets, category filter chips.
+2. **Drug card:** searchable drug dropdown (category tint badge), regimen radios (mg/kg or `Fixed X mg` for band doses), formulation radios, indications + cautions boxes.
+3. **Calculate** → `computeDose()` → `addDoseLog()` + result card: READY/REVIEW badge, dose pill, display amount, measuring advice, mg/kg actual, safeguards (`ok`/`warn`/`danger`), warnings, daily total. Actions: compare formulations, copy dose.
+4. **Compare sheet:** all formulations recalculated for the weight, `SELECTED` badge, one-tap switch.
+5. Embedded `ResusCard` (live from weight), `ResusTape` (tap band to set weight), `InteractionChecker` (tap-to-select drugs, findings with recommendations), recent dose log with clear.
+
+### History
+
+Calculations + paediatric dose logs with timestamps, `Copy JSON` export, clear-all with confirm, offline-and-private note.
 
 ### Theming
 
-- `ThemeData(useMaterial3:true, colorScheme:ColorScheme.fromSeed(seedColor:Color(0xFF059669)))` (`lib/core/theme.dart:2-3`), `scaffoldBackgroundColor #FAFAF9`.
-- `AppBar` brightness button (`lib/app_shell.dart:12`) currently shows `SnackBar` `Light/Dark mode` placeholder — no actual toggle logic wired.
+- `ThemeData(useMaterial3: true)` with seeded light/dark `ColorScheme`, tabular numerals on all numbers, 6 px scrollbars, emerald severity + category tint systems (`lib/core/theme.dart`).
+- Header theme toggle (light/dark) with animated icon; reduced-motion respected by `CountUp`.
 
 ---
 
 ## 💾 Data Persistence & Offline-First
 
-| Key | Type | Cap | Codec | Source |
-|-----|------|-----|-------|--------|
-| `favorites` | `StringList` | — | `setStringList` | `lib/core/store/app_store.dart:25` |
-| `patient` | `String` | — | `jsonEncode(patient)` | `:26` |
-| `history` | `String` | 50 | `jsonEncode(history.take(50))` | `:27` |
-| `doseLog` | `String` | 50 | `jsonEncode(doseLog.take(50))` | `:28` |
+| Key | Type | Cap | Codec |
+|-----|------|-----|-------|
+| `favorites` | `StringList` | — | `setStringList` |
+| `patient` | `String` | — | `jsonEncode` |
+| `history` | `String` | 50 | `jsonEncode(history.take(50))` |
+| `doseLog` | `String` | 50 | `jsonEncode(doseLog.take(50))` |
+| `themeMode` / `searchSort` | `String` | — | plain |
 
-- `load()` on `main() async { await store.load(); }` (`lib/main.dart:8-13`) restores via `SharedPreferences.getInstance()` + `jsonDecode` (`:11-22`).
-- `_save()` after every `toggleFavorite/setPatient/addHistory/addDoseLog/clearHistory` + `notifyListeners()`.
+- Restored on launch via `SharedPreferences` + `jsonDecode`; saved on every mutation + `notifyListeners()`.
 - `Hive.initFlutter()` is called but **no Hive box is opened** — persistence is exclusively `SharedPreferences`.
-- **Offline:** 100% local execution, no `INTERNET` permission, all in-code constants — stated in dashboard `100% offline`.
+- **Offline:** 100% local execution, no `INTERNET` permission, all in-code constants.
 - No encryption, no cloud sync — local device only.
 
 ---
 
 ## 🎨 Theming & UI
 
-- **Seed:** `Color(0xFF059669)` emerald/teal, auto dark variant `ColorScheme.fromSeed(brightness:dark)` (`lib/core/theme.dart:3`)
-- **Light scaffold:** `#FAFAF9` warm stone
-- **Primitives:** `Card`, `Chip`/`ChoiceChip`/`ActionChip`, `NavigationBar`, `FilledButton`/`OutlinedButton`, `ListTile`, `GridView`, `TextField`/`DropdownButtonFormField`/`CheckboxListTile`/`RadioListTile`, `Container` gradients, amber/red warning containers, amber ★ favorite
-- **No custom fonts/assets** beyond `MaterialIcons-Regular.otf` + `CupertinoIcons.ttf` via `uses-material-design: true`
+- **Seeds:** light `#007A54`, dark `#00BC7C`; scaffolds `#FAFCFA` / `#070F0C`; cards `#FFFFFF` / `#101B16`; radius 10 cards / 8 inputs / 999 chips; tabular numerals everywhere
+- **Semantic systems:** 6 severity styles + dark variants, 10 calculator tints (+dark, incl. legacy `pulmonary`), 12 drug tints (+dark), `SeverityChip`, `ChipGroup` (5 variants), `CountUp` (600 ms, reduced-motion aware), `DotGrid`, `NiceScrollWrapper`
+- **Primitives:** `Card`, `Chip`/`ChoiceChip`/`ActionChip`/`FilterChip`, `NavigationBar` (4 destinations), `FilledButton`/`OutlinedButton`/`TextButton`, `ListView`/`GridView`, `TextField`/`DropdownButtonFormField`/`CheckboxListTile`/`RadioListTile`, gradient heroes, tinted info/error/notes boxes
+- **No custom fonts/assets** beyond Material/Cupertino icons via `uses-material-design: true`
 
 ---
 
 ## 🧪 Testing
 
-`test/widget_test.dart:9-32` — 3 tests, all offline (no mocking needed):
+`test/widget_test.dart` — 11 tests, all offline:
 
-```dart
-test('51 calculators smoke offline', () {
-  // bmi/map/gcs/crcl via runCalculator() → expect primary['value'] != null
-});
-test('dose engine offline', () {
-  // paracetamol 16kg/48mo syrup120 q6h → expect ok && doseMg>0
-});
-testWidgets('AppShell pumps offline', (t) async {
-  // ChangeNotifierProvider.value(value: AppStore) → MaterialApp(home: AppShell)
-  // → expect find.text('CliniKit')
-});
-```
+| Test | What it covers |
+|------|----------------|
+| 100 calculators smoke | 51 engine cases execute; `calculators.length == 100` |
+| engine validation throws | bad input → `CalculationError` |
+| dose engine offline | multi-drug dosing + safeguards (age, caps, volumes) |
+| resus card compute | 9 items + ETT, invalid weight fails |
+| normalizeSearchTerm | subscripts/diacritics |
+| AppStore caps | history cap 50, favorites toggle |
+| AppShell pumps | shell + theme toggle |
+| Dashboard | hero + stats render |
+| CalculatorDialog BMI | end-to-end dialog: enter 70/170 → `24.2` + interpretation (severity-safe regression) |
+| formulary integrity | 59 unique drugs, every drug has regimens + formulations, category metas unique |
+| dose engine reference | gentamicin 100 mg, ceftriaxone 1000 mg, albendazole 400 fixed, montelukast 4, oseltamivir 30 |
 
 Run:
 
 ```bash
-flutter test                     # all 3
+flutter test                     # all 11
 flutter test --verbose
 flutter test --coverage          # gen lcov
 ```
 
-Lints: `analysis_options.yaml:1` → `package:flutter_lints/flutter.yaml` — run `flutter analyze`.
+Lints: `analysis_options.yaml` → `flutter analyze` must show 0 errors.
 
 ---
 
 ## 📚 Calculation References
 
-Selected (full per-calculator in `lib/core/data/registry.dart:reference`):
+Selected (full per-calculator reference in `lib/core/data/registry.dart:reference`):
 
 | Calculator | Reference |
 |------------|-----------|
 | BMI | WHO Expert Consultation, Lancet 2004 |
-| BSA | Mosteller RD, NEJM 1987; Du Bois 1916; Haycock 1978 |
-| IBW/AdjBW | Devine BJ, Clin Pharm 1974; Bauer & Blouin 1983 (0.4) |
-| 4-2-1 / Holliday–Segar | Holliday & Segar, Pediatrics 1957; AAP 2018 |
-| EBV/ABL | Nadler 1962; Gross 1983; Bourke 1992 |
+| BSA | Mosteller, NEJM 1987 |
+| IBW/AdjBW | Devine 1974 |
+| Fluids | Holliday & Segar, Pediatrics 1957 |
 | QTc | Bazett 1920; Fridericia 1920 |
-| HEART | Six et al 2008; Backus 2013 |
-| TIMI | Antman JAMA 2000 (TIMI 11B/ESSENCE) |
-| GRACE | Granger Arch Intern Med 2003; ESC 2023 |
-| CHA₂DS₂-VASc | Lip Chest 2010; ESC 2020 AF |
-| HAS-BLED | Pisters Chest 2010 |
-| ORBIT | O’Brien Eur Heart J 2016 |
-| ASCVD PCE | Goff Circulation 2014 (ACC/AHA 2013) |
-| Framingham | D’Agostino Circulation 2008 |
-| Killip | Killip & Kimball Am J Cardiol 1967 |
-| CrCl | Cockcroft & Gault Nephron 1976 |
-| eGFR | Inker NEJM 2021 (CKD-EPI 2021) |
-| MELD-Na | Kim NEJM 2008; OPTN |
-| Wells DVT/PE | Wells Lancet 1997 / NEJM 2003 / Ann Intern Med 2001 |
-| CURB-65 | Lim Thorax 2003 |
-| Centor | McIsaac CMAJ 1998 |
-| NEWS2/qSOFA/SOFA | RCP / Sepsis-3 / Vincent |
-| Lund-Browder/Parkland | Lund & Browder 1944; Baxter 1968 |
-| Free water deficit | Adrogué & Madias Am J Med 2000 |
-| Osmolar gap | Smithline 1976; Purssell 2011 (3.7) |
+| HEART | Backus et al 2013 |
+| GRACE | Granger et al 2003 |
+| CHA₂DS₂-VASc | Lip et al 2010 |
+| CrCl / eGFR | Cockcroft–Gault 1976; CKD-EPI 2021 |
+| MELD-Na | Kim et al 2008 |
+| Wells / CURB-65 / Centor | Wells 1997–2001; Lim 2003; McIsaac 1998 |
+| NEWS2 / SOFA / qSOFA | RCP; Vincent 1996; Sepsis-3 |
+| Burns | Lund & Browder 1944; Baxter (Parkland) 1968 |
+| NIHSS / mRS / GCS | Brott 1989; Rankin 1957; Teasdale 1974 |
+| APACHE II | Knaus et al 1985 |
+| IOM gain | IOM/NRC 2009 |
+| RMI | Jacobs et al 1990 |
 
-Each result card shows `formula`, `interpretation`, `bands`, `notes`, `reference` (`lib/features/calculators/calculator_dialog.dart`).
+Each result card shows `formula`, `interpretation`, `bands`, `notes` and `reference`.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] **Wire theme toggle** — `lib/app_shell.dart:12` currently snackbar-only
-- [ ] **Wire ResusCard `Print card`** — `lib/features/paeds/resus_card.dart` stub `onPressed:(){}` → `Printing`/`pdf` or share
-- [ ] **fl_chart integration** — declared `^0.68.0` unused; add growth charts, fluid trends, history sparkline (`lib/features/dashboard/dashboard_page.dart`)
-- [ ] **go_router** — migrate `AppShell int tab` to `MaterialApp.router` + deep links (`lib/main.dart:18`)
-- [ ] **Hive persistence** — replace/augment `SharedPreferences` with typed Hive boxes (already `Hive.initFlutter()` in `lib/main.dart:10`)
-- [ ] **Unit-per-field validation** — leverage `NumberField.min/max/step` already in registry
-- [ ] **Localization** (Hindi, etc.) via `intl ^0.19.0` already declared
-- [ ] **More calculators** — `types.dart:4-6` declares `respiratory, neuro, obg, surgery` unused enum values
-- [ ] **More drugs** — expand beyond 13; add neonatal formulary + renal dose adjustment UI from `renalNote`
-- [ ] **Screenshots + store listing** — generate `screenshots/` for README + Play Store
+- [x] **Theme toggle (light/dark)** — wired with animated icon
+- [x] **fl_chart sparkline** — dashboard 7-day activity chart
+- [x] **Respiratory / Neuro / OB-GYN / Surgery calculators** — 49 added (100 total)
+- [x] **Expanded formulary** — 25 → 59 drugs (antibiotics, anthelmintics, antivirals, supplements…)
+- [x] **Fixed-dose band regimens** — `fixedMg` support in dose engine
+- [ ] **Resus share/print** — snackbar stub → `share_plus`/`printing`
+- [ ] **History export** — CSV (RFC4180) + structured JSON file export
+- [ ] **go_router migration** — deep links (`/calculator/bmi`)
+- [ ] **Hive typed boxes** — replace/augment `SharedPreferences`
+- [ ] **Localization** (Hindi, etc.) via `intl`
+- [ ] **Neonatal formulary + renal dosing UI** from `renalNote`
+- [ ] **Interaction rules for new drugs**
+- [x] **Screenshots** — still pending `screenshots/` for store listing
 
 ---
 
@@ -552,24 +745,23 @@ Each result card shows `formula`, `interpretation`, `bands`, `notes`, `reference
 
 ```bash
 # Fork & branch
-git clone <fork-url> && cd CliniKit_App
+git clone <fork-url> && cd CliniKit
 git checkout -b feat/my-change
 
 # Deps + checks
 flutter pub get
-flutter analyze
-flutter test
+flutter analyze          # must show 0 errors
+flutter test             # must show 11/11
 
-# Commit — follow conventional commits
+# Commit — conventional commits
 git commit -m "feat(calculators): add FEUrea calculator"
 git push origin feat/my-change
 # Open PR — include calculator reference + test
 ```
 
-- Lints: `analysis_options.yaml:1` (`flutter_lints/flutter.yaml`) — `flutter analyze` must pass
-- Style: Material 3, `CalculationError` for validation, `Band`/`CalcOutput` for results
-- Adding a calculator: 1) Add `CalculatorMeta` to `registry.dart:15`, 2) Add engine to `engine.dart:63`, 3) Add test to `widget_test.dart`, 4) Update README table
-- Adding a drug: 1) Append to `drugs.dart:15`, 2) Verify `dose_engine.dart` clamping, 3) Test `computeDose`
+- Style: Material 3, `CalculationError` for validation, `Band`/`CalcOutput` for results; tabular numerals on numbers
+- Adding a calculator: 1) `CalculatorMeta` in `registry.dart`, 2) engine in `engine.dart`, 3) case in `widget_test.dart`, 4) update README tables
+- Adding a drug: 1) append `Drug` in `drugs.dart` (unique id), 2) verify `computeDose` clamps/caps, 3) add integrity coverage if new category
 
 ---
 
@@ -578,33 +770,31 @@ git push origin feat/my-change
 - **CDS only.** CliniKit is a clinical decision support tool. All outputs are informational and must be verified against local formularies, guidelines and protocols. Verify critical doses and resuscitation values with a second checker.
 - **Not a substitute** for professional judgment, laboratory confirmation, or senior review. The paediatric dosing engine flags safeguards but cannot detect all interactions, allergies, or comorbidities.
 - **No warranty.** Formulas are implemented from cited references; local practice varies. The authors and contributors accept no liability for clinical decisions made using this software.
-- Persistent banner: `lib/app_shell.dart:19` + dashboard disclaimer card.
+- Persistent banner in-app + dashboard disclaimer card.
 
 ---
 
 ## 📄 License
 
-No `LICENSE` file currently in repo. Recommended: **MIT**. If you are the author, add:
-
-```text
+```
 MIT License — Copyright (c) 2026 CliniKit contributors
 ```
 
-Until a license is declared, all rights reserved to the repository owner.
+> Until a `LICENSE` file is added to the repo root, all rights reserved to the repository owner.
 
 ---
 
 ## 🔗 Resources
 
-- Flutter docs: https://docs.flutter.dev/ — [Write your first app](https://docs.flutter.dev/get-started/codelab), [Cookbook](https://docs.flutter.dev/cookbook)
+- Flutter docs: https://docs.flutter.dev
 - Dart: https://dart.dev
 - Provider: https://pub.dev/packages/provider
 - SharedPreferences: https://pub.dev/packages/shared_preferences
-- Hive: https://pub.dev/packages/hive
+- fl_chart: https://pub.dev/packages/fl_chart
 
 ---
 
 <p align="center">
-  <b>CliniKit</b> — 51 calculators · 13 drugs · 9-item resus card · 100% offline<br/>
-  <code>lib/main.dart:8</code> → <code>AppStore.load()</code> → <code>AppShell</code> → point-of-care answers
+  <b>CliniKit</b> — 100 calculators · 59 drugs · 28 interaction rules · 9-band tape · 100% offline<br/>
+  <code>lib/main.dart</code> → <code>AppStore.load()</code> → <code>AppShell</code> → point-of-care answers
 </p>

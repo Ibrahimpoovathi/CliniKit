@@ -67,7 +67,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
                   const SizedBox(width:10),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
                     Row(children:[
-                      const Text('CliniKit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
+                      const Text('Clini', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
                       Text('Kit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: Theme.of(context).colorScheme.primary)),
                     ]),
                     Text('The Clinician\'s Toolkit', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
@@ -129,9 +129,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
                 const Text('Decision support · not a prescription', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF007A54))),
               ]),
             ),
-          const SizedBox(width:8),
-          Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:3), decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0xFF6EE7B7))), child: Row(mainAxisSize: MainAxisSize.min, children:[Container(width:7,height:7,decoration: const BoxDecoration(color: Color(0xFF007A54), shape: BoxShape.circle)), const SizedBox(width:5), const Text('OFFLINE', style: TextStyle(fontSize:9, fontWeight: FontWeight.w800, letterSpacing:0.8, color: Color(0xFF007A54)))])),
-        ]),
+          ]),
         actions:[
           IconButton(tooltip: isDark? 'Switch to light mode' : 'Switch to dark mode', onPressed:(){
             final m = Theme.of(context).brightness==Brightness.dark? ThemeMode.light: ThemeMode.dark;
@@ -177,7 +175,7 @@ class _DisclaimerBar extends StatelessWidget {
           child: Row(children:[
             Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(6)), child: Icon(Icons.shield_rounded, size:13, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E))),
             const SizedBox(width:8),
-            Expanded(child: Text('Clinical decision support only — verify against local protocols. Not a substitute for clinical judgment. • CliniKit • ${calculators.length} calculators • ${drugs.length} paediatric drugs • 100% offline • v1.11', style: TextStyle(fontSize:11, fontWeight: FontWeight.w500, height:1.3, fontFeatures: const [FontFeature.tabularFigures()]))),
+            Expanded(child: Text('Clinical decision support only — verify against local protocols. Not a substitute for clinical judgment. • CliniKit • ${calculators.length} calculators • ${drugs.length} paediatric drugs', style: TextStyle(fontSize:11, fontWeight: FontWeight.w500, height:1.3, fontFeatures: const [FontFeature.tabularFigures()]))),
           ]),
         ),
       ),

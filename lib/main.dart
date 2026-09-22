@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
   @override Widget build(BuildContext context){
     final store = context.watch<AppStore>();
     return MaterialApp(
-      title: 'CliniKit — The Clinician\'s Toolkit',
+      title: 'CliniKit',
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: store.themeMode,

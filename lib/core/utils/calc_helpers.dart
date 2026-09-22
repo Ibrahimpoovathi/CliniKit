@@ -40,3 +40,13 @@ String normalizeSearchTerm(String s){
   t=t.replaceAll(RegExp(r'\s+'), ' ').trim();
   return t;
 }
+
+// Checkbox value helpers for burn calculators (convert checkbox to percentage value)
+double checkboxVal(Map<String,dynamic> inputs, String id, double checkedValue) {
+  final v = inputs[id];
+  if (v == true) return checkedValue;
+  if (v == false) return 0;
+  if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v) ?? 0;
+  return 0;
+}
