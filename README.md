@@ -582,7 +582,7 @@ flutter analyze
 
 ## 📦 Build & Release
 
-Prebuilt: `CliniKit.apk` at repo root (22.5 MB, release).
+Prebuilt: `CliniKit.apk` at repo root (1.5.0, 22.6 MB, release).
 
 ```bash
 # Release APK
