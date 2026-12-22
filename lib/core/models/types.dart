@@ -83,7 +83,7 @@ class DrugFormulation {
   final String? note;
   const DrugFormulation({required this.id, required this.label, required this.kind, required this.route, required this.strengthMg, required this.perUnit, required this.concentrationMgPerMl, required this.device, required this.stepMl, this.minAgeMonths, this.note});
 }
-class DoseRegimen { final String id, label; final double mgPerKg; final double? fixedMg; final int perDay; final bool prn; final String? note; const DoseRegimen({required this.id, required this.label, required this.mgPerKg, required this.perDay, this.fixedMg, this.prn=false, this.note}); }
+class DoseRegimen { final String id, label; final double mgPerKg; final double? fixedMg; final int perDay; final bool prn; final String? note; /* Routes this regimen is valid for; null = any. */ final List<String>? routes; /* Limits for this regimen, overriding the drug-level ones. */ final double? maxSingleMg, minSingleMg; const DoseRegimen({required this.id, required this.label, required this.mgPerKg, required this.perDay, this.fixedMg, this.prn=false, this.note, this.routes, this.maxSingleMg, this.minSingleMg}); }
 class DrugDosing {
   final double minMgPerKgDose, maxMgPerKgDose;
   final List<DoseRegimen> regimens;

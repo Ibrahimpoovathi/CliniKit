@@ -41,7 +41,7 @@ class _State extends State<CalculatorBrowserPage> {
           const SizedBox(width:10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
             Text('Clinical calculators', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize:16)),
-            Text('${cals.length} validated tools • ${filtered.length} shown', style: TextStyle(color: cs.onSurfaceVariant, fontSize:11, fontWeight: FontWeight.w600)),
+            Text('${cals.length} tools • ${filtered.length} shown', style: TextStyle(color: cs.onSurfaceVariant, fontSize:11, fontWeight: FontWeight.w600)),
           ])),
           Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:5), decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Row(children:[Icon(Icons.verified_rounded, size:12, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF16A34A)), const SizedBox(width:4), Text('${cals.where((c)=>c.popular).length} popular', style: TextStyle(fontSize:10, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF15803D)))])),
         ]),

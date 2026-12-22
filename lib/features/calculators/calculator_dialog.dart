@@ -23,8 +23,8 @@ class _S extends State<CalculatorDialog>{
       for(final f in widget.calc.fields){
         if(f is Map && f['kind']=='number'){
           final v=inputs[f['id']];
-          if(v is String && v.trim().isEmpty) throw CalculationError('Please enter ${f['label']}.');
-          if(v is String) inputs[f['id']]= double.tryParse(v) ?? v;
+          if(v is String && v.trim().isEmpty) inputs.remove(f['id']); // validateAgainstFields reports it if required
+          else if(v is String) inputs[f['id']]= double.tryParse(v) ?? v;
         }
       }
       validateAgainstFields(inputs, widget.calc.id);
@@ -32,7 +32,7 @@ class _S extends State<CalculatorDialog>{
       setState((){ result=r; error=null; });
       context.read<AppStore>().addHistory({'calculatorId':widget.calc.id,'calculatorName':widget.calc.name,'category':widget.calc.category.toString(),'primaryValue':r.primary['value'],'primaryUnit':r.primary['unit']??'','createdAt':DateTime.now().toIso8601String(), 'inputs': inputs.toString()});
     } on CalculationError catch(e){ setState((){ error=e.message; result=null;});}
-    catch(e){ setState((){ error=e.toString();});}
+    catch(e){ setState((){ error=e.toString(); result=null; });}
   }
   @override Widget build(BuildContext context){
     final cs = Theme.of(context).colorScheme;
@@ -66,7 +66,7 @@ class _S extends State<CalculatorDialog>{
           if(f['kind']=='number'){
             final label = f['label'] as String; final unit = f['unit'] as String?; final min = f['min'] as num?; final max = f['max'] as num?; final req = f['required']!=false;
             return Padding(padding: const EdgeInsets.only(bottom:12), child: TextFormField(
-              decoration: InputDecoration(labelText: unit!=null? '$label ($unit)': label, hintText: f['placeholder']?.toString(), helperText: f['helpText']?.toString(), suffixText: unit),
+              decoration: InputDecoration(labelText: unit!=null? '$label ($unit)': label, hintText: f['placeholder']?.toString(), helperMaxLines: 4, helperText: f['helpText']?.toString(), suffixText: unit),
               keyboardType: const TextInputType.numberWithOptions(decimal:true, signed:false),
               validator: (v){
                 if(!req && (v==null||v.trim().isEmpty)) return null;
@@ -77,16 +77,17 @@ class _S extends State<CalculatorDialog>{
                 if(max!=null && n > max) return 'Must be ≤ $max';
                 return null;
               },
-              onChanged:(v)=> values[f['id']]=v,
+              // A shown result must always match the inputs on screen.
+              onChanged:(v){ values[f['id']]=v; if(result!=null) setState(()=> result=null); },
             ));
           } else if(f['kind']=='select'){
             final opts=(f['options'] as List).cast<Map>();
             return Padding(padding: const EdgeInsets.only(bottom:12), child: DropdownButtonFormField<String>(
               value: values[f['id']] as String?,
-              decoration: InputDecoration(labelText: f['label'], helperText: f['helpText']?.toString()),
+              decoration: InputDecoration(labelText: f['label'], helperMaxLines: 4, helperText: f['helpText']?.toString()),
               isExpanded: true,
               items: opts.map((o)=> DropdownMenuItem(value: o['value'].toString(), child: Text(o['label'].toString(), style: const TextStyle(fontSize:13), overflow: TextOverflow.ellipsis))).toList(),
-              onChanged:(v)=> setState(()=> values[f['id']]=v),
+              onChanged:(v)=> setState((){ values[f['id']]=v; result=null; }),
               validator: (v)=> v==null||v.isEmpty? 'Please select': null,
             ));
           } else if(f['kind']=='checkbox'){
@@ -96,7 +97,7 @@ class _S extends State<CalculatorDialog>{
               subtitle: f['helpText']!=null? Text(f['helpText'].toString(), style: TextStyle(fontSize:11, color: cs.onSurfaceVariant)): null,
               activeColor: cs.primary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              onChanged:(v)=> setState(()=> values[f['id']]=v),
+              onChanged:(v)=> setState((){ values[f['id']]=v; result=null; }),
               controlAffinity: ListTileControlAffinity.leading,
             ));
           }

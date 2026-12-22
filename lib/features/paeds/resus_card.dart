@@ -50,6 +50,7 @@ class ResusCard extends StatelessWidget {
           if(r.ett!['suctionFr']!=null) Padding(padding: const EdgeInsets.only(top:6), child: Text('Suction: ${r.ett!['suctionFr']}', style: TextStyle(fontSize:10, color: isDark? Colors.white70: Colors.blue.shade700, fontWeight: FontWeight.w600))),
         ])),
       ],
+      if(r.ett==null) Text('Enter age to see the tube size.', style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, color: isDark? Colors.white: Colors.red.shade800)),
       const SizedBox(height:12),
       SizedBox(width: double.infinity, child: OutlinedButton.icon(
         style: OutlinedButton.styleFrom(backgroundColor: isDark? Colors.white.withOpacity(0.1): Colors.white, foregroundColor: isDark? Colors.white : Colors.red.shade700, side: BorderSide(color: isDark? Colors.white24 : Colors.red.shade200)),

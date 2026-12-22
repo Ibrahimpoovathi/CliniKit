@@ -25,7 +25,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
     showDialog(context: context, barrierDismissible:false, builder:(c)=> AlertDialog(
       title: Row(children:[Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(10)), child: Icon(Icons.waving_hand_rounded, color: Theme.of(context).colorScheme.primary)), const SizedBox(width:10), const Text('Welcome to CliniKit')]),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children:[
-        const Text('Offline • Private • Validated', style: TextStyle(fontWeight: FontWeight.w800, fontSize:12, letterSpacing:0.6)),
+        const Text('Offline • Private', style: TextStyle(fontWeight: FontWeight.w800, fontSize:12, letterSpacing:0.6)),
         const SizedBox(height:8),
         Text('${calculators.length} calculators, ${drugs.length} paediatric drugs, and a 9-item resuscitation card — all run 100% on-device. No network, no sync.', style: const TextStyle(fontSize:12, height:1.5)),
         const SizedBox(height:10),

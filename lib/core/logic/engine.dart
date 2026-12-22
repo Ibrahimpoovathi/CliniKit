@@ -6,6 +6,21 @@ import '../data/registry.dart';
 
 
 // Shared helpers
+/// APLS weight estimate (kg) from age in months.
+double apls(int months) => months < 12 ? 0.5*months + 4 : months < 72 ? 2*(months/12) + 8 : 3*(months/12) + 7;
+/// Endotracheal tube size (mm) and oral depth (cm) for age. Age-formula sizes start at 2 years.
+({double cuffed, double uncuffed, double depth}) ettForAge(double years) {
+  if (years < 1) return (cuffed: 3.0, uncuffed: 3.5, depth: 10);
+  if (years < 2) return (cuffed: 3.5, uncuffed: 4.0, depth: 11);
+  double half(double v) => (v*2).round()/2;
+  return (cuffed: half(years/4 + 3.5), uncuffed: half(years/4 + 4), depth: years/2 + 12);
+}
+DateTime realDate(double y, double m, double d, String what) {
+  final t = DateTime.utc(y.toInt(), m.toInt(), d.toInt());
+  if (t.month != m.toInt() || t.day != d.toInt()) throw CalculationError("The $what date does not exist - check day and month.");
+  return t;
+}
+String dmy(DateTime t) => "${t.day.toString().padLeft(2,'0')}/${t.month.toString().padLeft(2,'0')}/${t.year}";
 class LBAnchor { final int age; final double a,b,c; const LBAnchor(this.age,this.a,this.b,this.c); }
 const lbAnchors = [
   LBAnchor(0,9.5,2.75,2.5), LBAnchor(1,8.5,3.25,2.5), LBAnchor(5,6.5,4.0,2.75),
@@ -57,7 +72,7 @@ double pceRisk(RiskCoefs c,double a,double tc,double hdl,double sbp,bool bpTx,bo
 bool isIntegerHelper(num n) => n == n.roundToDouble();
 
 CalcOutput runCalculator(String id, Map<String,dynamic> i){
-  final engine = engines[id]; if(engine==null) throw CalculationError('No engine for calculator: \$id'); return engine(i);
+  final engine = engines[id]; if(engine==null) throw CalculationError('No engine for calculator: $id'); return engine(i);
 }
 
 final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
@@ -109,7 +124,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     final inches = hcm / 2.54;
     final ibw = (female ? 45.5 : 50) + 2.3 * ((inches - 60) > 0 ? inches - 60 : 0);
     if (actual <= ibw) {
-      return CalcOutput(primary: {'label':'Adjusted body weight','value':r1(ibw),'unit':'kg','severity':Severity.info}, secondary: [{'label':'IBW (Devine)','value':r1(ibw),'unit':'kg'},{'label':'Actual weight','value':r1(actual),'unit':'kg'}], interpretation: "Actual weight (${r1(actual)} kg) is at or below IBW (${r1(ibw)} kg) - no correction needed. Dose on actual weight.", details: [{'label':'Rule','value':"AdjBW applies when actual > IBW"}], formula: "AdjBW = IBW + 0.4 * (actual - IBW)", bands: null, notes: ["This result is informational - no correction was needed."]);
+      return CalcOutput(primary: {'label':'Dosing weight (actual, no adjustment)','value':r1(actual),'unit':'kg','severity':Severity.info}, secondary: [{'label':'IBW (Devine)','value':r1(ibw),'unit':'kg'},{'label':'Actual weight','value':r1(actual),'unit':'kg'}], interpretation: "Actual weight (${r1(actual)} kg) is at or below IBW (${r1(ibw)} kg) - no correction needed. Dose on actual weight.", details: [{'label':'Rule','value':"AdjBW applies when actual > IBW"}], formula: "AdjBW = IBW + 0.4 * (actual - IBW)", bands: null, notes: ["This result is informational - no correction was needed."]);
     }
     final adj = ibw + 0.4 * (actual - ibw);
     final pct = (actual / ibw) * 100;
@@ -214,10 +229,11 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     if(boolVal(i,'chf')) score+=1; if(boolVal(i,'htn')) score+=1; if(boolVal(i,'stroke')) score+=2; if(boolVal(i,'vasc')) score+=1; if(boolVal(i,'dm')) score+=1;
     final risk=[0.2,0.6,2.2,3.2,4.8,7.2,9.8,11.2,10.8,12.2][score>9?9:score];
     final oacThresh = female?3:2; Severity sev=Severity.normal; String rec;
-    if(score==0) rec="No anticoagulation recommended.";
+    final none = score==0 || (female && score==1); // female sex alone is not an indication
+    if(none) rec="No anticoagulation recommended${female?" (female sex alone does not count)":""}.";
     else if(score < oacThresh){ sev=Severity.borderline; rec="Consider oral anticoagulation after discussing bleeding risk."; }
     else { sev=Severity.moderate; rec="Oral anticoagulation recommended (DOAC preferred)."; }
-    return CalcOutput(primary: {'label':'CHA2DS2-VASc','value':score.toString(),'severity':sev}, secondary: [{'label':'Annual stroke risk','value':"${risk}% /year"},{'label':'Anticoagulation','value': score>=oacThresh?"Recommended": score==0?"Not indicated":"Consider"}], interpretation: "CHA2DS2-VASc $score annual stroke ~${risk}%. $rec", details: [{'label':'Age points','value':"$agePts"},{'label':'Sex point','value': female?"1 (female)":"0 (male)"}], formula: "Age + Sex + CHF + HTN + Stroke(x2) + Vascular + Diabetes -> 0-9", bands: null, notes: ["Assumes non-valvular AF."]);
+    return CalcOutput(primary: {'label':'CHA2DS2-VASc','value':score.toString(),'severity':sev}, secondary: [{'label':'Annual stroke risk','value':"${risk}% /year"},{'label':'Anticoagulation','value': score>=oacThresh?"Recommended": none?"Not indicated":"Consider"}], interpretation: "CHA2DS2-VASc $score annual stroke ~${risk}%. $rec", details: [{'label':'Age points','value':"$agePts"},{'label':'Sex point','value': female?"1 (female)":"0 (male)"}], formula: "Age + Sex + CHF + HTN + Stroke(x2) + Vascular + Diabetes -> 0-9", bands: null, notes: ["Assumes non-valvular AF."]);
   },
   'hasbled': (i){
     int s=0; List<String> hits=[]; final keys=['htn','renal','liver','stroke','bleeding','inr','elderly','drugs','alcohol']; final labels={'htn':'Hypertension','renal':'Renal','liver':'Liver','stroke':'Stroke','bleeding':'Bleeding','inr':'Labile INR','elderly':'Age >65','drugs':'Antiplatelet/NSAID','alcohol':'Alcohol'};
@@ -244,14 +260,14 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   },
   'framingham': (i){
     final female=strVal(i,'sex')=='f'; final age=numVal(i,'age'); final tc=numVal(i,'tc'); final hdl=numVal(i,'hdl'); final sbp=numVal(i,'sbp'); final bpTx=boolVal(i,'bpTx'); final smoker=boolVal(i,'smoker'); final dm=boolVal(i,'dm');
-    // Simplified Framingham general CVD risk using PCE approximation - use similar coefficients but without race
-    final c=pceCoefs[ female?"wf":"wm"]!;
-    // Adjust mean for Framingham broader endpoint: add ~30% relative increase approximation
-    final riskRaw=pceRisk(c, age, tc, hdl, sbp, bpTx, smoker, dm);
-    final risk = (riskRaw*1.3).clamp(0,100);
-    final bands=[band("Low","< 10%",risk<10,Severity.normal), band("Moderate","10 - 20%",risk>=10&&risk<20,Severity.moderate), band("High","> 20%",risk>=20,Severity.severe)];
+    // D'Agostino 2008, general CVD, lipid model.
+    final sum = female
+      ? 2.32888*math.log(age) + 1.20904*math.log(tc) - 0.70833*math.log(hdl) + (bpTx?2.82263:2.76157)*math.log(sbp) + (smoker?0.52873:0) + (dm?0.69154:0)
+      : 3.06117*math.log(age) + 1.12370*math.log(tc) - 0.93263*math.log(hdl) + (bpTx?1.99881:1.93303)*math.log(sbp) + (smoker?0.65451:0) + (dm?0.57367:0);
+    final risk = 100*(1 - math.pow(female?0.95012:0.88936, math.exp(sum - (female?26.1931:23.9802))).toDouble());
+    final bands=[band("Low","< 10%",risk<10,Severity.normal), band("Moderate","10 - 20%",risk>=10&&risk<20,Severity.moderate), band("High",">= 20%",risk>=20,Severity.severe)];
     final sev = risk<10?Severity.normal: risk<20?Severity.moderate:Severity.severe;
-    return CalcOutput(primary: {'label':'10-year CVD risk','value':r1(risk),'unit':'%','severity':sev}, secondary: [], interpretation: "Framingham general CVD risk ~${r1(risk)}% (MI, stroke, HF, PAD, angina). PCE-based approximation.", details: [], formula: "D'Agostino 2008 general CVD profile (approximated via PCE)", bands: bands, notes: ["Broader endpoint than ASCVD PCE."]);
+    return CalcOutput(primary: {'label':'10-year CVD risk','value':r1(risk),'unit':'%','severity':sev}, secondary: [], interpretation: "Framingham general CVD risk ${r1(risk)}% over 10 years (coronary disease, stroke, heart failure, peripheral arterial disease).", details: [], formula: "D'Agostino 2008 general CVD profile (lipid model)", bands: bands, notes: ["Broader endpoint than ASCVD PCE, so the figure is higher.", "Derived in ages 30-74 without prior CVD."]);
   },
   'killip': (i){
     final cls=strVal(i,'class');
@@ -299,13 +315,11 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   'agap': (i){
     final na=numVal(i,'na'); final cl=numVal(i,'cl'); final hco3=numVal(i,'hco3'); final alb=optNum(i,'albumin');
     final ag = na - (cl + hco3);
-    double agCorr = ag;
-    if(alb!=null) agCorr = ag + 0.25 * (4.0 - alb) * 10; // Actually 2.5 * (4 - alb)
-    // correct formula: AGcorr = AG + 2.5*(4 - albumin)
-    agCorr = alb!=null ? ag + 2.5*(4 - alb) : ag;
-    final sev = agCorr>12?Severity.moderate:Severity.normal;
-    final bands=[band("Normal","3-11",ag>=3&&ag<=11,Severity.normal), band("High",">11",ag>11,Severity.moderate)];
-    return CalcOutput(primary: {'label':'Anion Gap','value':r1(ag),'unit':'mEq/L','severity':ag>12?Severity.moderate:Severity.normal}, secondary: alb!=null? [{'label':'Albumin-corrected AG','value':r1(agCorr),'unit':'mEq/L'}] : [], interpretation: "Anion gap ${r1(ag)}${alb!=null?" (corrected ${r1(agCorr)})":""} - high gap suggests MUDPILES acids.", details: [], formula: "AG = Na - (Cl + HCO3); AGcorr = AG + 2.5*(4 - albumin)", bands: bands, notes: ["Albumin correction important in hypoalbuminaemia."]);
+    final agCorr = alb!=null ? ag + 2.5*(4 - alb) : ag;
+    final high = agCorr>12;
+    final sev = high?Severity.moderate: agCorr<3?Severity.borderline:Severity.normal;
+    final bands=[band("Low - recheck sample","< 3",agCorr<3,Severity.borderline), band("Normal","3-12",agCorr>=3&&!high,Severity.normal), band("High","> 12",high,Severity.moderate)];
+    return CalcOutput(primary: {'label':alb!=null?'Anion Gap (albumin-corrected)':'Anion Gap','value':r1(agCorr),'unit':'mEq/L','severity':sev}, secondary: alb!=null? [{'label':'Uncorrected AG','value':r1(ag),'unit':'mEq/L'}] : [], interpretation: "Anion gap ${r1(ag)}${alb!=null?", corrected for albumin ${r1(agCorr)}":""} - ${high?"raised: consider lactate, ketoacidosis, renal failure and toxins (methanol, ethylene glycol, salicylate)": agCorr<3?"low: consider laboratory error, low albumin, paraprotein, lithium or bromide":"normal"}.", details: [], formula: "AG = Na - (Cl + HCO3); AGcorr = AG + 2.5*(4 - albumin)", bands: bands, notes: [if(alb==null) "Enter albumin: a low albumin can hide a raised gap.", "Reference range varies by laboratory."]);
   },
   'winters': (i){
     final hco3=numVal(i,'hco3'); final pco2=numVal(i,'pco2');
@@ -317,14 +331,18 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   },
   'deltaratio': (i){
     final na=numVal(i,'na'); final cl=numVal(i,'cl'); final hco3=numVal(i,'hco3');
-    final ag = na - (cl + hco3); final deltaAG = ag - 12; final deltaHCO3 = 24 - hco3; final ratio = deltaHCO3==0? 0 : deltaAG / deltaHCO3;
-    String interp; Severity sev=Severity.info;
-    if(ratio <0.4){ interp="Delta ratio ${r2(ratio)}: combined high AG + normal AG acidosis."; sev=Severity.moderate; }
-    else if(ratio <0.8){ interp="Delta ratio ${r2(ratio)}: combined high AG + normal AG acidosis (borderline)."; sev=Severity.moderate; }
-    else if(ratio <=2.0){ interp="Delta ratio ${r2(ratio)}: pure high AG acidosis."; sev=Severity.normal; }
-    else { interp="Delta ratio ${r2(ratio)}: combined high AG acidosis + metabolic alkalosis."; sev=Severity.moderate; }
-    final bands=[band("<0.4 combined HAG + NAG","<0.4",ratio<0.4,Severity.moderate), band("0.4-0.8 mixed","0.4-0.8",ratio>=0.4&&ratio<0.8,Severity.moderate), band("0.8-2.0 pure HAG","0.8-2.0",ratio>=0.8&&ratio<=2.0,Severity.normal), band(">2.0 HAG + metabolic alkalosis",">2.0",ratio>2.0,Severity.moderate)];
-    return CalcOutput(primary: {'label':'Delta ratio','value':r2(ratio),'severity':sev}, secondary: [{'label':'AG','value':r1(ag)},{'label':'Delta AG','value':r1(deltaAG)},{'label':'Delta HCO3','value':r1(deltaHCO3)}], interpretation: interp, details: [], formula: "Delta ratio = (AG-12)/(24-HCO3)", bands: bands, notes: ["Unmasks mixed metabolic acidoses."]);
+    final ag = na - (cl + hco3); final deltaAG = ag - 12; final deltaHCO3 = 24 - hco3;
+    final sec=[{'label':'AG','value':r1(ag)},{'label':'Delta AG','value':r1(deltaAG)},{'label':'Delta HCO3','value':r1(deltaHCO3)}];
+    if(deltaAG<=0) return CalcOutput(primary: {'label':'Delta ratio','value':'Not applicable','severity':Severity.info}, secondary: sec, interpretation: "Anion gap ${r1(ag)} is not raised, so the delta ratio does not apply.${hco3<22?" A low bicarbonate with a normal gap points to normal anion gap acidosis.":""}", details: [], formula: "Delta ratio = (AG-12)/(24-HCO3)", bands: null, notes: ["Only valid with a raised anion gap; correct for albumin first."]);
+    if(deltaHCO3<=0) return CalcOutput(primary: {'label':'Delta ratio','value':'Not calculable','severity':Severity.moderate}, secondary: sec, interpretation: "Anion gap ${r1(ag)} is raised but bicarbonate is not low (${r1(hco3)}): suggests high AG acidosis with metabolic alkalosis, or compensated chronic respiratory acidosis.", details: [], formula: "Delta ratio = (AG-12)/(24-HCO3)", bands: null, notes: ["Ratio is undefined when bicarbonate is 24 or above."]);
+    final ratio = deltaAG / deltaHCO3;
+    String interp; Severity sev;
+    if(ratio <0.4){ interp="Delta ratio ${r2(ratio)}: mainly normal AG acidosis."; sev=Severity.moderate; }
+    else if(ratio <0.8){ interp="Delta ratio ${r2(ratio)}: combined high AG + normal AG acidosis."; sev=Severity.moderate; }
+    else if(ratio <=2.0){ interp="Delta ratio ${r2(ratio)}: pure high AG acidosis."; sev=Severity.mild; }
+    else { interp="Delta ratio ${r2(ratio)}: high AG acidosis + metabolic alkalosis (or prior chronic respiratory acidosis)."; sev=Severity.moderate; }
+    final bands=[band("<0.4 normal AG acidosis","<0.4",ratio<0.4,Severity.moderate), band("0.4-0.8 mixed","0.4-0.8",ratio>=0.4&&ratio<0.8,Severity.moderate), band("0.8-2.0 pure HAG","0.8-2.0",ratio>=0.8&&ratio<=2.0,Severity.mild), band(">2.0 HAG + metabolic alkalosis",">2.0",ratio>2.0,Severity.moderate)];
+    return CalcOutput(primary: {'label':'Delta ratio','value':r2(ratio),'severity':sev}, secondary: sec, interpretation: interp, details: [], formula: "Delta ratio = (AG-12)/(24-HCO3)", bands: bands, notes: ["Unmasks mixed metabolic acidoses."]);
   },
   'osmolality': (i){
     final na=numVal(i,'na'); final glu=numVal(i,'glucose'); final gluUnit=strVal(i,'gluUnit'); final bun=numVal(i,'bun'); final bunUnit=strVal(i,'bunUnit'); final measured=optNum(i,'measuredOsm');
@@ -389,12 +407,16 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   'meldna': (i){
     double bili=numVal(i,'bili'); double inr=numVal(i,'inr'); double cr=numVal(i,'cr'); final na=numVal(i,'na'); final dialysis=boolVal(i,'dialysis');
     if(dialysis) cr=4.0;
-    cr=cr.clamp(1,4); bili=bili.clamp(1,100); inr=inr.clamp(1,10); double naClamp=na.clamp(125,137);
-    final meld = (0.957*math.log(cr) + 0.378*math.log(bili) + 1.12*math.log(inr) + 0.643)*10;
-    final meldNa = meld + 1.32*(137 - naClamp) - 0.033*meld*(137 - naClamp);
-    final score = meldNa.round();
+    cr=clamp(cr,1,4); bili=math.max(bili,1); inr=math.max(inr,1); final naC=clamp(na,125,137);
+    final raw = (0.957*math.log(cr) + 0.378*math.log(bili) + 1.12*math.log(inr) + 0.643)*10;
+    final meld = (raw*10).round()/10;
+    // OPTN 2016: sodium only applies above MELD 11; score is capped at 40.
+    final adj = meld>11 ? meld + 1.32*(137-naC) - 0.033*meld*(137-naC) : meld;
+    final score = math.min(adj.round(), 40);
+    final mort = score>=40?"~71 %": score>=30?"~53 %": score>=20?"~20 %": score>=10?"~6 %":"~2 %";
     final sev = score<10?Severity.normal: score<20?Severity.moderate:Severity.severe;
-    return CalcOutput(primary: {'label':'MELD-Na','value':score.toString(),'severity':sev}, secondary: [{'label':'MELD','value':meld.round().toString()}], interpretation: "MELD-Na $score - 3-month mortality ~${(score/3).round()}%.", details: [{'label':'Bili','value':"${r1(bili)}"},{'label':'INR','value':"${r1(inr)}"},{'label':'Cr','value':"${r1(cr)}"},{'label':'Na','value':"${r1(na)}"}], formula: "MELD + 1.32*(137-Na) -0.033*MELD*(137-Na)", bands: null, notes: ["Transplant priority."]);
+    final bands=[band("< 10 (~2 %)","6-9",score<10,Severity.normal),band("10-19 (~6 %)","10-19",score>=10&&score<20,Severity.moderate),band("20-29 (~20 %)","20-29",score>=20&&score<30,Severity.severe),band("30-39 (~53 %)","30-39",score>=30&&score<40,Severity.severe),band("40 (~71 %)",">= 40",score>=40,Severity.severe)];
+    return CalcOutput(primary: {'label':'MELD-Na','value':score.toString(),'severity':sev}, secondary: [{'label':'MELD','value':math.min(meld.round(),40).toString()},{'label':'3-month mortality','value':mort}], interpretation: "MELD-Na $score - 3-month mortality $mort (hospitalised patients, Wiesner 2003).", details: [{'label':'Bili','value':r1(bili)},{'label':'INR','value':r2(inr)},{'label':'Cr used','value':r1(cr)},{'label':'Na used','value':r1(naC)}], formula: "MELD + 1.32*(137-Na) - 0.033*MELD*(137-Na), if MELD > 11; max 40", bands: bands, notes: ["MELD 3.0 has replaced MELD-Na for US transplant allocation since 2023.", "Mortality figures derive from the original MELD bands."]);
   },
   'alvarado': (i){
     int s=0; if(boolVal(i,'migration')) s+=1; if(boolVal(i,'anorexia')) s+=1; if(boolVal(i,'nausea')) s+=1; if(boolVal(i,'tenderness')) s+=2; if(boolVal(i,'rebound')) s+=1; if(boolVal(i,'fever')) s+=1; if(boolVal(i,'leuko')) s+=2; if(boolVal(i,'shift')) s+=1;
@@ -410,18 +432,22 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   },
   'news2': (i){
     final rr=numVal(i,'rr'); final spo2=numVal(i,'spo2'); final o2=strVal(i,'o2'); final temp=numVal(i,'temp'); final sbp=numVal(i,'sbp'); final hr=numVal(i,'hr'); final cons=strVal(i,'cons');
-    int score=0;
-    if(rr<=8) score+=3; else if(rr<=11) score+=1; else if(rr>=25) score+=3; else if(rr>=21) score+=2;
-    if(spo2<=91) score+=3; else if(spo2<=93) score+=2; else if(spo2<=95) score+=1;
-    if(o2=='yes') score+=2;
-    if(temp<=35) score+=3; else if(temp<=36) score+=1; else if(temp>=39.1) score+=1;
-    if(sbp<=90) score+=3; else if(sbp<=100) score+=2; else if(sbp<=110) score+=1; else if(sbp>=220) score+=3;
-    if(hr<=40) score+=3; else if(hr<=50) score+=1; else if(hr>=131) score+=3; else if(hr>=111) score+=2; else if(hr>=91) score+=1;
-    if(cons=='V'||cons=='P'||cons=='U') score+=3; if(cons=='C') score+=3;
-    Severity sev= score<=4?Severity.normal: score<=6?Severity.moderate:Severity.severe;
-    String action= score<=4?"Routine monitoring": score<=6?"Urgent review": "Emergency critical care";
-    final bands=[band("Low","0-4",score<=4,Severity.normal), band("Medium","5-6",score>=5&&score<=6,Severity.moderate), band("High",">=7",score>=7,Severity.severe)];
-    return CalcOutput(primary: {'label':'NEWS2','value':score.toString(),'severity':sev}, secondary: [{'label':'Action','value':action}], interpretation: "NEWS2 $score $action.", details: [], formula: "RR+SpO2+O2+Temp+SBP+HR+Consciousness", bands: bands, notes: ["RCP track-and-trigger."]);
+    final parts = <String,int>{
+      'Respiratory rate': rr<=8?3: rr<=11?1: rr>=25?3: rr>=21?2:0,
+      'SpO2': spo2<=91?3: spo2<=93?2: spo2<=95?1:0,
+      'Oxygen': o2=='yes'?2:0,
+      'Temperature': temp<=35?3: temp<=36?1: temp>=39.1?2: temp>=38.1?1:0,
+      'Systolic BP': sbp<=90?3: sbp<=100?2: sbp<=110?1: sbp>=220?3:0,
+      'Heart rate': hr<=40?3: hr<=50?1: hr>=131?3: hr>=111?2: hr>=91?1:0,
+      'Consciousness': cons=='A'?0:3,
+    };
+    final score = parts.values.fold<int>(0,(a,b)=>a+b);
+    final single = parts.entries.where((e)=>e.value==3).map((e)=>e.key).toList();
+    final red = score<=4 && single.isNotEmpty;
+    final sev= score>=7?Severity.severe: (score>=5||red)?Severity.moderate:Severity.normal;
+    final action= score>=7?"Emergency assessment by a critical-care competent team; continuous monitoring": score>=5?"Urgent review by a clinician; observations at least hourly": red?"Urgent ward-based review: ${single.join(', ')} scores 3 alone; observations at least hourly": score==0?"Routine monitoring, at least 12-hourly":"Nurse assessment; observations at least 4-6 hourly";
+    final bands=[band("Low","0-4",score<=4&&!red,Severity.normal), band("Low-medium: any single 3","3 in one parameter",red,Severity.moderate), band("Medium","5-6",score>=5&&score<=6,Severity.moderate), band("High",">=7",score>=7,Severity.severe)];
+    return CalcOutput(primary: {'label':'NEWS2','value':score.toString(),'severity':sev}, secondary: [{'label':'Action','value':action}], interpretation: "NEWS2 $score. $action.", details: parts.entries.map((e)=>{'label':e.key,'value':"${e.value}"}).toList(), formula: "RR+SpO2+O2+Temp+SBP+HR+Consciousness", bands: bands, notes: ["Uses SpO2 Scale 1. Do not use for confirmed hypercapnic respiratory failure (target 88-92%), which needs Scale 2.", "Consider sepsis if the score is 5 or more with suspected infection."]);
   },
   'qsofa': (i){
     int s=0; if(numVal(i,'rr')>=22) s+=1; if(numVal(i,'sbp')<=100) s+=1; if(boolVal(i,'altered')) s+=1;
@@ -430,21 +456,22 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label':'qSOFA','value':s.toString(),'severity':sev}, secondary: [{'label':'Sepsis risk','value': s>=2?"High":"Low"}], interpretation: "qSOFA $s ${s>=2?"positive - high sepsis risk":"negative"} .", details: [], formula: "RR>=22 + SBP<=100 + altered mentation", bands: bands, notes: ["Sepsis-3 screen."]);
   },
   'sofa': (i){
-    final pfr=numVal(i,'pfr'); final plt=numVal(i,'plt'); final bili=numVal(i,'bili'); final creat=numVal(i,'creat'); final gcs=numVal(i,'gcs')?.round() ?? 15; final mv=strVal(i,'mv'); final cardio=strVal(i,'cardio');
-    int score=0;
-    if(pfr<100) score+=4; else if(pfr<200) score+=3; else if(pfr<300) score+=2; else if(pfr<400) score+=1;
-    if(plt<20) score+=4; else if(plt<50) score+=3; else if(plt<100) score+=2; else if(plt<150) score+=1;
-    if(bili>=12) score+=4; else if(bili>=6) score+=3; else if(bili>=2) score+=2; else if(bili>=1.2) score+=1;
-    if(cardio=='high') score+=4; else if(cardio=='moderate') score+=3; else if(cardio=='low') score+=2; else if(cardio=='1') score+=1;
-    if(gcs<6) score+=4; else if(gcs<10) score+=3; else if(gcs<13) score+=2; else if(gcs<15) score+=1;
-    if(creat>=5) score+=4; else if(creat>=3.5) score+=3; else if(creat>=2) score+=2; else if(creat>=1.2) score+=1;
+    final pfr=numVal(i,'pfr'); final plt=numVal(i,'plt'); final bili=numVal(i,'bili'); final creat=numVal(i,'creat'); final gcs=numVal(i,'gcs').round(); final mv=boolVal(i,'mv');
+    // Respiratory scores of 3 and 4 require respiratory support.
+    final resp = pfr<100 ? (mv?4:2) : pfr<200 ? (mv?3:2) : pfr<300 ? 2 : pfr<400 ? 1 : 0;
+    final coag = plt<20?4: plt<50?3: plt<100?2: plt<150?1:0;
+    final liver = bili>=12?4: bili>=6?3: bili>=2?2: bili>=1.2?1:0;
+    final cardio = int.parse(strVal(i,'cardio'));
+    final cns = gcs<6?4: gcs<10?3: gcs<13?2: gcs<15?1:0;
+    final renal = creat>=5?4: creat>=3.5?3: creat>=2?2: creat>=1.2?1:0;
+    final score = resp+coag+liver+cardio+cns+renal;
     final sev= score>=7?Severity.severe: score>=3?Severity.moderate:Severity.normal;
-    return CalcOutput(primary: {'label':'SOFA','value':score.toString(),'severity':sev}, secondary: [], interpretation: "SOFA $score - organ failure severity. DeltaSOFA tracks.", details: [], formula: "PaO2/FiO2 + PLT + Bili + Cardio + GCS + Creatinine", bands: [band("Low","0-2",score<=2,Severity.normal),band("Moderate","3-6",score>=3&&score<=6,Severity.moderate),band("High",">=7",score>=7,Severity.severe)], notes: ["Sequential Organ Failure."]);
+    return CalcOutput(primary: {'label':'SOFA','value':score.toString(),'severity':sev}, secondary: [], interpretation: "SOFA $score/24 - organ failure severity. A rise of 2 or more from baseline with suspected infection meets the Sepsis-3 definition.", details: [{'label':'Respiratory','value':"$resp"},{'label':'Coagulation','value':"$coag"},{'label':'Liver','value':"$liver"},{'label':'Cardiovascular','value':"$cardio"},{'label':'CNS','value':"$cns"},{'label':'Renal','value':"$renal"}], formula: "PaO2/FiO2 + PLT + Bili + Cardio + GCS + Creatinine (0-4 each)", bands: [band("Low","0-2",score<=2,Severity.normal),band("Moderate","3-6",score>=3&&score<=6,Severity.moderate),band("High",">=7",score>=7,Severity.severe)], notes: ["Respiratory scores of 3-4 need ventilatory support.", "Renal score uses creatinine only - score 3 if urine output is < 500 mL/day and 4 if < 200 mL/day."]);
   },
   'sirs': (i){
-    int s=0; final temp=numVal(i,'temp'); if(temp>38 || temp<36) s+=1; final hr=numVal(i,'hr'); if(hr>90) s+=1; final rr=numVal(i,'rr'); final paco2=optNum(i,'paco2'); if(rr>20 || (paco2!=null && paco2<32)) s+=1; final wbc=numVal(i,'wbc'); final bandsPct=optNum(i,'bandForms'); if(wbc>12 || wbc<4 || (bandsPct!=null && bandsPct>10)) s+=1;
+    int s=0; final temp=numVal(i,'temp'); if(temp>38 || temp<36) s+=1; final hr=numVal(i,'hr'); if(hr>90) s+=1; final rr=numVal(i,'rr'); final paco2=optNum(i,'paco2'); if(rr>20 || (paco2!=null && paco2<32)) s+=1; final wbc=optNum(i,'wbc'); if((wbc!=null && (wbc>12 || wbc<4)) || boolVal(i,'bandForms')) s+=1;
     final sev = s>=2?Severity.moderate:Severity.normal;
-    return CalcOutput(primary: {'label':'SIRS','value':s.toString(),'severity':sev}, secondary: [{'label':'SIRS positive','value': s>=2?"Yes":"No"}], interpretation: "SIRS $s ${s>=2?"meets SIRS criteria":"does not meet"} .", details: [], formula: "Temp + HR + RR/PaCO2 + WBC", bands: [band("Negative","0-1",s<2,Severity.normal), band("Positive",">=2",s>=2,Severity.severe)], notes: ["Non-specific, sepsis screening."]);
+    return CalcOutput(primary: {'label':'SIRS','value':s.toString(),'severity':sev}, secondary: [{'label':'SIRS positive','value': s>=2?"Yes":"No"}], interpretation: "SIRS $s ${s>=2?"meets SIRS criteria":"does not meet"}.${wbc==null?" White cell count not entered, so that criterion may be missed.":""}", details: [], formula: "Temp + HR + RR/PaCO2 + WBC", bands: [band("Negative","0-1",s<2,Severity.normal), band("Positive",">=2",s>=2,Severity.severe)], notes: ["Non-specific, sepsis screening."]);
   },
   'shockindex': (i){
     final hr=numVal(i,'hr'); final sbp=numVal(i,'sbp'); final si = hr/sbp;
@@ -453,7 +480,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label':'Shock index','value':r2(si),'severity':sev}, secondary: [], interpretation: "Shock index ${r2(si)} ${si>=0.9?"elevated - occult shock?":"normal"}.", details: [], formula: "SI = HR / SBP", bands: bands, notes: ["Early hemorrhage/ sepsis marker."]);
   },
   'rts': (i){
-    final gcs=numVal(i,'gcs')?.round() ?? 15; final sbp=numVal(i,'sbp'); final rr=numVal(i,'rr');
+    final gcs=numVal(i,'gcs').round(); final sbp=numVal(i,'sbp'); final rr=numVal(i,'rr');
     int gcsCode = gcs>=13?4: gcs>=9?3: gcs>=6?2: gcs>=4?1:0;
     int sbpCode = sbp>89?4: sbp>75?3: sbp>49?2: sbp>0?1:0;
     int rrCode = rr>=10&&rr<=29?4: rr>29?3: rr>=6?2: rr>=1?1:0;
@@ -462,36 +489,37 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label':'RTS','value':r2(rts),'severity':sev}, secondary: [{'label':'GCS code','value':gcsCode.toString()},{'label':'SBP code','value':sbpCode.toString()},{'label':'RR code','value':rrCode.toString()}], interpretation: "RTS ${r2(rts)} (0-7.8408) - trauma survival predictor.", details: [], formula: "0.9368*GCS +0.7326*SBP +0.2908*RR", bands: [band("Severe","<4",rts<4,Severity.severe),band("Moderate","4-6",rts>=4&&rts<6,Severity.moderate),band("Mild",">6",rts>=6,Severity.normal)], notes: ["TRISS uses RTS."]);
   },
   'parkland': (i){
-    final w=numVal(i,'weight'); final tbsa=numVal(i,'tbsa'); final hrs=numVal(i,'hoursSince');
-    final total = 4 * w * tbsa;
-    final half = total/2;
-    return CalcOutput(primary: {'label':'Parkland 24h fluid','value':total.round().toString(),'unit':'mL','severity':Severity.info}, secondary: [{'label':'First 8h (1/2)','value':half.round().toString(),'unit':'mL'},{'label':'Next 16h (1/2)','value':half.round().toString(),'unit':'mL'},{'label':'Rate first 8h','value':(half/8).round().toString(),'unit':'mL/hr'}], interpretation: "Parkland ${total.round()} mL LR/24h for ${r1(w)}kg * ${r1(tbsa)}% TBSA. Half in first 8h from burn.", details: [], formula: "4 mL * weight(kg) * TBSA%", bands: null, notes: ["Adjust to urine output 0.5-1 mL/kg/hr."]);
+    final w=numVal(i,'weight'); final tbsa=numVal(i,'tbsa'); final hrs=optNum(i,'hoursSince') ?? 0;
+    final total = 4 * w * tbsa; final half = total/2; final left = 8 - hrs;
+    final late = left <= 0;
+    return CalcOutput(primary: {'label':'Parkland 24h fluid','value':total.round().toString(),'unit':'mL','severity':Severity.info}, secondary: [{'label':'First 8 h after burn (1/2)','value':half.round().toString(),'unit':'mL'}, late ? {'label':'Rate now','value':"8 h window over - specialist advice"} : {'label':"Rate for the next ${r1(left)} h",'value':(half/left).round().toString(),'unit':'mL/hr'}, {'label':'Next 16 h (1/2)','value':half.round().toString(),'unit':'mL'}, {'label':'Rate for those 16 h','value':(half/16).round().toString(),'unit':'mL/hr'}], interpretation: "Parkland ${total.round()} mL LR/24h for ${r1(w)}kg * ${r1(tbsa)}% TBSA. ${late ? "The first 8 hours have passed; base catch-up fluid on urine output and specialist advice." : "Half is due by 8 h after the burn: ${(half/left).round()} mL/hr over the remaining ${r1(left)} h, if no fluid has been given yet."}", details: [], formula: "4 mL * weight(kg) * TBSA%; first-half rate = half / (8 - hours since burn)", bands: null, notes: ["Subtract fluid already given since the burn before setting the rate.", if (hrs >= 6 && !late) "Late presentation gives a very high catch-up rate - discuss with a burns centre before using it.", "Adjust to urine output (0.5 mL/kg/hr adult, 1 mL/kg/hr child).", "Count partial- and full-thickness burns only."]);
   },
   'tbsanines': (i){
-    final pt=strVal(i,'patient');
-    final head=checkboxVal(i,'head', 9); final armR=checkboxVal(i,'armR', 9); final armL=checkboxVal(i,'armL', 9);
+    final isChild=strVal(i,'patient')=='child';
+    final headPct=isChild?18.0:9.0; final legPct=isChild?13.5:18.0;
+    final head=checkboxVal(i,'head', headPct); final armR=checkboxVal(i,'armR', 9); final armL=checkboxVal(i,'armL', 9);
     final ant=checkboxVal(i,'antTrunk', 18); final post=checkboxVal(i,'postTrunk', 18);
-    final legR=checkboxVal(i,'legR', 18); final legL=checkboxVal(i,'legL', 18);
+    final legR=checkboxVal(i,'legR', legPct); final legL=checkboxVal(i,'legL', legPct);
     final per=checkboxVal(i,'perineum', 1);
     final total = head+armR+armL+ant+post+legR+legL+per;
-    final isChild = pt=='child';
     final bands = burnBands(isChild, total);
     final sev = bands.firstWhere((b)=>b.active, orElse:()=>bands[0]).severity;
-    return CalcOutput(primary: {'label':'TBSA (Rule of Nines)','value':r1(total),'unit':'%','severity':sev}, secondary: [{'label':'Total','value':"${r1(total)}%"}], interpretation: "TBSA ~${r1(total)}% by Rule of Nines.", details: [{'label':'Head','value':"${r1(head)}%"},{'label':'Anterior trunk','value':"${r1(ant)}%"}], formula: "Head 9% + each arm 9% + anterior 18% + posterior 18% + each leg 18% + perineum 1%", bands: bands, notes: ["Lund-Browder more accurate in children."]);
+    return CalcOutput(primary: {'label':'TBSA (Rule of Nines)','value':r1(total),'unit':'%','severity':sev}, secondary: [{'label':'Head & neck','value':"${r1(headPct)}% if burned"},{'label':'Each leg','value':"${r1(legPct)}% if burned"}], interpretation: "TBSA ~${r1(total)}% by Rule of Nines (${isChild?"infant / young child":"adult"} proportions).", details: [{'label':'Head','value':"${r1(head)}%"},{'label':'Anterior trunk','value':"${r1(ant)}%"}], formula: isChild ? "Head 18% + each arm 9% + anterior 18% + posterior 18% + each leg 13.5% + perineum 1%" : "Head 9% + each arm 9% + anterior 18% + posterior 18% + each leg 18% + perineum 1%", bands: bands, notes: ["Child setting uses infant proportions; between about 1 and 10 years use Lund-Browder instead.", "Exclude simple erythema."]);
   },
   'lundbrowder': (i){
-    final age=numVal(i,'age');
-    final head=checkboxVal(i,'head', 9); final neck=checkboxVal(i,'neck', 2);
+    final age=numVal(i,'age'); final c=lbCoeffs(age);
+    // Chart constants are for one side (front or back) of half the head, one thigh, one lower leg.
+    final headPct=2*c['a']!; final legPct=2*c['b']!+2*c['c']!+3.5;
+    final head=checkboxVal(i,'head', headPct); final neck=checkboxVal(i,'neck', 2);
     final ant=checkboxVal(i,'antTrunk', 13); final post=checkboxVal(i,'postTrunk', 13);
-    final armR=checkboxVal(i,'armR', 4); final armL=checkboxVal(i,'armL', 4);
-    final legR=checkboxVal(i,'legR', 14); final legL=checkboxVal(i,'legL', 14);
+    final armR=checkboxVal(i,'armR', 9.5); final armL=checkboxVal(i,'armL', 9.5);
+    final legR=checkboxVal(i,'legR', legPct); final legL=checkboxVal(i,'legL', legPct);
     final butt=checkboxVal(i,'buttocks', 5); final per=checkboxVal(i,'perineum', 1);
-    final coeffs=lbCoeffs(age);
     final total = head+neck+ant+post+armR+armL+legR+legL+butt+per;
     final isChild = age<16;
     final bands = burnBands(isChild, total);
     final sev = bands.firstWhere((b)=>b.active, orElse:()=>bands[0]).severity;
-    return CalcOutput(primary: {'label':'TBSA (Lund-Browder)','value':r1(total),'unit':'%','severity':sev}, secondary: [{'label':'Age','value':"${r1(age)} y"},{'label':'Total','value':"${r1(total)}%"}], interpretation: "Lund-Browder TBSA ~${r1(total)}% age-adjusted (A=${r1(coeffs['a']!)}%).", details: [], formula: "Age-adjusted Lund-Browder chart", bands: bands, notes: ["More accurate than Rule of Nines in children."]);
+    return CalcOutput(primary: {'label':'TBSA (Lund-Browder)','value':r1(total),'unit':'%','severity':sev}, secondary: [{'label':'Head at this age','value':"${r1(headPct)}%"},{'label':'Each leg at this age','value':"${r1(legPct)}%"}], interpretation: "Lund-Browder TBSA ~${r1(total)}% at age ${r1(age)} y (whole head ${r1(headPct)}%, whole leg ${r1(legPct)}%).", details: [], formula: "Head 2A + neck 2 + trunk 26 + arms 9.5 each + buttocks 5 + genitalia 1 + legs (2B + 2C + 3.5) each", bands: bands, notes: ["More accurate than Rule of Nines in children.", "Each box counts the whole region; for a partly burned region, estimate the fraction separately.", "Exclude simple erythema."]);
   },
   'drip': (i){
     final vol=numVal(i,'volume'); final hrs=numVal(i,'hours'); final df=numVal(i,'dropFactor');
@@ -501,18 +529,10 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label':'Drip rate','value':dropsPerMin.round().toString(),'unit':'gtt/min','severity':Severity.info}, secondary: [{'label':'mL/hr','value':r1(mlPerHr),'unit':'mL/hr'},{'label':'Drop factor','value':"${r1(df)} gtt/mL"}], interpretation: "${vol.round()} mL / ${r1(hrs)} hr at ${r1(df)} gtt/mL = ${dropsPerMin.round()} gtt/min (${r1(mlPerHr)} mL/hr).", details: [], formula: "gtt/min = (volume * drop factor)/(hours*60)", bands: null, notes: ["Macrodrip 10/15/20, micro 60."]);
   },
   'pedsweight': (i){
-    double w; String method;
-    final years=optNum(i,'years'); final months=optNum(i,'months');
-    double ageY = (years??0) + (months??0)/12;
-    if(ageY<1){
-      final m = (months??0); w = (m+9)/2; method="For <1y: (months+9)/2";
-    } else if(ageY<=12){
-      w = 2*ageY + 8; method="APLS: 2*age+8 (1-12y)";
-    } else {
-      w = 3*ageY + 7; // alternative for >12
-      method=">12y: 3*age+7 approx";
-    }
-    return CalcOutput(primary: {'label':'Estimated weight','value':r1(w),'unit':'kg','severity':Severity.info}, secondary: [{'label':'Method','value':method},{'label':'Age','value':"${r1(ageY)} y"}], interpretation: "Estimated weight ~${r1(w)} kg for ${r1(ageY)} y via $method.", details: [], formula: "APLS: <1y (m+9)/2, 1-12y 2*age+8", bands: null, notes: ["Weigh child when possible."]);
+    final years=numVal(i,'years'); final months=optNum(i,'months') ?? 0;
+    final ageM=(years*12+months).round(); final w=apls(ageM);
+    final method = ageM<12?"<1 y: 0.5 * months + 4": ageM<72?"1-5 y: 2 * age + 8": ageM<=155?"6-12 y: 3 * age + 7":">12 y: 3 * age + 7 (extrapolated, unreliable)";
+    return CalcOutput(primary: {'label':'Estimated weight','value':r1(w),'unit':'kg','severity':ageM>155?Severity.borderline:Severity.info}, secondary: [{'label':'Method','value':method},{'label':'Age','value':"${r1(ageM/12)} y"}], interpretation: "Estimated weight ~${r1(w)} kg for ${r1(ageM/12)} y (APLS, $method).", details: [], formula: "APLS: <1y 0.5m+4; 1-5y 2*age+8; 6-12y 3*age+7", bands: null, notes: ["Weigh the child whenever possible.", if(ageM>155) "APLS formulae stop at 12 years; measure or use a growth chart."]);
   },
   'apgar': (i){
     final app=int.parse(strVal(i,'appearance')); final pulse=int.parse(strVal(i,'pulse')); final grim=int.parse(strVal(i,'grimace')); final act=int.parse(strVal(i,'activity')); final resp=int.parse(strVal(i,'respiration'));
@@ -522,11 +542,8 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label':'APGAR','value':score.toString(),'severity':sev}, secondary: [], interpretation: "APGAR $score ${score>=7?"normal": score>=4?"moderately depressed":"severely depressed"}.", details: [{'label':'Appearance','value':"$app"},{'label':'Pulse','value':"$pulse"},{'label':'Grimace','value':"$grim"},{'label':'Activity','value':"$act"},{'label':'Respiration','value':"$resp"}], formula: "Appearance + Pulse + Grimace + Activity + Respiration (0-2 each)", bands: bands, notes: ["1 and 5 min."]);
   },
   'pedsett': (i){
-    final years=numVal(i,'years');
-    double cuffed = years/4 + 3.5; double uncuffed = years/4 + 4; final depth = years/2 + 12;
-    // Broselow style: cuffed 3.5 at 0y increasing
-    if(years<1){ cuffed=3.0; uncuffed=3.5; }
-    return CalcOutput(primary: {'label':'ETT size (cuffed)','value':r1(cuffed),'unit':'mm','severity':Severity.info}, secondary: [{'label':'Uncuffed','value':r1(uncuffed),'unit':'mm'},{'label':'Oral depth','value':r1(depth),'unit':'cm'}], interpretation: "ETT cuffed ${r1(cuffed)} / uncuffed ${r1(uncuffed)} mm, depth ${r1(depth)} cm for ${r1(years)} y.", details: [], formula: "Cuffed: age/4+3.5, Uncuffed: age/4+4, Depth: age/2+12", bands: null, notes: ["Confirm with leak and CXR."]);
+    final years=numVal(i,'years'); final e=ettForAge(years);
+    return CalcOutput(primary: {'label':'ETT size (cuffed)','value':e.cuffed.toStringAsFixed(1),'unit':'mm','severity':Severity.info}, secondary: [{'label':'Uncuffed','value':e.uncuffed.toStringAsFixed(1),'unit':'mm'},{'label':'Oral depth','value':r1(e.depth),'unit':'cm'}], interpretation: "ETT cuffed ${e.cuffed.toStringAsFixed(1)} / uncuffed ${e.uncuffed.toStringAsFixed(1)} mm, about ${r1(e.depth)} cm at the lips for ${r1(years)} y. Confirm position with capnography and chest X-ray.", details: [], formula: "2 y and over: cuffed age/4+3.5, uncuffed age/4+4 (nearest 0.5), depth age/2+12. Under 2 y: fixed sizes, depth 3 x tube size", bands: null, notes: ["Have tubes 0.5 mm smaller and larger ready.", "Preterm or under 3 kg: use neonatal sizes (2.5-3.0 uncuffed)."]);
   },
   'perc': (i){
     final items = [
@@ -640,7 +657,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     int score = age.round() + (female ? -10 : 0);
     final items = [
       {'key': "nursing", 'pts': 10, 'label': "Nursing home resident"},
-      {'key': "cancer", 'pts': 30, 'label': "Neoplastic disease"},
+      {'key': "neoplastic", 'pts': 30, 'label': "Neoplastic disease"},
       {'key': "liver", 'pts': 20, 'label': "Liver disease"},
       {'key': "chf", 'pts': 10, 'label': "Congestive heart failure"},
       {'key': "cvd", 'pts': 10, 'label': "Cerebrovascular disease"},
@@ -648,14 +665,14 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
       {'key': "ams", 'pts': 20, 'label': "Altered mental status"},
       {'key': "rr30", 'pts': 20, 'label': "RR ≥ 30"},
       {'key': "sbp90", 'pts': 20, 'label': "SBP < 90"},
-      {'key': "temp35", 'pts': 15, 'label': "Temp < 35 or ≥ 40"},
-      {'key': "hr125", 'pts': 10, 'label': "Pulse ≥ 125"},
-      {'key': "ph735", 'pts': 30, 'label': "Arterial pH < 7.35"},
-      {'key': "bun30", 'pts': 20, 'label': "BUN ≥ 30 mg/dL"},
-      {'key': "na130", 'pts': 20, 'label': "Na < 130"},
-      {'key': "glu250", 'pts': 10, 'label': "Glucose ≥ 250"},
-      {'key': "hct30", 'pts': 10, 'label': "Hct < 30"},
-      {'key': "pao260", 'pts': 10, 'label': "PaO₂ < 60 or O₂ sat < 90"},
+      {'key': "temp", 'pts': 15, 'label': "Temp < 35 or ≥ 40"},
+      {'key': "pulse125", 'pts': 10, 'label': "Pulse ≥ 125"},
+      {'key': "ph", 'pts': 30, 'label': "Arterial pH < 7.35"},
+      {'key': "bun", 'pts': 20, 'label': "BUN ≥ 30 mg/dL"},
+      {'key': "na", 'pts': 20, 'label': "Na < 130"},
+      {'key': "glucose", 'pts': 10, 'label': "Glucose ≥ 250"},
+      {'key': "hct", 'pts': 10, 'label': "Hct < 30"},
+      {'key': "hypoxia", 'pts': 10, 'label': "PaO₂ < 60 or O₂ sat < 90"},
       {'key': "effusion", 'pts': 10, 'label': "Pleural effusion"},
     ];
     List<String> hits = [];
@@ -663,14 +680,16 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
       if (boolVal(i, it['key'] as String)) { score += it['pts'] as int; hits.add(it['label'] as String); }
     }
     String cls, mort, plan; Severity sev;
-    if (score <= 50) { cls = "I"; mort = "0.1 – 0.4 %"; sev = Severity.normal; plan = "Outpatient"; }
+    // Class I is an algorithm step, not a points band: age ≤ 50 with no risk factor at all.
+    final classI = age <= 50 && hits.isEmpty;
+    if (classI) { cls = "I"; mort = "0.1 – 0.4 %"; sev = Severity.normal; plan = "Outpatient"; }
     else if (score <= 70) { cls = "II"; mort = "0.6 – 0.7 %"; sev = Severity.mild; plan = "Outpatient or brief inpatient"; }
     else if (score <= 90) { cls = "III"; mort = "0.9 – 2.8 %"; sev = Severity.moderate; plan = "Short inpatient"; }
     else if (score <= 130) { cls = "IV"; mort = "8.2 – 9.3 %"; sev = Severity.severe; plan = "Inpatient"; }
     else { cls = "V"; mort = "27 – 29.2 %"; sev = Severity.severe; plan = "Inpatient ± ICU"; }
     final bands = [
-      band("Class I — Very low", "≤ 50", score <= 50, Severity.normal),
-      band("Class II — Low", "51 – 70", score >= 51 && score <= 70, Severity.mild),
+      band("Class I — Very low", "Age ≤ 50, no risk factors", classI, Severity.normal),
+      band("Class II — Low", "≤ 70", !classI && score <= 70, Severity.mild),
       band("Class III — Low–moderate", "71 – 90", score >= 71 && score <= 90, Severity.moderate),
       band("Class IV — Moderate–high", "91 – 130", score >= 91 && score <= 130, Severity.severe),
       band("Class V — High", "> 130", score > 130, Severity.severe),
@@ -684,13 +703,13 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     final mmrc = strVal(i,'mmrc');
     int score = 0;
     if (bmi <= 21) score += 1;
-    if (fev < 35) score += 3; else if (fev < 50) score += 2; else if (fev < 65) score += 1;
+    if (fev <= 35) score += 3; else if (fev < 50) score += 2; else if (fev < 65) score += 1;
     if (walk < 150) score += 3; else if (walk < 250) score += 2; else if (walk < 350) score += 1;
     if (mmrc == '3') score += 2; else if (mmrc == '2') score += 1; else if (mmrc == '4') score += 3;
     String quartile; String surv; Severity sev;
     if (score <= 2) { quartile = "Q1"; surv = "80 %"; sev = Severity.normal; }
     else if (score <= 4) { quartile = "Q2"; surv = "67 %"; sev = Severity.mild; }
-    else if (score <= 5) { quartile = "Q3"; surv = "57 %"; sev = Severity.moderate; }
+    else if (score <= 6) { quartile = "Q3"; surv = "57 %"; sev = Severity.moderate; }
     else { quartile = "Q4"; surv = "18 %"; sev = Severity.severe; }
     final bands = [
       band("Q1 — 0–2", "0–2", score <= 2, Severity.normal),
@@ -727,7 +746,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     final sbp = numVal(i,'sbp');
     int hbPts;
     if (sex == 'M') {
-      if (hb >= 13) hbPts = 0; else if (hb >= 11) hbPts = 1; else if (hb >= 9) hbPts = 3; else hbPts = 6;
+      if (hb >= 13) hbPts = 0; else if (hb >= 12) hbPts = 1; else if (hb >= 10) hbPts = 3; else hbPts = 6;
     } else {
       if (hb >= 12) hbPts = 0; else if (hb >= 10) hbPts = 1; else hbPts = 6;
     }
@@ -931,11 +950,11 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   },
   'ichscore': (i){
     int score = 0;
-    if (int.parse(strVal(i,'gcs')) <= 4) score += 2; else if (int.parse(strVal(i,'gcs')) <= 12) score += 1;
+    score += int.parse(strVal(i,'gcs')); // option value is already the points (0, 1 or 2)
     final vol = numVal(i,'volume');
     if (vol >= 30) score += 1;
     if (boolVal(i,'ivh')) score += 1;
-    if (boolVal(i,'infra')) score += 1;
+    if (boolVal(i,'infratent')) score += 1;
     if (boolVal(i,'age80')) score += 1;
     String mort;
     if (score == 0) mort = "0 %"; else if (score == 1) mort = "13 %"; else if (score == 2) mort = "26 %"; else if (score == 3) mort = "72 %"; else if (score == 4) mort = "97 %"; else mort = "100 %";
@@ -949,7 +968,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     ];
     final active = bands.firstWhere((b) => b.active);
     final age80 = boolVal(i,'age80');
-    return CalcOutput(primary: {'label': "ICH Score", 'value': score.toString(), 'severity': active.severity}, secondary: [{'label': "30-day mortality", 'value': mort}], interpretation: "ICH Score $score — 30-day mortality $mort. Higher score predicts poor functional outcome; use for prognostication and family counseling.", details: [{'label': "GCS", 'value': strVal(i,'gcs')}, {'label': "Volume", 'value': "${r1(vol)} mL"}, {'label': "IVH", 'value': boolVal(i,'ivh') ? "Yes" : "No"}, {'label': "Infratentorial", 'value': boolVal(i,'infra') ? "Yes" : "No"}, {'label': "Age ≥80", 'value': age80 ? "Yes" : "No"}], formula: "GCS + volume≥30 + IVH + infratentorial + age≥80 → 0–6", bands: bands, notes: ["ICH score predicts 30-day mortality (Hemphill 2001)."]);
+    return CalcOutput(primary: {'label': "ICH Score", 'value': score.toString(), 'severity': active.severity}, secondary: [{'label': "30-day mortality", 'value': mort}], interpretation: "ICH Score $score — 30-day mortality $mort. Higher score predicts poor functional outcome; use for prognostication and family counseling.", details: [{'label': "GCS points", 'value': strVal(i,'gcs')}, {'label': "Volume", 'value': "${r1(vol)} mL"}, {'label': "IVH", 'value': boolVal(i,'ivh') ? "Yes" : "No"}, {'label': "Infratentorial", 'value': boolVal(i,'infratent') ? "Yes" : "No"}, {'label': "Age ≥80", 'value': age80 ? "Yes" : "No"}], formula: "GCS + volume≥30 + IVH + infratentorial + age≥80 → 0–6", bands: bands, notes: ["ICH score predicts 30-day mortality (Hemphill 2001)."]);
   },
   'hunthess': (i){
     final grade = strVal(i,'grade');
@@ -1089,16 +1108,16 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
   },
   'ciwa': (i){
     int score = 0;
-    score += numVal(i,'nausea')?.round() ?? 0;
-    score += numVal(i,'tremor')?.round() ?? 0;
-    score += numVal(i,'sweats')?.round() ?? 0;
-    score += numVal(i,'anxiety')?.round() ?? 0;
-    score += numVal(i,'agitation')?.round() ?? 0;
-    score += numVal(i,'tactile')?.round() ?? 0;
-    score += numVal(i,'auditory')?.round() ?? 0;
-    score += numVal(i,'visual')?.round() ?? 0;
-    score += numVal(i,'headache')?.round() ?? 0;
-    score += numVal(i,'orientation')?.round() ?? 0;
+    score += numVal(i,'nausea').round();
+    score += numVal(i,'tremor').round();
+    score += numVal(i,'sweats').round();
+    score += numVal(i,'anxiety').round();
+    score += numVal(i,'agitation').round();
+    score += numVal(i,'tactile').round();
+    score += numVal(i,'auditory').round();
+    score += numVal(i,'visual').round();
+    score += numVal(i,'headache').round();
+    score += numVal(i,'orientation').round();
     String cat; Severity sev;
     if (score < 8) { cat = "Minimal"; sev = Severity.normal; }
     else if (score <= 15) { cat = "Moderate"; sev = Severity.moderate; }
@@ -1177,17 +1196,17 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     score += int.parse(strVal(i,'airentry'));
     score += int.parse(strVal(i,'spo2'));
     String cat; Severity sev;
-    if (score <= 4) { cat = "Mild"; sev = Severity.normal; }
-    else if (score <= 8) { cat = "Moderate"; sev = Severity.moderate; }
+    if (score <= 3) { cat = "Mild"; sev = Severity.normal; }
+    else if (score <= 7) { cat = "Moderate"; sev = Severity.moderate; }
     else { cat = "Severe"; sev = Severity.severe; }
     final bands = [
-      band("Mild — 0–4", "0–4", score <= 4, Severity.normal),
-      band("Moderate — 5–8", "5–8", score >= 5 && score <= 8, Severity.moderate),
-      band("Severe — 9–12", "9–12", score >= 9, Severity.severe),
+      band("Mild — 0–3", "0–3", score <= 3, Severity.normal),
+      band("Moderate — 4–7", "4–7", score >= 4 && score <= 7, Severity.moderate),
+      band("Severe — 8–12", "8–12", score >= 8, Severity.severe),
     ];
     String plan;
-    if (score <= 4) plan = "Mild — inhaled salbutamol via spacer ± oral steroids if needed.";
-    else if (score <= 8) plan = "Moderate — salbutamol + ipratropium + systemic steroids; reassess hourly.";
+    if (score <= 3) plan = "Mild — inhaled salbutamol via spacer ± oral steroids if needed.";
+    else if (score <= 7) plan = "Moderate — salbutamol + ipratropium + systemic steroids; reassess hourly.";
     else plan = "Severe — salbutamol + ipratropium + systemic steroids + consider IV MgSO₄ 40 mg/kg (max 2 g) and ICU.";
     return CalcOutput(primary: {'label': "PRAM", 'value': score.toString(), 'severity': sev}, secondary: [{'label': "Severity", 'value': cat}], interpretation: "PRAM $score — $cat asthma. $plan", details: [{'label': "Total", 'value': "$score/12"}], formula: "Suprasternal + scalene + wheeze + air entry + SpO₂ → 0–12", bands: bands, notes: ["PRAM predicts admission and ICU need in paediatric asthma.", "IV MgSO₄ 40 mg/kg (max 2 g) for severe."]);
   },
@@ -1228,45 +1247,43 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label': "Fluid deficit", 'value': r1(deficit), 'unit': "mL", 'severity': active.severity}, secondary: [{'label': "Deficit", 'value': "${r1(deficit)} mL"}, {'label': "Maintenance /24 h", 'value': "${maintenance.round()} mL"}, {'label': "Total 24 h", 'value': "${total24.round()} mL"}, {'label': "Half deficit in 8 h", 'value': "${r1(half8)} mL"}], interpretation: "For ${r1(weight)} kg at ${r1(pct)}% dehydration, deficit is ${r1(deficit)} mL (weight×%×10) + maintenance ${maintenance.round()} mL/24 h = ${total24.round()} mL total. Give half the deficit in the first 8 h. Correct hypernatraemia slowly (≤12 mEq/L/24 h) to avoid osmotic demyelination.", details: [{'label': "Weight", 'value': "${r1(weight)} kg"}, {'label': "Dehydration", 'value': "${r1(pct)} %"}], formula: "Deficit = weight(kg) × % dehydration × 10; + Holliday–Segar maintenance", bands: bands, notes: ["Hyponatraemic dehydration: use isotonic fluid; hypernatraemic: staged correction.", "Reassess after each bolus."]);
   },
   'bilirubin': (i){
-    final ga = numVal(i,'ga');
-    final hours = numVal(i,'hours');
-    final tsb = numVal(i,'tsb');
-    final risk = strVal(i,'risk');
-    // Simplified AAP 2022 thresholds: use GA 35-40 and hours 24,48,72,96 anchor tables
-    // For GA 38, thresholds approx: phototherapy 13-17, exchange 19-25 depending on hours/risk
-    // We'll implement interpolation as per site: use anchor tables
-    // For brevity, implement simplified: phototherapy = 12 + (hours/24)*2 + (ga-35)*0.5 - (risk=="high"?2:0)
-    // This is approximation - site has exact table
-    double photo = 12 + (hours / 24) * 1.5 + (ga - 35) * 0.5;
-    double exchange = photo + 6;
-    if (risk == 'high') { photo -= 1; exchange -= 1; }
-    String status;
-    Severity sev;
-    if (tsb >= exchange) { status = "Above exchange threshold — urgent exchange transfusion workup"; sev = Severity.severe; }
-    else if (tsb >= exchange - 2) { status = "Within 2 mg/dL of exchange — intensive phototherapy + prepare for exchange"; sev = Severity.severe; }
-    else if (tsb >= photo) { status = "Above phototherapy threshold — start phototherapy"; sev = Severity.moderate; }
-    else if (tsb >= photo - 2) { status = "Within 2 mg/dL of phototherapy — close monitoring, repeat in 2–4 h"; sev = Severity.mild; }
-    else { status = "Below phototherapy threshold — routine monitoring"; sev = Severity.normal; }
+    final ga = numVal(i,'ga'); final hours = numVal(i,'hours'); final tsb = numVal(i,'tsb'); final risk = boolVal(i,'risk');
+    // The AAP hour- and gestation-specific tables are not embedded: thresholds are entered, never estimated.
+    final photo = numVal(i,'photo'); final exchange = numVal(i,'exchange');
+    if (exchange <= photo) throw CalculationError("The exchange threshold must be higher than the phototherapy threshold.");
+    final esc = exchange - 2; final below = photo - tsb;
+    String status; Severity sev;
+    if (tsb >= exchange) { status = "At or above exchange threshold — emergency"; sev = Severity.severe; }
+    else if (tsb >= esc) { status = "Escalation of care — within 2 mg/dL of exchange"; sev = Severity.severe; }
+    else if (tsb >= photo) { status = "Phototherapy indicated"; sev = Severity.moderate; }
+    else if (below < 2) { status = "Just below phototherapy threshold"; sev = Severity.mild; }
+    else { status = "Below phototherapy threshold"; sev = Severity.normal; }
+    final plan = tsb >= exchange ? "Urgent exchange transfusion assessment, intensive phototherapy and NICU transfer."
+      : tsb >= esc ? "Intensive phototherapy, IV hydration, urgent bloods and NICU discussion; repeat TSB at least every 2 h."
+      : tsb >= photo ? "Start intensive phototherapy and look for a cause."
+      : "TSB is ${r1(below)} mg/dL below the phototherapy threshold; time the repeat test from the AAP 2022 follow-up table.";
+    final early = hours < 24;
+    final chart = "${risk ? "WITH" : "NO"} neurotoxicity risk factors, ${ga.floor()} weeks, ${hours.round()} h";
     final bands = [
-      band("Below phototherapy", "< photo", tsb < photo - 2, Severity.normal),
-      band("Near phototherapy — 2 mg/dL below", "photo −2", tsb >= photo - 2 && tsb < photo, Severity.mild),
-      band("Phototherapy range", "photo – exchange", tsb >= photo && tsb < exchange, Severity.moderate),
-      band("Exchange range", "≥ exchange", tsb >= exchange, Severity.severe),
+      band("Below phototherapy", "< ${r1(photo)}", tsb < photo, below < 2 ? Severity.mild : Severity.normal),
+      band("Phototherapy", "${r1(photo)} – ${r1(esc)}", tsb >= photo && tsb < esc, Severity.moderate),
+      band("Escalation of care", "${r1(esc)} – ${r1(exchange)}", tsb >= esc && tsb < exchange, Severity.severe),
+      band("Exchange", "≥ ${r1(exchange)}", tsb >= exchange, Severity.severe),
     ];
-    return CalcOutput(primary: {'label': "Bilirubin status", 'value': status, 'severity': sev}, secondary: [{'label': "TSB", 'value': "${r1(tsb)} mg/dL"}, {'label': "Phototherapy threshold", 'value': "${r1(photo)} mg/dL"}, {'label': "Exchange threshold", 'value': "${r1(exchange)} mg/dL"}, {'label': "GA", 'value': "${r1(ga)} w"}, {'label': "Hours", 'value': "${hours.round()} h"}], interpretation: "GA ${r1(ga)} w, ${hours.round()} h, TSB ${r1(tsb)} mg/dL ($risk risk): $status. Phototherapy at ${r1(photo)} mg/dL, exchange at ${r1(exchange)} mg/dL. Follow AAP 2022 curves; confirm with lab, assess for haemolysis.", details: [{'label': "Risk", 'value': risk}], formula: "AAP 2022 phototherapy/exchange thresholds by GA and hours (interpolated)", bands: bands, notes: ["<24 h jaundice is pathological — investigate.", "BiliTool/PediTools has exact curves; this is an approximation.", "High risk: isoimmune haemolysis, G6PD, asphyxia, sepsis, albumin <3."]);
+    return CalcOutput(primary: {'label': "Bilirubin status", 'value': status, 'severity': early && sev == Severity.normal ? Severity.moderate : sev}, secondary: [{'label': "TSB", 'value': "${r1(tsb)} mg/dL"}, {'label': "Chart you should have used", 'value': chart}, {'label': "Escalation-of-care level", 'value': "${r1(esc)} mg/dL"}], interpretation: "$status. $plan${early ? " Jaundice in the first 24 h is pathological until proven otherwise: investigate for haemolysis." : ""} Check that the thresholds you entered came from the AAP 2022 chart for: $chart.", details: [], formula: "TSB compared with the phototherapy and exchange thresholds you entered; escalation of care = exchange − 2 mg/dL", bands: bands, notes: ["CliniKit does not calculate the thresholds. Read them from the AAP 2022 charts or BiliTool.", "Risk factors: isoimmune haemolysis, G6PD deficiency or other haemolysis, sepsis, clinical instability in the last 24 h, albumin < 3 g/dL.", "Use total bilirubin; do not subtract the direct fraction."]);
   },
   'pedvitals': (i){
     final years = numVal(i,'years');
-    final months = numVal(i,'months') ?? 0;
+    final months = optNum(i,'months') ?? 0;
     final ageMonths = years * 12 + months;
     double ageY = ageMonths / 12;
-    String hrRange, rrRange, sbpRange, sbpThresh;
-    if (ageMonths < 1) { hrRange = "110–160"; rrRange = "30–60"; sbpRange = "60–75"; sbpThresh = "<60"; }
-    else if (ageMonths < 12) { hrRange = "100–150"; rrRange = "25–50"; sbpRange = "70–95"; sbpThresh = "<70"; }
-    else if (ageY < 2) { hrRange = "90–140"; rrRange = "20–40"; sbpRange = "80–110"; sbpThresh = "<70 + 2×age"; }
-    else if (ageY < 5) { hrRange = "80–120"; rrRange = "20–30"; sbpRange = "80–110"; sbpThresh = "<70 + 2×age"; }
-    else if (ageY < 12) { hrRange = "70–110"; rrRange = "15–25"; sbpRange = "90–120"; sbpThresh = "<70 + 2×age"; }
-    else { hrRange = "60–100"; rrRange = "12–20"; sbpRange = "90–120"; sbpThresh = "<90"; }
+    String hrRange, rrRange, sbpRange;
+    if (ageMonths < 1) { hrRange = "110–160"; rrRange = "30–60"; sbpRange = "60–75"; }
+    else if (ageMonths < 12) { hrRange = "100–150"; rrRange = "25–50"; sbpRange = "70–95"; }
+    else if (ageY < 2) { hrRange = "90–140"; rrRange = "20–40"; sbpRange = "80–110"; }
+    else if (ageY < 5) { hrRange = "80–120"; rrRange = "20–30"; sbpRange = "80–110"; }
+    else if (ageY < 12) { hrRange = "70–110"; rrRange = "15–25"; sbpRange = "90–120"; }
+    else { hrRange = "60–100"; rrRange = "12–20"; sbpRange = "90–120"; }
     String sbpVal;
     if (ageMonths < 12) sbpVal = ageMonths < 1 ? "<60" : "<70";
     else if (ageY < 10) sbpVal = "<${(70 + 2 * ageY).round()}";
@@ -1274,34 +1291,31 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label': "Paediatric vitals", 'value': "HR $hrRange, RR $rrRange, SBP $sbpRange", 'severity': Severity.info}, secondary: [{'label': "HR", 'value': hrRange}, {'label': "RR", 'value': rrRange}, {'label': "SBP", 'value': sbpRange}, {'label': "Hypotension threshold", 'value': sbpVal}], interpretation: "For ${r1(ageMonths)} months (${r1(ageY)} y): HR $hrRange bpm, RR $rrRange/min, SBP $sbpRange mmHg. Hypotension threshold: $sbpVal mmHg (PALS: neonate <60, infant <70, 1–10 y <70+2×age, ≥10 y <90).", details: [{'label': "Age", 'value': "${r1(ageMonths)} mo"}], formula: "PALS vital-sign ranges + hypotension <70+2×age (1–10 y)", bands: null, notes: ["Tachycardia is earliest sign of shock in children.", "Hypotension is late — intervene before it occurs."]);
   },
   'edd': (i){
-    final y = numVal(i,'lmpYear')?.toInt();
-    final m = numVal(i,'lmpMonth')?.toInt();
-    final d = numVal(i,'lmpDay')?.toInt();
-    final cycle = numVal(i,'cycle')?.toInt() ?? 28;
-    if (y == null || m == null || d == null) throw CalculationError("LMP year, month, and day are required");
-    try {
-      final lmpDate = DateTime.utc(y, m, d);
-      final cycleAdj = cycle - 28;
-      final edd = lmpDate.add(Duration(days: 280 + cycleAdj));
-      final today = DateTime.now().toUtc();
-      final gaDays = today.difference(lmpDate).inDays;
-      final gaWeeks = gaDays ~/ 7; final gaRem = gaDays % 7;
-      return CalcOutput(primary: {'label': "EDD (Naegele)", 'value': "${edd.day.toString().padLeft(2,'0')}/${edd.month.toString().padLeft(2,'0')}/${edd.year}", 'severity': Severity.info}, secondary: [{'label': "LMP", 'value': "$y-${m.toString().padLeft(2,'0')}-${d.toString().padLeft(2,'0')}"}, {'label': "GA today", 'value': "${gaWeeks}w ${gaRem}d (${gaDays}d)"}, {'label': "Method", 'value': "Naegele: LMP + 280d (40w)"}], interpretation: "EDD by Naegele is ${edd.day}/${edd.month}/${edd.year} (LMP $y-${m.toString().padLeft(2,'0')}-${d.toString().padLeft(2,'0')} + 280 days). GA today is ${gaWeeks}w ${gaRem}d. Confirm with first-trimester CRL if available (more accurate).", details: [{'label': "LMP", 'value': "$y-${m.toString().padLeft(2,'0')}-${d.toString().padLeft(2,'0')}"}], formula: "EDD = LMP + 280 days (40 weeks); GA = today − LMP", bands: null, notes: ["Naegele assumes 28-day cycle with ovulation day 14.", "First-trimester CRL (Robinson–Fleming) is gold standard for dating."]);
-    } catch (e) {
-      throw CalculationError("Invalid LMP date. Use YYYY-MM-DD.");
-    }
+    final lmp = realDate(numVal(i,'lmpYear'), numVal(i,'lmpMonth'), numVal(i,'lmpDay'), "LMP");
+    final cycle = (optNum(i,'cycle') ?? 28).round();
+    final now = DateTime.now(); final today = DateTime.utc(now.year, now.month, now.day);
+    if (lmp.isAfter(today)) throw CalculationError("LMP is in the future - check the date.");
+    // A longer cycle means later ovulation, so both the EDD and today's gestation shift.
+    final dated = lmp.add(Duration(days: cycle - 28));
+    final edd = dated.add(const Duration(days: 280));
+    final gaDays = math.max(today.difference(dated).inDays, 0);
+    final past = gaDays > 301;
+    final ga = "${gaDays ~/ 7}w ${gaDays % 7}d";
+    return CalcOutput(primary: {'label': "EDD (Naegele)", 'value': dmy(edd), 'severity': Severity.info}, secondary: [{'label': "LMP", 'value': dmy(lmp)}, {'label': "GA today", 'value': past ? "Past 43 weeks" : ga}, {'label': "Cycle length used", 'value': "$cycle days"}], interpretation: "EDD ${dmy(edd)} from LMP ${dmy(lmp)} (280 days, adjusted for a $cycle-day cycle). ${past ? "This LMP is more than 43 weeks ago - check the date, or the pregnancy has ended." : "Gestation today is $ga."} Confirm with first-trimester CRL if available (more accurate).", details: [], formula: "EDD = LMP + 280 days + (cycle − 28)", bands: null, notes: ["Naegele assumes ovulation 14 days before the next period.", "First-trimester CRL is the most accurate dating method."]);
   },
   'crl': (i){
     final crl = numVal(i,'crl'); // mm
-    double gaDays;
-    if (crl < 10) throw CalculationError("CRL must be ≥10 mm for Robinson–Fleming.");
-    // Robinson–Fleming: GA = 8.052*sqrt(CRL) + 23.73 (approx) or Hadlock?
-    // Simplified: GA days = 40.9 + 3.3*sqrt(CRL) + ... We'll use Robinson: GA (days) = 8.052*sqrt(CRL)+23.73
-    gaDays = 8.052 * math.sqrt(crl) + 23.73;
-    // Alternative Hadlock: GA weeks = 0.5*CRL etc, but use Robinson
-    final weeks = (gaDays / 7).floor(); final days = (gaDays % 7).round();
-    final edd = DateTime.now().toUtc().add(Duration(days: (280 - gaDays).round()));
-    return CalcOutput(primary: {'label': "GA by CRL", 'value': "${weeks}w ${days}d (${r1(gaDays)}d)", 'severity': Severity.info}, secondary: [{'label': "CRL", 'value': "${r1(crl)} mm"}, {'label': "EDD", 'value': "${edd.day}/${edd.month}/${edd.year}"}], interpretation: "CRL ${r1(crl)} mm → GA ${weeks}w ${days}d (${r1(gaDays)} days) by Robinson–Fleming. EDD ${edd.day}/${edd.month}/${edd.year}. CRL is most accurate 7–13 w.", details: [{'label': "CRL", 'value': "${r1(crl)} mm"}], formula: "Robinson–Fleming: GA(days) ≈ 8.052×√CRL + 23.73", bands: null, notes: ["CRL dating is most accurate in first trimester (7–13 w).", "Confirm with LMP + CRL together."]);
+    final gaDays = (8.052 * math.sqrt(crl * 1.037) + 23.73).round();
+    final y = optNum(i,'scanYear'), m = optNum(i,'scanMonth'), d = optNum(i,'scanDay');
+    final given = [y,m,d].where((v) => v != null).length;
+    if (given > 0 && given < 3) throw CalculationError("Enter the full scan date (year, month and day) or leave all three blank.");
+    final now = DateTime.now(); final today = DateTime.utc(now.year, now.month, now.day);
+    final scan = given == 3 ? realDate(y!, m!, d!, "scan") : today;
+    if (scan.isAfter(today)) throw CalculationError("Scan date is in the future - check the date.");
+    final edd = scan.add(Duration(days: 280 - gaDays));
+    final nowGa = gaDays + today.difference(scan).inDays;
+    String wd(int n) => "${n ~/ 7}w ${n % 7}d";
+    return CalcOutput(primary: {'label': "GA at scan (CRL)", 'value': wd(gaDays), 'severity': Severity.info}, secondary: [{'label': "EDD", 'value': dmy(edd)}, {'label': "Scan date", 'value': given == 3 ? dmy(scan) : "Today (${dmy(scan)})"}, {'label': "GA today", 'value': nowGa > 301 ? "Past 43 weeks" : wd(nowGa)}], interpretation: "CRL ${r1(crl)} mm → ${wd(gaDays)} at the scan by Robinson–Fleming. EDD ${dmy(edd)}.${given == 3 ? "" : " Assumes the scan was done today; enter the scan date if not."}", details: [{'label': "CRL", 'value': "${r1(crl)} mm"}], formula: "GA (days) = 8.052 × √(1.037 × CRL) + 23.73", bands: null, notes: ["Most accurate from 7 to 13 weeks; above 84 mm use head circumference."]);
   },
   'bishop': (i){
     int score = 0;
@@ -1336,11 +1350,23 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
       band("Overweight — 7–11.5 kg", "25–29.9", bmi >= 25 && bmi < 30, Severity.moderate),
       band("Obese — 5–9 kg", "≥30", bmi >= 30, Severity.moderate),
     ];
-    return CalcOutput(primary: {'label': "IOM Weight Gain", 'value': rec, 'severity': sev}, secondary: [{'label': "BMI", 'value': r1(bmi)}, {'label': "Recommended total gain", 'value': rec}], interpretation: "For BMI ${r1(bmi)}, IOM recommends total gain $rec during pregnancy. Rate ≈ 0.4–0.5 kg/wk in 2nd/3rd trimester for normal BMI.", details: [{'label': "BMI", 'value': r1(bmi)}], formula: "IOM 2009: underweight 12.5–18, normal 11.5–16, overweight 7–11.5, obese 5–9 kg", bands: bands, notes: ["IOM 2009 gestational weight gain guidelines.", "Excess gain predicts macrosomia and caesarean."]);
+    // On-track check: first-trimester allowance then the IOM weekly rate range.
+    final cw = optNum(i,'currentWeight'), wk = optNum(i,'currentWeeks');
+    if ((cw == null) != (wk == null)) throw CalculationError("Enter both current weight and gestation for the on-track check, or leave both blank.");
+    String? track; double? gain;
+    if (cw != null && wk != null) {
+      final rate = bmi < 18.5 ? [0.44,0.58] : bmi < 25 ? [0.35,0.50] : bmi < 30 ? [0.23,0.33] : [0.17,0.27];
+      final late = math.max(wk - 13, 0);
+      final lo = (wk < 13 ? 0.0 : 0.5) + rate[0]*late, hi = 2.0 + rate[1]*late;
+      gain = cw - w;
+      track = "${gain < lo ? "Below" : gain > hi ? "Above" : "Within"} expected range (${r1(lo)}–${r1(hi)} kg at ${r1(wk)} weeks)";
+      sev = gain < lo || gain > hi ? Severity.moderate : Severity.normal;
+    }
+    return CalcOutput(primary: {'label': "IOM Weight Gain", 'value': rec, 'severity': sev}, secondary: [{'label': "BMI", 'value': r1(bmi)}, if (track != null) {'label': "Gain so far", 'value': "${r1(gain!)} kg"}, if (track != null) {'label': "On track", 'value': track}], interpretation: "${track != null ? "Gain so far ${r1(gain!)} kg: $track. " : ""}For BMI ${r1(bmi)}, IOM recommends total gain $rec during pregnancy. Rate ≈ 0.4–0.5 kg/wk in 2nd/3rd trimester for normal BMI.", details: [{'label': "BMI", 'value': r1(bmi)}], formula: "IOM 2009: underweight 12.5–18, normal 11.5–16, overweight 7–11.5, obese 5–9 kg", bands: bands, notes: ["IOM 2009 gestational weight gain guidelines.", "Excess gain predicts macrosomia and caesarean."]);
   },
   'fgscore': (i){
     int total = 0;
-    for (var k in ['lip','chin','chest','upabd','lowabd','uparm','lowarm','thigh']) {
+    for (var k in ['lip','chin','chest','upabd','lowabd','uparm','thigh','upback','lowback']) {
       total += int.parse(strVal(i,k));
     }
     String cat; Severity sev;
@@ -1378,75 +1404,63 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label': "RMI", 'value': r1(rmi), 'severity': sev}, secondary: [{'label': "Risk", 'value': risk}, {'label': "CA125", 'value': r1(ca125)}, {'label': "Menopause", 'value': menopause == 3 ? "Post (×3)" : "Pre (×1)"}, {'label': "Ultrasound score", 'value': ultrasound.toString()}], interpretation: "RMI ${r1(rmi)} — $risk risk of ovarian malignancy. RMI ≥200 has high sensitivity for malignancy; refer to gynae-oncology.", details: [{'label': "RMI", 'value': r1(rmi)}], formula: "RMI = CA125 × menopause (1/3) × ultrasound (0–5)", bands: bands, notes: ["RMI ≥200: refer to gynae-oncology.", "RMI <25: low risk, manage in general gynaecology."]);
   },
   'gdm': (i){
-    final fasting = numVal(i,'fasting');
-    final oneHr = optNum(i,'oneHr');
-    final twoHr = optNum(i,'twoHr');
-    bool gdm = false;
-    if (fasting >= 92) gdm = true;
-    if (oneHr != null && oneHr >= 180) gdm = true;
-    if (twoHr != null && twoHr >= 153) gdm = true;
-    final bands = [
-      band("Normal — GDM not diagnosed", "normal", !gdm, Severity.normal),
-      band("GDM — 1+ threshold met", "GDM", gdm, Severity.moderate),
-    ];
-    return CalcOutput(primary: {'label': "GDM screen", 'value': gdm ? "GDM — 1+ threshold met" : "Normal", 'severity': gdm ? Severity.moderate : Severity.normal}, secondary: [{'label': "Fasting", 'value': "${r1(fasting)} mg/dL (≥92 = +)"}, if (oneHr != null) {'label': "1-h", 'value': "${r1(oneHr)} mg/dL (≥180 = +)"}, if (twoHr != null) {'label': "2-h", 'value': "${r1(twoHr)} mg/dL (≥153 = +)"}], interpretation: gdm ? "GDM diagnosed: 1+ IADPSG threshold met (fasting ≥92, 1-h ≥180, 2-h ≥153 mg/dL on 75 g OGTT). Manage with diet, glucose monitoring, insulin if needed." : "GDM not diagnosed by IADPSG thresholds. If clinical suspicion remains, repeat or use local criteria.", details: [{'label': "Fasting", 'value': r1(fasting)}, {'label': "1-h", 'value': oneHr != null ? r1(oneHr) : "—"}, {'label': "2-h", 'value': twoHr != null ? r1(twoHr) : "—"}], formula: "IADPSG 75 g OGTT: fasting ≥92, 1-h ≥180, 2-h ≥153 mg/dL (1+ = GDM)", bands: bands, notes: ["IADPSG thresholds from HAPO study.", "Local guidelines may use 2-step Carpenter-Coustan."]);
+    final test = strVal(i,'test');
+    final vals = <String,double?>{'Fasting': optNum(i,'fasting'), '1-h': optNum(i,'g1h'), '2-h': optNum(i,'g2h'), '3-h': optNum(i,'g3h')};
+    if (test == '50') {
+      final g = vals['1-h']; if (g == null) throw CalculationError("Enter the 1-hour glucose for the 50 g screen.");
+      final positive = g >= 140;
+      return CalcOutput(primary: {'label': "50 g GCT screen", 'value': positive ? "Positive screen" : "Negative screen", 'severity': positive ? Severity.moderate : Severity.normal}, secondary: [{'label': "1-h", 'value': "${r1(g)} mg/dL (≥140 = +)"}], interpretation: positive ? "1-hour glucose ${r1(g)} mg/dL — positive screen, not a diagnosis. Proceed to the 100 g 3-hour OGTT." : "1-hour glucose ${r1(g)} mg/dL is below 140 mg/dL — screen negative. ${g >= 130 ? "Note: some centres use a 130 or 135 mg/dL cut-off, which this result meets or approaches." : ""}", details: [], formula: "50 g screen: 1-h ≥ 140 mg/dL (130–135 in some centres)", bands: [band("Negative", "< 140", !positive, Severity.normal), band("Positive — needs OGTT", "≥ 140", positive, Severity.moderate)], notes: ["The 50 g test screens only; diagnosis needs an OGTT."]);
+    }
+    final hundred = test == '100';
+    final cut = hundred ? <String,double>{'Fasting':95,'1-h':180,'2-h':155,'3-h':140} : <String,double>{'Fasting':92,'1-h':180,'2-h':153};
+    final need = hundred ? 2 : 1;
+    final entered = cut.keys.where((k) => vals[k] != null).toList();
+    if (entered.isEmpty) throw CalculationError("Enter at least one glucose value.");
+    final high = entered.where((k) => vals[k]! >= cut[k]!).length;
+    final missing = cut.length - entered.length;
+    final gdm = high >= need;
+    final incomplete = !gdm && high + missing >= need;
+    final value = gdm ? "GDM — $high threshold${high == 1 ? '' : 's'} met" : incomplete ? "Incomplete — cannot exclude GDM" : "Normal";
+    final sev = gdm ? Severity.moderate : incomplete ? Severity.borderline : Severity.normal;
+    final name = hundred ? "100 g OGTT (Carpenter–Coustan, 2 or more values)" : "75 g OGTT (IADPSG, 1 or more values)";
+    return CalcOutput(primary: {'label': "GDM", 'value': value, 'severity': sev}, secondary: [for (final k in entered) {'label': k, 'value': "${r1(vals[k]!)} mg/dL (≥${r1(cut[k]!)} = +)"}], interpretation: gdm ? "Gestational diabetes by $name. Start diet and glucose monitoring; add insulin if targets are not met." : incomplete ? "No diagnosis yet by $name, but $missing value(s) are missing, so GDM is not excluded." : "GDM not diagnosed by $name.", details: [], formula: hundred ? "Fasting ≥95, 1-h ≥180, 2-h ≥155, 3-h ≥140 mg/dL (2+ = GDM)" : "Fasting ≥92, 1-h ≥180, 2-h ≥153 mg/dL (1+ = GDM)", bands: [band("Normal", "< $need above threshold", !gdm && !incomplete, Severity.normal), band("Incomplete", "values missing", incomplete, Severity.borderline), band("GDM", "≥ $need above threshold", gdm, Severity.moderate)], notes: ["Fasting ≥126 mg/dL or 2-h ≥200 mg/dL suggests overt diabetes — confirm."]);
   },
   'vbac': (i){
     int score = 0;
-    // Flamm-Geiger VBAC score based on registry fields
-    final age = strVal(i,'age');
-    if (age == '2') score += 2; // < 40 years
-    // else age == '0' (≥40) = 0 points
-    
-    final vaghist = strVal(i,'vaghist');
-    if (vaghist == '1') score += 1; // vaginal before first CS
-    else if (vaghist == '2') score += 2; // vaginal after first CS
-    else if (vaghist == '4') score += 4; // both before and after
-    
-    final reason = strVal(i,'reason');
-    if (reason == '1') score += 1; // other reason (not failure to progress)
-    
-    final effacement = strVal(i,'effacement');
-    if (effacement == '2') score += 2; // > 75%
-    else if (effacement == '1') score += 1; // 25-75%
-    
-    final dilation = strVal(i,'dilation');
-    if (dilation == '1') score += 1; // ≥ 4 cm
-    
-    if (boolVal(i,'contra')) score = 0; // absolute contraindication overrides
-    
-    // Clamp 0-10
-    if (score < 0) score = 0; if (score > 10) score = 10;
-    
-    // Convert to predicted success 30-90%
-    final pct = 30 + score * 6;
-    String cat; Severity sev;
-    if (pct >= 70) { cat = "High chance"; sev = Severity.normal; }
-    else if (pct >= 50) { cat = "Moderate chance"; sev = Severity.mild; }
-    else { cat = "Low chance"; sev = Severity.moderate; }
+    for (final k in ['age','vaghist','reason','effacement','dilation']) { score += int.parse(strVal(i,k)); }
+    if (boolVal(i,'contra')) {
+      return CalcOutput(primary: {'label': "VBAC", 'value': "Contraindicated", 'severity': Severity.severe}, secondary: [{'label': "Score", 'value': "Not applicable"}], interpretation: "An absolute contraindication is present, so a trial of labour is not advised and no success estimate is given. Plan caesarean birth.", details: [], formula: "Flamm–Geiger score does not apply when VBAC is contraindicated", bands: null, notes: ["Classical or T incision and prior uterine rupture carry a high rupture risk."]);
+    }
+    // Observed success by score, Flamm & Geiger 1997.
+    final pct = score <= 2 ? 49 : score == 3 ? 60 : score == 4 ? 67 : score == 5 ? 77 : score == 6 ? 89 : score == 7 ? 93 : 95;
+    final cat = pct >= 70 ? "High chance" : pct >= 50 ? "Moderate chance" : "Low chance";
     final bands = [
-      band("Low — <50 %", "<50 %", pct < 50, Severity.moderate),
-      band("Moderate — 50–70 %", "50–70 %", pct >= 50 && pct < 70, Severity.mild),
-      band("High — ≥70 %", "≥70 %", pct >= 70, Severity.normal),
+      band("0–2 — 49 %", "0–2", score <= 2, Severity.moderate),
+      band("3–4 — 60–67 %", "3–4", score >= 3 && score <= 4, Severity.mild),
+      band("5–7 — 77–93 %", "5–7", score >= 5 && score <= 7, Severity.normal),
+      band("8–10 — 95 %", "8–10", score >= 8, Severity.normal),
     ];
-    return CalcOutput(primary: {'label': "VBAC success", 'value': "$pct %", 'severity': sev}, secondary: [{'label': "Category", 'value': cat}, {'label': "Score", 'value': "$score/10"}], interpretation: "Predicted VBAC success $pct % ($cat) by Flamm-Geiger score. Score $score/10. Counsel on risks: uterine rupture 0.5–1 %, transfusion, emergency CS.", details: [{'label': "Score", 'value': "$score"}], formula: "Flamm-Geiger: age, prior vaginal, indication, effacement, dilation, contraindications → 0–10 → 30–90 %", bands: bands, notes: ["VBAC success 60–80 % overall.", "Prior vaginal delivery is strongest predictor."]);
+    return CalcOutput(primary: {'label': "VBAC success", 'value': "$pct %", 'severity': bands.firstWhere((b) => b.active).severity}, secondary: [{'label': "Category", 'value': cat}, {'label': "Score", 'value': "$score/10"}], interpretation: "Flamm–Geiger $score/10 — about $pct % of women with this score delivered vaginally. Counsel on risks: uterine rupture 0.5–1 %, transfusion, emergency CS.", details: [{'label': "Score", 'value': "$score"}], formula: "Age + prior vaginal birth + indication + effacement + dilation → 0–10", bands: bands, notes: ["Assessed on admission in labour.", "Prior vaginal delivery is the strongest predictor."]);
   },
   'epds': (i){
     int total = 0;
     for (int q = 1; q <= 10; q++) { total += int.parse(strVal(i,'q$q')); }
     String cat; Severity sev;
-    if (total < 10) { cat = "Low — not depressed"; sev = Severity.normal; }
+    if (total < 10) { cat = "Low score"; sev = Severity.normal; }
     else if (total <= 12) { cat = "Possible depression"; sev = Severity.mild; }
     else { cat = "Probable depression (≥13)"; sev = Severity.severe; }
+    final selfHarm = int.parse(strVal(i,'q10')) > 0;
+    if (selfHarm) sev = Severity.severe;
     final bands = [
       band("Low — 0–9", "0–9", total < 10, Severity.normal),
       band("Possible — 10–12", "10–12", total >= 10 && total <= 12, Severity.mild),
       band("Probable — ≥13", "≥13", total >= 13, Severity.severe),
     ];
-    return CalcOutput(primary: {'label': "EPDS", 'value': total.toString(), 'severity': sev}, secondary: [{'label': "Category", 'value': cat}], interpretation: "EPDS $total/30 — $cat. EPDS ≥13 suggests probable postpartum depression; 10–12 possible. Refer for clinical assessment. Q10 positive (self-harm) requires urgent safety assessment.", details: [{'label': "Total", 'value': "$total/30"}], formula: "10 items 0–3 → 0–30", bands: bands, notes: ["EPDS ≥13: probable depression, needs clinical interview.", "Q10 self-harm item requires immediate assessment."]);
+    return CalcOutput(primary: {'label': "EPDS", 'value': total.toString(), 'severity': sev}, secondary: [{'label': "Self-harm (Q10)", 'value': selfHarm ? "POSITIVE — urgent safety assessment now" : "Negative"}, {'label': "Category", 'value': cat}], interpretation: "${selfHarm ? "Self-harm answer is positive: urgent same-day safety assessment is needed whatever the total. " : ""}EPDS $total/30 — $cat. EPDS ≥13 suggests probable postpartum depression; 10–12 possible. This is a screen, not a diagnosis.", details: [{'label': "Total", 'value': "$total/30"}], formula: "10 items 0–3 → 0–30", bands: bands, notes: ["EPDS ≥13: probable depression, needs clinical interview.", "Q10 self-harm item requires immediate assessment."]);
   },
   'asa': (i){
-    final asa = strVal(i,'cls');
+    final asa = strVal(i,'cls'); final e = boolVal(i,'emergency') && asa != '6';
+    final shown = "${const {'1':'I','2':'II','3':'III','4':'IV','5':'V','6':'VI'}[asa] ?? asa}${e ? 'E' : ''}";
     String desc;
     if (asa == '1') desc = "Healthy patient";
     else if (asa == '2') desc = "Mild systemic disease";
@@ -1466,44 +1480,29 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
       band("ASA V — Moribund", "V", asa == '5', Severity.severe),
       band("ASA VI — Brain-dead", "VI", asa == '6', Severity.severe),
     ];
-    return CalcOutput(primary: {'label': "ASA Physical Status", 'value': "ASA $asa", 'severity': sev}, secondary: [{'label': "Description", 'value': desc}], interpretation: "ASA $asa — $desc. ASA predicts perioperative mortality and guides anaesthetic planning.", details: [{'label': "ASA", 'value': asa}], formula: "ASA I–VI by systemic disease severity", bands: bands, notes: ["ASA I–II low mortality; III–V higher.", "ASA must be documented pre-op."]);
+    return CalcOutput(primary: {'label': "ASA Physical Status", 'value': "ASA $shown", 'severity': sev}, secondary: [{'label': "Description", 'value': desc}, {'label': "Emergency", 'value': e ? "Yes (E)" : "No"}], interpretation: "ASA $shown — $desc. ASA predicts perioperative mortality and guides anaesthetic planning.", details: [{'label': "ASA", 'value': asa}], formula: "ASA I–VI by systemic disease severity", bands: bands, notes: ["ASA I–II low mortality; III–V higher.", "ASA must be documented pre-op."]);
   },
   'charlson': (i){
     int score = 0;
-    if (boolVal(i,'mi')) score += 1;
-    if (boolVal(i,'chf')) score += 1;
-    if (boolVal(i,'pvd')) score += 1;
-    if (boolVal(i,'cva')) score += 1;
-    if (boolVal(i,'dementia')) score += 1;
-    if (boolVal(i,'copd')) score += 1;
-    if (boolVal(i,'rheum')) score += 1;
-    if (boolVal(i,'pud')) score += 1;
-    if (boolVal(i,'liverMild')) score += 1;
-    if (boolVal(i,'dm')) score += 1;
-    if (boolVal(i,'dmComp')) score += 2;
-    if (boolVal(i,'hemi')) score += 2;
-    if (boolVal(i,'renal')) score += 2;
-    if (boolVal(i,'tumor')) score += 2;
-    if (boolVal(i,'leukemia')) score += 2;
-    if (boolVal(i,'lymphoma')) score += 2;
-    if (boolVal(i,'liverSevere')) score += 3;
-    if (boolVal(i,'mets')) score += 6;
+    for (final k in ['mi','chf','pvd','cvd','dementia','copd','ctd','pud']) { if (boolVal(i,k)) score += 1; }
+    for (final k in ['hemiplegia','ckd']) { if (boolVal(i,k)) score += 2; }
+    // Graded conditions count once, at the more severe grade.
+    if (boolVal(i,'dmcomp')) score += 2; else if (boolVal(i,'dm')) score += 1;
+    if (boolVal(i,'liversev')) score += 3; else if (boolVal(i,'livermild')) score += 1;
+    if (boolVal(i,'mets')) score += 6; else if (boolVal(i,'tumour')) score += 2;
     if (boolVal(i,'aids')) score += 6;
-    final age = numVal(i,'age');
-    if (age >= 50) score += 1;
-    if (age >= 60) score += 1;
-    if (age >= 70) score += 1;
-    if (age >= 80) score += 1;
-    String mort;
-    if (score == 0) mort = "12 % 10-yr mortality"; else if (score <= 2) mort = "26 %"; else if (score <= 3) mort = "52 %"; else if (score <= 4) mort = "85 %"; else mort = "85 %+";
+    final agePts = int.parse(strVal(i,'age'));
+    final comorbid = score;
+    score += agePts;
+    final survival = 100 * math.pow(0.983, math.exp(0.9 * score)).toDouble();
+    final surv = survival < 1 ? "< 1 %" : "~${survival.round()} %";
     final bands = [
-      band("0 — 12 % 10-yr mortality", "0", score == 0, Severity.normal),
-      band("1–2 — 26 %", "1–2", score >= 1 && score <= 2, Severity.mild),
-      band("3 — 52 %", "3", score == 3, Severity.moderate),
-      band("4 — 85 %", "4", score == 4, Severity.severe),
-      band("≥5 — 85 %+", "≥5", score >= 5, Severity.severe),
+      band("0 — no comorbidity burden", "0", score == 0, Severity.normal),
+      band("1–2 — mild", "1–2", score >= 1 && score <= 2, Severity.mild),
+      band("3–4 — moderate", "3–4", score >= 3 && score <= 4, Severity.moderate),
+      band("≥5 — severe", "≥5", score >= 5, Severity.severe),
     ];
-    return CalcOutput(primary: {'label': "Charlson Comorbidity Index", 'value': score.toString(), 'severity': score >= 3 ? Severity.severe : score >= 1 ? Severity.moderate : Severity.normal}, secondary: [{'label': "10-yr mortality", 'value': mort}, {'label': "Age-adjusted", 'value': "Yes (+1 per decade ≥50)"}], interpretation: "Charlson $score — $mort. Higher score predicts 1- and 10-year mortality and informs perioperative risk and goals of care.", details: [{'label': "Score", 'value': "$score"}], formula: "19 conditions 1–6 pts + age → 0–37", bands: bands, notes: ["Charlson predicts mortality; combine with frailty and ASA.", "Age 50+ adds 1 per decade."]);
+    return CalcOutput(primary: {'label': "Charlson Comorbidity Index", 'value': score.toString(), 'severity': bands.firstWhere((b) => b.active).severity}, secondary: [{'label': "Estimated 10-yr survival", 'value': surv}, {'label': "Comorbidity points", 'value': "$comorbid"}, {'label': "Age points", 'value': "$agePts"}], interpretation: "Age-adjusted Charlson $score — estimated 10-year survival $surv. Informs perioperative risk and goals of care.", details: [{'label': "Score", 'value': "$score"}], formula: "Comorbidities + age points; 10-yr survival = 0.983^(e^(0.9 × score))", bands: bands, notes: ["The survival equation comes from a 1980s cohort and is likely pessimistic today, e.g. for AIDS.", "Diabetes, liver disease and tumour count once, at the worse grade."]);
   },
   'rcri': (i){
     int score = 0;
@@ -1530,7 +1529,8 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     int eblPts, mapPts, hrPts;
     if (ebl <= 100) eblPts = 3; else if (ebl <= 600) eblPts = 2; else if (ebl <= 1000) eblPts = 1; else eblPts = 0;
     if (mapLow >= 70) mapPts = 3; else if (mapLow >= 55) mapPts = 2; else if (mapLow >= 40) mapPts = 1; else mapPts = 0;
-    if (hrLow <= 55) hrPts = 4; else if (hrLow <= 65) hrPts = 3; else if (hrLow <= 75) hrPts = 2; else if (hrLow <= 85) hrPts = 1; else hrPts = 0;
+    final brady = boolVal(i,'brady');
+    if (brady) hrPts = 0; else if (hrLow <= 55) hrPts = 4; else if (hrLow <= 65) hrPts = 3; else if (hrLow <= 75) hrPts = 2; else if (hrLow <= 85) hrPts = 1; else hrPts = 0;
     int score = eblPts + mapPts + hrPts;
     String risk;
     if (score >= 8) risk = "Low — major complication <5 %"; else if (score >= 5) risk = "Intermediate — 5–15 %"; else risk = "High — >15 %";
@@ -1539,7 +1539,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
       band("5–7 — Intermediate", "5–7", score >= 5 && score <= 7, Severity.moderate),
       band("0–4 — High", "0–4", score <= 4, Severity.severe),
     ];
-    return CalcOutput(primary: {'label': "Surgical Apgar", 'value': score.toString(), 'severity': score >= 8 ? Severity.normal : score >= 5 ? Severity.moderate : Severity.severe}, secondary: [{'label': "Risk", 'value': risk}, {'label': "EBL", 'value': "$ebl mL ($eblPts pts)"}, {'label': "Lowest MAP", 'value': "$mapLow mmHg ($mapPts pts)"}, {'label': "Lowest HR", 'value': "$hrLow bpm ($hrPts pts)"}], interpretation: "Surgical Apgar $score/10 — $risk of major complications (Gawande 2007). Score from EBL, lowest MAP and lowest HR intra-op.", details: [{'label': "Total", 'value': "$score/10"}], formula: "EBL (0–3) + lowest MAP (0–3) + lowest HR (0–4) → 0–10", bands: bands, notes: ["Surgical Apgar predicts 30-day major complications and death."]);
+    return CalcOutput(primary: {'label': "Surgical Apgar", 'value': score.toString(), 'severity': score >= 8 ? Severity.normal : score >= 5 ? Severity.moderate : Severity.severe}, secondary: [{'label': "Risk", 'value': risk}, {'label': "EBL", 'value': "$ebl mL ($eblPts pts)"}, {'label': "Lowest MAP", 'value': "$mapLow mmHg ($mapPts pts)"}, {'label': "Lowest HR", 'value': "$hrLow bpm ($hrPts pts${brady ? ', pathologic bradyarrhythmia' : ''})"}], interpretation: "Surgical Apgar $score/10 — $risk of major complications (Gawande 2007). Score from EBL, lowest MAP and lowest HR intra-op.", details: [{'label': "Total", 'value': "$score/10"}], formula: "EBL (0–3) + lowest MAP (0–3) + lowest HR (0–4) → 0–10", bands: bands, notes: ["Surgical Apgar predicts 30-day major complications and death."]);
   },
   'stopbang': (i){
     int score = 0;
@@ -1592,7 +1592,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     final age = strVal(i,'age');
     if (age == '16') score += 16; else if (age == '3') score += 3;
     final spo2 = strVal(i,'spo2');
-    if (spo2 == '24') score += 8; else if (spo2 == '8') score += 8;
+    if (spo2 == '24') score += 24; else if (spo2 == '8') score += 8;
     if (strVal(i,'anemia') == '11') score += 11;
     if (strVal(i,'infection') == '17') score += 17; else if (strVal(i,'infection') == '10') score += 10;
     final site = strVal(i,'site');
@@ -1612,27 +1612,46 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
     return CalcOutput(primary: {'label': "ARISCAT", 'value': score.toString(), 'severity': sev}, secondary: [{'label': "Postop pulmonary complications", 'value': risk}], interpretation: "ARISCAT $score — $risk. ARISCAT predicts postoperative pulmonary complications (respiratory infection, effusion, atelectasis, pneumothorax, bronchospasm, aspiration).", details: [{'label': "Score", 'value': "$score"}], formula: "Age + SpO₂ + anaemia + respiratory + incision + duration + emergency → 0–123", bands: bands, notes: ["ARISCAT 26–44 intermediate, ≥45 high risk for PPC.", "High score: consider lung-protective ventilation and physiotherapy."]);
   },
   'apache2': (i){
-    int aps = 0;
-    // Simplified APACHE II: 12 physiology + age + chronic
-    // For brevity, use 12 select values 0-4 each
-    final vars = ['temp','map','hr','rr','pao2','na','k','cr','hct','wbc','gcs'];
-    for (var v in vars) { aps += numVal(i,v)?.round() ?? 0; }
+    // Knaus 1985 point tables. Each band list is [lower bound, points], highest first.
+    int pts(double v, List<List<num>> table, int below) { for (final t in table) { if (v >= t[0]) return t[1].toInt(); } return below; }
+    final pao2 = optNum(i,'pao2'); final aado2 = optNum(i,'aado2'); final ph = optNum(i,'ph'); final hco3 = optNum(i,'hco3');
+    if (pao2 == null && aado2 == null) throw CalculationError("Enter PaO₂ (FiO₂ < 0.5) or the A–a gradient (FiO₂ ≥ 0.5).");
+    if (pao2 != null && aado2 != null) throw CalculationError("Enter either PaO₂ or the A–a gradient, not both.");
+    if (ph == null && hco3 == null) throw CalculationError("Enter arterial pH, or serum bicarbonate if no blood gas is available.");
+    final gcs = numVal(i,'gcs').round();
+    final arf = boolVal(i,'arf');
+    final crPts = pts(numVal(i,'cr'), [[3.5,4],[2,3],[1.5,2],[0.6,0]], 2);
+    final items = <String,int>{
+      'Temperature': pts(numVal(i,'temp'), [[41,4],[39,3],[38.5,1],[36,0],[34,1],[32,2],[30,3]], 4),
+      'MAP': pts(numVal(i,'map'), [[160,4],[130,3],[110,2],[70,0],[50,2]], 4),
+      'Heart rate': pts(numVal(i,'hr'), [[180,4],[140,3],[110,2],[70,0],[55,2],[40,3]], 4),
+      'Respiratory rate': pts(numVal(i,'rr'), [[50,4],[35,3],[25,1],[12,0],[10,1],[6,2]], 4),
+      'Oxygenation': aado2 != null
+        ? pts(aado2, [[500,4],[350,3],[200,2]], 0)
+        : (pao2! > 70 ? 0 : pao2 > 60 ? 1 : pao2 >= 55 ? 3 : 4),
+      if (ph != null) 'Arterial pH': pts(ph, [[7.7,4],[7.6,3],[7.5,1],[7.33,0],[7.25,2],[7.15,3]], 4)
+      else 'Bicarbonate': pts(hco3!, [[52,4],[41,3],[32,1],[22,0],[18,2],[15,3]], 4),
+      'Sodium': pts(numVal(i,'na'), [[180,4],[160,3],[155,2],[150,1],[130,0],[120,2],[111,3]], 4),
+      'Potassium': pts(numVal(i,'k'), [[7,4],[6,3],[5.5,1],[3.5,0],[3,1],[2.5,2]], 4),
+      'Creatinine': arf ? crPts * 2 : crPts,
+      'Haematocrit': pts(numVal(i,'hct'), [[60,4],[50,2],[46,1],[30,0],[20,2]], 4),
+      'White cells': pts(numVal(i,'wbc'), [[40,4],[20,2],[15,1],[3,0],[1,2]], 4),
+      'GCS (15 − GCS)': 15 - gcs,
+    };
+    final aps = items.values.fold<int>(0, (a,b) => a + b);
     final age = numVal(i,'age');
-    int agePts = 0;
-    if (age >= 75) agePts = 6; else if (age >= 65) agePts = 5; else if (age >= 55) agePts = 3; else if (age >= 45) agePts = 2;
-    int chronic = strVal(i,'chronic') == 'none' ? 0 : strVal(i,'chronic') == 'elective' ? 2 : 5;
-    int total = aps + agePts + chronic;
-    double mort;
-    if (total <= 4) mort = 4; else if (total <= 9) mort = 8; else if (total <= 14) mort = 15; else if (total <= 19) mort = 25; else if (total <= 24) mort = 40; else if (total <= 29) mort = 55; else if (total <= 34) mort = 75; else mort = 85;
-    String cat;
-    if (total <= 9) cat = "Low"; else if (total <= 19) cat = "Moderate"; else if (total <= 29) cat = "High"; else cat = "Very high";
+    final agePts = age >= 75 ? 6 : age >= 65 ? 5 : age >= 55 ? 3 : age >= 45 ? 2 : 0;
+    final chronic = int.parse(strVal(i,'chronic'));
+    final total = aps + agePts + chronic;
+    final mort = total <= 4 ? 4 : total <= 9 ? 8 : total <= 14 ? 15 : total <= 19 ? 25 : total <= 24 ? 40 : total <= 29 ? 55 : total <= 34 ? 75 : 85;
+    final cat = total <= 9 ? "Low" : total <= 19 ? "Moderate" : total <= 29 ? "High" : "Very high";
     final bands = [
       band("0–9 — Low (4–8 %)", "0–9", total <= 9, Severity.normal),
       band("10–19 — Moderate (15–25 %)", "10–19", total >= 10 && total <= 19, Severity.moderate),
       band("20–29 — High (40–55 %)", "20–29", total >= 20 && total <= 29, Severity.severe),
       band("≥30 — Very high (75–85 %)", "≥30", total >= 30, Severity.severe),
     ];
-    return CalcOutput(primary: {'label': "APACHE II", 'value': total.toString(), 'severity': total >= 20 ? Severity.severe : total >= 10 ? Severity.moderate : Severity.normal}, secondary: [{'label': "Mortality", 'value': "${mort.toStringAsFixed(0)} %"}, {'label': "APS", 'value': "$aps"}, {'label': "Age points", 'value': "$agePts"}, {'label': "Chronic health", 'value': "$chronic"}], interpretation: "APACHE II $total — $cat risk, estimated non-operative mortality ~${mort.toStringAsFixed(0)} %. APACHE II predicts ICU mortality from physiology + age + chronic health.", details: [{'label': "Total", 'value': "$total/71"}], formula: "Acute Physiology (0–60) + age (0–6) + chronic (0–5) → 0–71", bands: bands, notes: ["APACHE II is ICU admission severity score.", "Mortality rises steeply >20."]);
+    return CalcOutput(primary: {'label': "APACHE II", 'value': total.toString(), 'severity': total >= 20 ? Severity.severe : total >= 10 ? Severity.moderate : Severity.normal}, secondary: [{'label': "Mortality", 'value': "~$mort %"}, {'label': "Acute physiology", 'value': "$aps"}, {'label': "Age points", 'value': "$agePts"}, {'label': "Chronic health", 'value': "$chronic"}], interpretation: "APACHE II $total — $cat risk, approximate non-operative hospital mortality ~$mort %. Severity benchmark for groups of ICU patients, not a prognosis for an individual.", details: items.entries.map((e) => {'label': e.key, 'value': "${e.value}"}).toList(), formula: "Acute Physiology (12 variables) + age (0–6) + chronic health (0–5) → 0–71", bands: bands, notes: ["Use the worst values from the first 24 h of ICU admission.", "Creatinine points are doubled in acute renal failure."]);
   },
   'hinchey': (i){
     final hinchey = strVal(i,'stage');
@@ -1655,7 +1674,7 @@ final Map<String, CalcOutput Function(Map<String,dynamic>)> engines = {
 
 CalculatorMeta? getCalculator(String id){ for(final c in calculators) if(c.id==id) return c; return null; }
 void validateAgainstFields(Map<String,dynamic> inputs, String calcId){
-  final calc=getCalculator(calcId); if(calc==null) throw CalculationError('Unknown calculator: \$calcId');
+  final calc=getCalculator(calcId); if(calc==null) throw CalculationError('Unknown calculator: $calcId');
   for(final f in calc.fields){
     if(f is Map){
       final kind=f['kind'] as String;

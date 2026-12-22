@@ -7,7 +7,7 @@
 [![Version](https://img.shields.io/badge/version-1.4.0%2B4-emerald?label=CliniKit)](pubspec.yaml)
 [![Calculators](https://img.shields.io/badge/calculators-100-blue)](lib/core/data/registry.dart)
 [![Drugs](https://img.shields.io/badge/drugs-59-teal)](lib/core/data/drugs.dart)
-[![Tests](https://img.shields.io/badge/tests-11%2F11-success)](test/widget_test.dart)
+[![Tests](https://img.shields.io/badge/tests-201%2F201-success)](test/clinical_reference_test.dart)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Linux-lightgrey)](android/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -49,7 +49,7 @@
 
 - **100 calculators** across 10 categories, declared in `lib/core/data/registry.dart` and executed by `runCalculator()` in `lib/core/logic/engine.dart`
 - **59 paediatric drugs** across 12 categories in `lib/core/data/drugs.dart`, with weight/age-aware dosing (including fixed-dose band regimens) via `computeDose()` in `lib/core/logic/dose_engine.dart`
-- **28-rule interaction checker** (`lib/core/logic/interactions.dart`) — pair, class and combo rules with severity chips
+- **41-rule interaction checker** (`lib/core/logic/interactions.dart`) — pair, class and combo rules with severity chips
 - **9-band Broselow tape** (`lib/features/paeds/resus_tape.dart`, 3–36 kg) + **9-item resuscitation card** with ETT sizing via `computeResus()`
 - **11-pair unit converter** and **⌘K command palette** (fuzzy search across calculators, drugs, tabs)
 - **100% offline** — all formulas, drug tables and thresholds are in-code Dart constants; no API, no sync, no `INTERNET` permission in `AndroidManifest.xml`
@@ -70,7 +70,7 @@ CliniKit - Offline Clinical Calculators & Paediatric Dosing
 | **Calculators** | 100 searchable, category-grouped, `popular` flagged, with severity bands, interpretation, formula, notes, follow-up | `lib/core/data/registry.dart`, `lib/core/logic/engine.dart` |
 | **Search** | Normalized diacritic/subscript/dash-tolerant search across name/description/useCase/tags/aliases | `lib/core/utils/calc_helpers.dart:normalizeSearchTerm` |
 | **Paeds Dosing** | Weight (0.5–120 kg) + age, regimen/formulation picker, fixed-dose band regimens, volume/tablet math, safeguards (ok/warn/danger) | `lib/core/logic/dose_engine.dart:computeDose` |
-| **Interaction Checker** | 28 rules (pair/class/combo), severity chips, load-from-dose-log, clear | `lib/core/logic/interactions.dart`, `lib/features/paeds/interaction_checker.dart` |
+| **Interaction Checker** | 41 rules (pair/class/combo), severity chips, load-from-dose-log, clear | `lib/core/logic/interactions.dart`, `lib/features/paeds/interaction_checker.dart` |
 | **Broselow Tape** | 9 bands 3–36 kg, tap-to-set weight, per-band ETT/adrenaline/defib/fluid/amio/atropine | `lib/features/paeds/resus_tape.dart` |
 | **Resus Card** | Weight-based arrest/anaphylaxis/defib/fluid/antiarrhythmic dosing + ETT for age | `lib/core/logic/dose_engine.dart:computeResus`, `lib/features/paeds/resus_card.dart` |
 | **Unit Converter** | 11 clinical pairs with two-way live conversion | `lib/features/tools/unit_converter.dart` |
@@ -372,27 +372,30 @@ Engine: `computeDose({drugId, formulationId, regimenId, weightKg, ageMonths, mgP
 
 - **Weight gate** 0.5–120 kg; **age guards** (`minAgeMonths` on drug and formulation) with danger/warn safeguards; neonatal `<1 mo` warning
 - **Weight–age plausibility** vs expected weight — warns on mismatch
-- **mg/kg clamp** to `[min,max]` with warning; **max single cap**; **min effective floor** (`minSingleMg`); **daily cap** vs min(`maxDailyMg`, `maxDailyMgPerKg × w`)
+- **mg/kg clamp** to `[min,max]` with warning; **max single cap**; **min effective floor** (`minSingleMg`); **daily cap** (dose is reduced to fit) vs min(`maxDailyMg`, `maxDailyMgPerKg × w`)
 - **Fixed-dose path** (`DoseRegimen.fixedMg`) for band doses — skips weight scaling, keeps caps, adds `Fixed dose` safeguard
-- **Liquids:** volume = dose/conc rounded to `stepMl`, device advice by volume, flags ≤0.2 mL (error-prone) and ≥15 mL oral (large)
-- **Solids:** tablet count quantized to 0.5 with fraction warnings
+- **Liquids:** volume = dose/conc rounded down to `stepMl` (refused if the dose is below the smallest measurable volume), device advice by volume, flags ≤0.2 mL (error-prone) and ≥15 mL oral (large)
+- **Solids:** rounded **down** to half tablets (whole units for capsules and enteric-coated tablets); refused if the tablet is too strong, warned if less than 80 % of the dose is delivered
+- **Routes:** a regimen marked for one route (`DoseRegimen.routes`) cannot be used with a formulation for another
 - Returns `DoseResult` with computed values, safeguards (`ok`/`warn`/`danger`), warnings and measuring advice
 
 ---
 
 ## 🚨 Interaction Checker
 
-`lib/core/logic/interactions.dart` + `lib/features/paeds/interaction_checker.dart` — 28 rules (pair, class and combo), evaluated offline:
+`lib/core/logic/interactions.dart` + `lib/features/paeds/interaction_checker.dart` — 41 rules (pair, class and combo), evaluated offline:
 
 - Severity chips (severe / moderate / minor), per-finding title, drugs involved, detail, recommendation and monitoring
 - Multi-select drug chips with category dots, "load from dose log", clear
+- Rules are written for drug groups (all aminoglycosides, all NSAIDs, …), so every member is covered
+- No match is shown as "no rule matched — check a formulary", never as "safe"
 - Example rules: domperidone + macrolide QT (severe), gentamicin + furosemide + ibuprofen renal triple (severe), paracetamol + ibuprofen (minor/info)
 
 ---
 
 ## 🩺 Broselow Tape & Resuscitation Card
 
-**Broselow tape** (`lib/features/paeds/resus_tape.dart`) — 9 bands, 3–36 kg (Grey → Green), horizontal scroll; tap a band to set the dosing weight. Each band shows ETT cuffed, adrenaline IV/IM, defibrillation, fluids, amiodarone and atropine, computed live from `computeResus()` at the band midpoint.
+**Broselow tape** (`lib/features/paeds/resus_tape.dart`) — 9 bands, 3–36 kg (Grey → Green), horizontal scroll; tap a band to set the dosing weight. Each band shows a fixed cuffed tube size for its colour, plus adrenaline IV/IM, defibrillation, fluids, amiodarone and atropine from `computeResus()` at the band midpoint.
 
 **Resuscitation card** (`computeResus()` in `lib/core/logic/dose_engine.dart` + `lib/features/paeds/resus_card.dart`):
 
@@ -400,15 +403,15 @@ Engine: `computeDose({drugId, formulationId, regimenId, weightKg, ageMonths, mgP
 |------|--------|------|
 | Adrenaline IV/IO — arrest | 0.01 mg/kg q3–5 min | cap 1 mg |
 | Adrenaline IM — anaphylaxis | 0.01 mg/kg IM | cap 0.5 mg |
-| Defibrillation | 2 J/kg → 4 J/kg | ceiled |
-| Fluid bolus | 20 mL/kg | — |
+| Defibrillation | 2 J/kg → 4 J/kg | cap 200 J → 360 J |
+| Fluid bolus | 20 mL/kg | cap 1000 mL |
 | Amiodarone | 5 mg/kg | cap 300 mg |
 | Lidocaine | 1 mg/kg | cap 100 mg |
 | Atropine | 0.02 mg/kg | min 0.1, max 0.5 mg |
-| Dextrose 10% | 5 mL/kg | — |
+| Dextrose 10% | 5 mL/kg | cap 250 mL |
 | Lorazepam | 0.1 mg/kg | cap 4 mg |
 
-**ETT sizing** (by age): 2–18 y → cuffed `age/4+3.5`, uncuffed `age/4+4`, depth `age/2+12 cm`, suction derived; <2 y fixed ranges. Weight warnings for <3 kg (neonatal) and >50 kg (adult).
+**ETT sizing** (by age): 2–18 y → cuffed `age/4+3.5`, uncuffed `age/4+4`, depth `age/2+12 cm`, suction derived; <1 y cuffed 3.0 / uncuffed 3.5 at 10 cm; 1 y cuffed 3.5 / uncuffed 4.0 at 11 cm; <3 kg newborn by weight. No size is shown without an age. Weight warnings for <3 kg (neonatal) and >50 kg (adult).
 
 ---
 
@@ -484,7 +487,7 @@ CliniKit/
 │   │   ├── logic/
 │   │   │   ├── engine.dart                # runCalculator + 100 engines + shared helpers
 │   │   │   ├── dose_engine.dart           # computeDose (mg/kg + fixed-dose) + computeResus
-│   │   │   └── interactions.dart          # 28 interaction rules + checkInteractions
+│   │   │   └── interactions.dart          # 41 interaction rules + checkInteractions
 │   │   ├── store/app_store.dart           # AppStore ChangeNotifier + SharedPreferences (caps 50)
 │   │   └── widgets/
 │   │       ├── chip_group.dart            # ChipVariant family (5 recipes)
@@ -503,7 +506,8 @@ CliniKit/
 │       └── history/history_page.dart      # calculations + doses, copy JSON, clear
 ├── android/                               # Gradle 7.6.3, namespace com.clinikit.clinikit_app, no INTERNET permission
 ├── linux/                                 # CMake/GTK flutter_linux
-├── test/widget_test.dart                  # 11 tests (engines, dose, resus, dialog, formulary, store, shell)
+├── test/widget_test.dart                  # engines, dose, resus, dialog, formulary, store, shell
+├── test/clinical_reference_test.dart      # reference values for all 100 calculators, dosing, interactions
 ├── pubspec.yaml                           # flutter, provider, shared_preferences, hive, fl_chart, go_router…
 ├── analysis_options.yaml                  # flutter_lints
 ├── CliniKit.apk                           # prebuilt release APK at repo root
@@ -570,7 +574,7 @@ flutter run -d android      # Android device/emulator
 ### Verify
 
 ```bash
-flutter test                     # 11 tests
+flutter test                     # 201 tests
 flutter analyze
 ```
 
@@ -612,7 +616,7 @@ Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`
 
 ### Calculators
 
-1. Header with validated-tools count + verified pill.
+1. Header with tool count + verified pill.
 2. **Search** `TextField` → `normalizeSearchTerm()` against name/description/useCase/abbr/tags/aliases; sort menu (popular / A–Z / category).
 3. Horizontal category chips (All + 10 categories with counts); result count + clear.
 4. 2-column grid cards: tinted category icon, ★ favorite toggle, POPULAR/abbr pills, name, description, tag chips. Empty state when no match.
@@ -667,6 +671,12 @@ Calculations + paediatric dose logs with timestamps, `Copy JSON` export, clear-a
 
 ## 🧪 Testing
 
+`test/clinical_reference_test.dart` drives every calculator through its real form fields and compares it with hand-worked reference values. It also checks that no form input is ignored, that no dose is rounded up, resuscitation maxima and interaction rules.
+
+The reference values follow the published scoring rules but have **not** been signed off by a clinician.
+
+The bilirubin calculator does not contain the AAP 2022 threshold tables: the user reads both thresholds from the chart and enters them.
+
 `test/widget_test.dart` — 11 tests, all offline:
 
 | Test | What it covers |
@@ -686,7 +696,7 @@ Calculations + paediatric dose logs with timestamps, `Copy JSON` export, clear-a
 Run:
 
 ```bash
-flutter test                     # all 11
+flutter test                     # all 201
 flutter test --verbose
 flutter test --coverage          # gen lcov
 ```
@@ -751,7 +761,7 @@ git checkout -b feat/my-change
 # Deps + checks
 flutter pub get
 flutter analyze          # must show 0 errors
-flutter test             # must show 11/11
+flutter test             # must show all passing
 
 # Commit — conventional commits
 git commit -m "feat(calculators): add FEUrea calculator"
@@ -760,7 +770,7 @@ git push origin feat/my-change
 ```
 
 - Style: Material 3, `CalculationError` for validation, `Band`/`CalcOutput` for results; tabular numerals on numbers
-- Adding a calculator: 1) `CalculatorMeta` in `registry.dart`, 2) engine in `engine.dart`, 3) case in `widget_test.dart`, 4) update README tables
+- Adding a calculator: 1) `CalculatorMeta` in `registry.dart`, 2) engine in `engine.dart`, 3) reference case in `clinical_reference_test.dart` (required for every calculator), 4) update README tables
 - Adding a drug: 1) append `Drug` in `drugs.dart` (unique id), 2) verify `computeDose` clamps/caps, 3) add integrity coverage if new category
 
 ---
@@ -795,6 +805,6 @@ MIT License — Copyright (c) 2026 CliniKit contributors
 ---
 
 <p align="center">
-  <b>CliniKit</b> — 100 calculators · 59 drugs · 28 interaction rules · 9-band tape · 100% offline<br/>
+  <b>CliniKit</b> — 100 calculators · 59 drugs · 41 interaction rules · 9-band tape · 100% offline<br/>
   <code>lib/main.dart</code> → <code>AppStore.load()</code> → <code>AppShell</code> → point-of-care answers
 </p>
