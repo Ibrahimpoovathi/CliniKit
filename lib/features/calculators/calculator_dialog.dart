@@ -158,7 +158,8 @@ class _ResultCard extends StatelessWidget {
       const SizedBox(height:10),
       Text(result.primary['label'], style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, letterSpacing:0.6, color: cs.onSurfaceVariant)),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children:[
-        Text('${result.primary['value']}', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing:-1, height:1)),
+        // Word-style results ("Bishop ≥ …", vital ranges) wrap instead of running off a phone screen.
+        Flexible(child: Text('${result.primary['value']}', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: '${result.primary['value']}'.length>12?-0.3:-1, height:1.1, fontSize: '${result.primary['value']}'.length>12?20:null))),
         const SizedBox(width:6),
         Text(result.primary['unit']??'', style: TextStyle(fontSize:14, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
       ]),
@@ -169,7 +170,7 @@ class _ResultCard extends StatelessWidget {
         const SizedBox(height:14),
         Text('Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize:11, letterSpacing:0.6)),
         const SizedBox(height:6),
-        ...result.secondary.map((s)=> Container(margin: const EdgeInsets.only(bottom:6), padding: const EdgeInsets.symmetric(horizontal:12, vertical:9), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:[Text(s['label'], style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)), Text('${s['value']} ${s['unit']??''}', style: const TextStyle(fontSize:11, fontWeight: FontWeight.w800))]))),
+        ...result.secondary.map((s)=> Container(margin: const EdgeInsets.only(bottom:6), padding: const EdgeInsets.symmetric(horizontal:12, vertical:9), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children:[Flexible(flex:2, child: Text(s['label'], style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600))), const SizedBox(width:10), Flexible(flex:3, child: Text('${s['value']} ${s['unit']??''}', textAlign: TextAlign.right, style: const TextStyle(fontSize:11, fontWeight: FontWeight.w800)))]))),
       ],
       if(result.bands!=null) ...[
         const SizedBox(height:14),
@@ -180,8 +181,9 @@ class _ResultCard extends StatelessWidget {
           final bc = _sevColor(b.severity, context);
           final bStyle = severityFor(context, b.severity.name);
           return Container(margin: const EdgeInsets.only(bottom:6), padding: const EdgeInsets.symmetric(horizontal:12, vertical:10), decoration: BoxDecoration(color: active? bStyle.chipBg: cs.surface, border: Border.all(color: active? bStyle.border: Theme.of(context).dividerColor), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:[
-            Row(children:[if(active) Icon(Icons.check_circle_rounded, size:14, color: bc), if(active) const SizedBox(width:6), Text(b.label, style: TextStyle(fontWeight: active? FontWeight.w800: FontWeight.w600, fontSize:11.5, color: active? bc: cs.onSurface))]),
-            Text(b.range, style: TextStyle(fontSize:10.5, color: active? bc.withOpacity(0.85): cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
+            Flexible(flex:3, child: Row(mainAxisSize: MainAxisSize.min, children:[if(active) Icon(Icons.check_circle_rounded, size:14, color: bc), if(active) const SizedBox(width:6), Flexible(child: Text(b.label, style: TextStyle(fontWeight: active? FontWeight.w800: FontWeight.w600, fontSize:11.5, color: active? bc: cs.onSurface)))])),
+            const SizedBox(width:10),
+            Flexible(flex:2, child: Text(b.range, textAlign: TextAlign.right, style: TextStyle(fontSize:10.5, color: active? bc.withOpacity(0.85): cs.onSurfaceVariant, fontWeight: FontWeight.w600))),
           ]));
         }),
       ],

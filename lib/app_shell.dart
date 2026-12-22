@@ -23,7 +23,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
     if(s.patient['onboarded']==true) return;
     _shownOnboard=true;
     showDialog(context: context, barrierDismissible:false, builder:(c)=> AlertDialog(
-      title: Row(children:[Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(10)), child: Icon(Icons.waving_hand_rounded, color: Theme.of(context).colorScheme.primary)), const SizedBox(width:10), const Text('Welcome to CliniKit')]),
+      title: Row(children:[Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer, borderRadius: BorderRadius.circular(10)), child: Icon(Icons.waving_hand_rounded, color: Theme.of(context).colorScheme.primary)), const SizedBox(width:10), const Flexible(child: Text('Welcome to CliniKit'))]),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children:[
         const Text('Offline • Private', style: TextStyle(fontWeight: FontWeight.w800, fontSize:12, letterSpacing:0.6)),
         const SizedBox(height:8),
@@ -47,14 +47,14 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
         elevation: 0,
         scrolledUnderElevation: 1,
         title: Row(children:[
-          MouseRegion(
+          Flexible(flex: MediaQuery.of(context).size.width > 700 ? 0 : 1, child: MouseRegion(
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
               onTap: ()=> _setTab(0),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-                child: Row(children:[
+                child: Row(mainAxisSize: MainAxisSize.min, children:[
                   Container(
                     height: 36, width: 36,
                     decoration: BoxDecoration(
@@ -65,17 +65,17 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
                     child: const Icon(Icons.medical_services_rounded, color: Colors.white, size:20),
                   ),
                   const SizedBox(width:10),
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-                    Row(children:[
+                  Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
+                    Row(mainAxisSize: MainAxisSize.min, children:[
                       const Text('Clini', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
                       Text('Kit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: Theme.of(context).colorScheme.primary)),
                     ]),
-                    Text('The Clinician\'s Toolkit', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
-                  ]),
+                    Text('The Clinician\'s Toolkit', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
+                  ])),
                 ]),
               ),
             ),
-          ),
+          )),
           const SizedBox(width:12),
           if (MediaQuery.of(context).size.width > 700)
             Expanded(child: Align(alignment: Alignment.center, child: ConstrainedBox(

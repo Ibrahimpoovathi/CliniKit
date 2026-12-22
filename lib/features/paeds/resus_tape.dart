@@ -28,8 +28,8 @@ class ResusTape extends StatelessWidget {
         Icon(Icons.straighten_rounded, size:16, color: cs.primary),
         const SizedBox(width:6),
         Text("Broselow Tape 3–36 kg", style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const Spacer(),
-        Text("Tap a band to set weight", style: Theme.of(context).textTheme.labelSmall),
+        const SizedBox(width:8),
+        Expanded(child: Text("Tap a band to set weight", textAlign: TextAlign.right, style: Theme.of(context).textTheme.labelSmall)),
       ]),
       const SizedBox(height:8),
       SizedBox(height: 220, child: ListView.separated(

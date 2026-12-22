@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/data/drugs.dart';
 import '../../core/logic/dose_engine.dart';
@@ -168,9 +169,11 @@ class _S extends State<PaedsPage>{
         Row(children:[
           Expanded(child: OutlinedButton.icon(onPressed: ()=> _showCompare(), icon: const Icon(Icons.compare_rounded, size:18), label: const Text('Compare formulations'))),
           const SizedBox(width:10),
-          Expanded(child: OutlinedButton.icon(onPressed: (){
-            final w=double.tryParse(weightCtrl.text)??0;
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Dose copied: ${result!.computed['doseMg']} mg = ${result!.computed['displayAmount']} • ${w}kg')));
+          Expanded(child: OutlinedButton.icon(onPressed: () async {
+            final d=result!;
+            final text='${d.drug['genericName']} (${d.formulation['label']}): ${d.computed['doseMg']} mg = ${d.computed['displayAmount']}, ${d.computed['frequencyDisplay']} • ${d.computed['weightKg']} kg';
+            await Clipboard.setData(ClipboardData(text: text));
+            if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied $text')));
           }, icon: const Icon(Icons.copy_rounded, size:18), label: const Text('Copy'))),
         ]),
       ],
@@ -281,7 +284,7 @@ class _DoseResultCard extends StatelessWidget {
       Wrap(spacing:6, runSpacing:6, children: result.safeguards.map((s){
         final style = severityFor(context, s.level == 'danger' ? 'severe' : s.level == 'warn' ? 'moderate' : 'normal');
         final ic = s.level=='danger'? Icons.dangerous_rounded : s.level=='warn'? Icons.warning_rounded : Icons.check_circle_rounded;
-        return Container(padding: const EdgeInsets.symmetric(horizontal:9, vertical:5), decoration: BoxDecoration(color: style.chipBg, borderRadius: BorderRadius.circular(20), border: Border.all(color: style.chipBorder)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(ic, size:12, color: style.chipText), const SizedBox(width:4), Text(s.label, style: TextStyle(fontSize:10.5, fontWeight: FontWeight.w700, color: style.chipText))]));
+        return Container(padding: const EdgeInsets.symmetric(horizontal:9, vertical:5), decoration: BoxDecoration(color: style.chipBg, borderRadius: BorderRadius.circular(20), border: Border.all(color: style.chipBorder)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(ic, size:12, color: style.chipText), const SizedBox(width:4), Flexible(child: Text(s.label, style: TextStyle(fontSize:10.5, fontWeight: FontWeight.w700, color: style.chipText)))]));
       }).toList()),
       if(result.warnings.isNotEmpty) ...[
         const SizedBox(height:10),

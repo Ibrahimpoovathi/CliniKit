@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/logic/dose_engine.dart';
 
 class ResusCard extends StatelessWidget {
@@ -25,7 +26,7 @@ class ResusCard extends StatelessWidget {
       ...r.items.map((it)=> Container(margin: const EdgeInsets.only(bottom:8), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isDark? Colors.white.withOpacity(0.06): Colors.white.withOpacity(0.9), borderRadius: BorderRadius.circular(12), border: Border.all(color: isDark? Colors.white12: Colors.red.shade100)), child: Row(crossAxisAlignment: CrossAxisAlignment.center, children:[
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
           Row(children:[
-            Text(it.label, style: TextStyle(fontWeight: FontWeight.w800, fontSize:11.5, color: isDark? Colors.white: Colors.grey.shade900)),
+            Flexible(child: Text(it.label, style: TextStyle(fontWeight: FontWeight.w800, fontSize:11.5, color: isDark? Colors.white: Colors.grey.shade900))),
             if(it.capped==true) Container(margin: const EdgeInsets.only(left:6), padding: const EdgeInsets.symmetric(horizontal:6, vertical:2), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : Colors.amber.shade100, borderRadius: BorderRadius.circular(20)), child: Text('MAX', style: TextStyle(fontSize:8, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFFBBF24) : Colors.amber.shade800))),
           ]),
           Text(it.detail, style: TextStyle(fontSize:10.5, color: isDark? Colors.white70: Colors.grey.shade600)),
@@ -54,9 +55,17 @@ class ResusCard extends StatelessWidget {
       const SizedBox(height:12),
       SizedBox(width: double.infinity, child: OutlinedButton.icon(
         style: OutlinedButton.styleFrom(backgroundColor: isDark? Colors.white.withOpacity(0.1): Colors.white, foregroundColor: isDark? Colors.white : Colors.red.shade700, side: BorderSide(color: isDark? Colors.white24 : Colors.red.shade200)),
-        onPressed:(){
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Resus card for ${weightKg.toStringAsFixed(1)} kg ready — share or print from screenshot (offline).'), behavior: SnackBarBehavior.floating));
-        }, icon: const Icon(Icons.share_rounded, size:16), label: const Text('Share / Print card'))),
+        onPressed:() async {
+          final text = [
+            'CliniKit resuscitation card — ${weightKg.toStringAsFixed(1)} kg',
+            ...r.weightWarnings,
+            for(final it in r.items) '${it.label}: ${it.value} ${it.unit} [${it.detail}]',
+            if(r.ett!=null) 'ETT: cuffed ${r.ett!['cuffed']}, uncuffed ${r.ett!['uncuffed']}, oral depth ${r.ett!['oralDepthCm']}, suction ${r.ett!['suctionFr']}',
+            'Requires independent double-check. Follow PALS/APLS guidelines.',
+          ].join('\n');
+          await Clipboard.setData(ClipboardData(text: text));
+          if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Resus card for ${weightKg.toStringAsFixed(1)} kg copied — paste it into a message or document.'), behavior: SnackBarBehavior.floating));
+        }, icon: const Icon(Icons.copy_rounded, size:16), label: const Text('Copy card'))),
       const SizedBox(height:4),
       Text('All resuscitation doses require independent double-check. Follow PALS/APLS guidelines.', style: TextStyle(fontSize:10, color: isDark? Colors.white60: Colors.red.shade700.withOpacity(0.8), fontStyle: FontStyle.italic)),
     ])));

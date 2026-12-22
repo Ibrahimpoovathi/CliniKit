@@ -358,6 +358,12 @@ void main() {
       final r = computeDose(drugId: 'paracetamol', formulationId: 'tab500', regimenId: 'q6h', weightKg: 5);
       expect(r.ok, isFalse); expect(r.error, contains('too strong'));
     });
+    test('shown doses have no floating-point noise', () {
+      for (final d in drugs) { for (final r in d.dosing.regimens) { for (final f in d.formulations) { for (final w in [3.0, 7.3, 12.0, 21.7]) {
+        final x = computeDose(drugId: d.id, formulationId: f.id, regimenId: r.id, weightKg: w);
+        if (x.ok) expect('${x.computed['doseMg']}'.split('.').last.length, lessThanOrEqualTo(4), reason: '${d.id} $w kg');
+      } } } }
+    });
     test('IV regimen refused for an oral tablet', () => expect(computeDose(drugId: 'ranitidine', formulationId: 'tab150', regimenId: 'iv', weightKg: 50).error, contains('IV')));
     test('limits written in regimen labels are applied', () {
       expect(computeDose(drugId: 'furosemide', formulationId: 'iv10', regimenId: 'iv', weightKg: 60).computed['doseMg'], 20);
