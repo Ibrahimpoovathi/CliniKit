@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/data/drugs.dart';
 import '../../core/logic/dose_engine.dart';
@@ -20,18 +21,23 @@ class _S extends State<PaedsPage>{
   String? error;
   DrugCategoryId? filterCat;
   final _formKey = GlobalKey<FormState>();
-  @override void initState(){ super.initState(); selectedDrug=drugs.first; selectedRegimen=selectedDrug!.dosing.regimens.first.id; selectedForm=selectedDrug!.formulations.first.id; }
+  @override void initState(){ super.initState(); selectedDrug=drugs.first; selectedRegimen=selectedDrug!.dosing.regimens.first.id; selectedForm=_forms.first.id; }
+  /// Formulations whose route matches the selected regimen.
+  List<DrugFormulation> get _forms {
+    final reg=selectedDrug!.dosing.regimens.firstWhere((r)=>r.id==selectedRegimen);
+    return selectedDrug!.formulations.where((f)=> regimenAllowsRoute(reg, f.route)).toList();
+  }
   void _compute(){
     if(!_formKey.currentState!.validate()) return;
     try{
       final w=double.tryParse(weightCtrl.text); if(w==null) throw Exception('Enter valid weight');
       final age=int.tryParse(ageCtrl.text);
       final r=computeDose(drugId:selectedDrug!.id, formulationId:selectedForm!, regimenId:selectedRegimen!, weightKg:w, ageMonths:age, mgPerKg:customMgPerKg);
-      if(!r.ok) { setState(()=> error=r.error); return; }
+      if(!r.ok) { setState((){ error=r.error; result=null; }); return; }
       setState(()=> result=r);
       context.read<AppStore>().addDoseLog({'drugId':r.drug['id'],'drugName':r.drug['genericName'],'formulation':r.formulation['label'],'weightKg':w,'doseMg':r.computed['doseMg'],'volumeMl':r.computed['volumeMl'],'createdAt':DateTime.now().toIso8601String()});
       setState(()=> error=null);
-    } catch(e){ setState(()=> error=e.toString()); }
+    } catch(e){ setState((){ error=e.toString(); result=null; }); }
   }
   @override Widget build(BuildContext context){
     final cats=drugCategories;
@@ -61,7 +67,7 @@ class _S extends State<PaedsPage>{
         Wrap(spacing:6, runSpacing:6, children:[3,5,10,15,20,25].map((w)=> ActionChip(
           label: Text('${w}kg', style: const TextStyle(fontSize:11, fontWeight: FontWeight.w700)),
           avatar: Icon(Icons.monitor_weight_outlined, size:12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          onPressed: (){ weightCtrl.text=w.toString(); final age = w<1? 0: w<10? (w*6).round(): w<20? ( (w-8)/2*12).round(): 96; ageCtrl.text=age.toString(); setState(()=> result=null); },
+          onPressed: (){ weightCtrl.text=w.toString(); final age = const {3:0,5:2,10:12,15:42,20:60,25:72}[w] ?? 0; ageCtrl.text=age.toString(); setState(()=> result=null); },
         )).toList()),
         const SizedBox(height:4),
         Text('Tap a preset to fill weight + estimated age (editable)', style: TextStyle(fontSize:10, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500)),
@@ -102,7 +108,7 @@ class _S extends State<PaedsPage>{
           onChanged:(v)=> setState((){
             selectedDrug=v;
             selectedRegimen=v!.dosing.regimens.first.id;
-            selectedForm=v.formulations.first.id;
+            selectedForm=_forms.first.id;
             result=null;
             error=null;
           })
@@ -118,12 +124,15 @@ class _S extends State<PaedsPage>{
           ), child: RadioListTile<String>(
             title: Text(r.label, style: const TextStyle(fontSize:12.5, fontWeight: FontWeight.w700)),
             subtitle: Text('${r.fixedMg!=null ? 'Fixed ${r.fixedMg} mg' : '${r.mgPerKg} mg/kg'} • ${r.perDay}×/day${r.note!=null?' • ${r.note}':''}', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            value:r.id, groupValue:selectedRegimen, onChanged:(v)=> setState(()=> selectedRegimen=v), activeColor: cs.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), dense:true,
+            value:r.id, groupValue:selectedRegimen, onChanged:(v)=> setState((){
+              selectedRegimen=v; result=null; error=null;
+              if(!_forms.any((f)=>f.id==selectedForm)) selectedForm=_forms.first.id;
+            }), activeColor: cs.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), dense:true,
           ))),
           const SizedBox(height:6),
           Text('Formulation', style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize:11, letterSpacing:0.8)),
           const SizedBox(height:6),
-          ...selectedDrug!.formulations.map((f)=> Container(margin: const EdgeInsets.only(bottom:8), decoration: BoxDecoration(
+          ..._forms.map((f)=> Container(margin: const EdgeInsets.only(bottom:8), decoration: BoxDecoration(
             color: selectedForm==f.id? cs.primary.withOpacity(0.08): cs.surfaceContainerHighest.withOpacity(0.4),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: selectedForm==f.id? cs.primary.withOpacity(0.25): Theme.of(context).dividerColor),
@@ -133,7 +142,7 @@ class _S extends State<PaedsPage>{
               Text('${f.route} • ${f.strengthMg} mg / ${f.perUnit} • ${f.device}', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               if(f.note!=null) Padding(padding: const EdgeInsets.only(top:2), child: Text(f.note!, style: TextStyle(fontSize:10, color: isDark ? const Color(0xFFFBBF24) : Colors.orange.shade700, fontWeight: FontWeight.w600))),
             ]),
-            value:f.id, groupValue:selectedForm, onChanged:(v)=> setState(()=> selectedForm=v), activeColor: cs.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), dense:true,
+            value:f.id, groupValue:selectedForm, onChanged:(v)=> setState((){ selectedForm=v; result=null; error=null; }), activeColor: cs.primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), dense:true,
           ))),
           // Indications + cautions
           const SizedBox(height:8),
@@ -160,16 +169,18 @@ class _S extends State<PaedsPage>{
         Row(children:[
           Expanded(child: OutlinedButton.icon(onPressed: ()=> _showCompare(), icon: const Icon(Icons.compare_rounded, size:18), label: const Text('Compare formulations'))),
           const SizedBox(width:10),
-          Expanded(child: OutlinedButton.icon(onPressed: (){
-            final w=double.tryParse(weightCtrl.text)??0;
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Dose copied: ${result!.computed['doseMg']} mg = ${result!.computed['displayAmount']} • ${w}kg')));
+          Expanded(child: OutlinedButton.icon(onPressed: () async {
+            final d=result!;
+            final text='${d.drug['genericName']} (${d.formulation['label']}): ${d.computed['doseMg']} mg = ${d.computed['displayAmount']}, ${d.computed['frequencyDisplay']} • ${d.computed['weightKg']} kg';
+            await Clipboard.setData(ClipboardData(text: text));
+            if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copied $text')));
           }, icon: const Icon(Icons.copy_rounded, size:18), label: const Text('Copy'))),
         ]),
       ],
       const SizedBox(height:16),
-      ResusCard(weightKg: double.tryParse(weightCtrl.text) ?? 0, ageYears: (int.tryParse(ageCtrl.text)??0)/12),
+      ResusCard(weightKg: double.tryParse(weightCtrl.text) ?? 0, ageYears: int.tryParse(ageCtrl.text)==null ? null : int.parse(ageCtrl.text)/12),
       const SizedBox(height:12),
-      ResusTape(weightKg: double.tryParse(weightCtrl.text) ?? 0, onSelectWeight: (w){ setState(()=> weightCtrl.text=w.toStringAsFixed(w.truncateToDouble()==w?0:1)); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Weight set to ${w.toStringAsFixed(1)} kg via Broselow tape"))); }),
+      ResusTape(weightKg: double.tryParse(weightCtrl.text) ?? 0, onSelectWeight: (w){ setState((){ weightCtrl.text=w.toStringAsFixed(w.truncateToDouble()==w?0:1); ageCtrl.clear(); /* the old age belongs to another child */ result=null; error=null; }); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Weight set to ${w.toStringAsFixed(1)} kg via Broselow tape"))); }),
       const InteractionChecker(),
       const SizedBox(height:16),
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
@@ -195,7 +206,7 @@ class _S extends State<PaedsPage>{
       Text('Compare formulations — ${selectedDrug!.genericName}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       Text('Weight ${w}kg • All doses recalculated per formulation', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       const SizedBox(height:12),
-      ...selectedDrug!.formulations.map((f){
+      ..._forms.map((f){
         final r=computeDose(drugId:selectedDrug!.id, formulationId:f.id, regimenId:selectedRegimen!, weightKg:w, ageMonths:age);
         final isSel = f.id==selectedForm;
         return Container(margin: const EdgeInsets.only(bottom:10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: isSel? cs.primaryContainer.withOpacity(0.5): cs.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: isSel? cs.primary.withOpacity(0.3): Theme.of(context).dividerColor)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
@@ -273,7 +284,7 @@ class _DoseResultCard extends StatelessWidget {
       Wrap(spacing:6, runSpacing:6, children: result.safeguards.map((s){
         final style = severityFor(context, s.level == 'danger' ? 'severe' : s.level == 'warn' ? 'moderate' : 'normal');
         final ic = s.level=='danger'? Icons.dangerous_rounded : s.level=='warn'? Icons.warning_rounded : Icons.check_circle_rounded;
-        return Container(padding: const EdgeInsets.symmetric(horizontal:9, vertical:5), decoration: BoxDecoration(color: style.chipBg, borderRadius: BorderRadius.circular(20), border: Border.all(color: style.chipBorder)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(ic, size:12, color: style.chipText), const SizedBox(width:4), Text(s.label, style: TextStyle(fontSize:10.5, fontWeight: FontWeight.w700, color: style.chipText))]));
+        return Container(padding: const EdgeInsets.symmetric(horizontal:9, vertical:5), decoration: BoxDecoration(color: style.chipBg, borderRadius: BorderRadius.circular(20), border: Border.all(color: style.chipBorder)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(ic, size:12, color: style.chipText), const SizedBox(width:4), Flexible(child: Text(s.label, style: TextStyle(fontSize:10.5, fontWeight: FontWeight.w700, color: style.chipText)))]));
       }).toList()),
       if(result.warnings.isNotEmpty) ...[
         const SizedBox(height:10),

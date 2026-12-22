@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class UnitConverterPage extends StatefulWidget {
   const UnitConverterPage({super.key});
@@ -94,7 +95,12 @@ class _S extends State<UnitConverterPage> {
         Row(children:[
           OutlinedButton(onPressed: (){ aCtrl.clear(); bCtrl.clear(); }, child: const Text("Clear")),
           const SizedBox(width:8),
-          FilledButton(onPressed: (){ final t = aCtrl.text; if(t.isNotEmpty) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Copied $t ${p['a']} = ${bCtrl.text} ${p['b']}"))); }, child: const Text("Copy")),
+          FilledButton(onPressed: () async {
+            if(aCtrl.text.isEmpty || bCtrl.text.isEmpty) return;
+            final text = "${aCtrl.text} ${p['a']} = ${bCtrl.text} ${p['b']}";
+            await Clipboard.setData(ClipboardData(text: text));
+            if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Copied $text")));
+          }, child: const Text("Copy")),
         ]),
       ])),
     );

@@ -40,7 +40,7 @@ class DashboardPage extends StatelessWidget {
             const SizedBox(height:6),
             Text('Fast, reliable answers at the point of care', style: TextStyle(fontSize:15, fontWeight: FontWeight.w600, height:1.3, color: cs.onSurface)),
             const SizedBox(height:6),
-            Text('${cals.length} validated calculators across ${calculatorCategories.length} sections, plus ${drugs.length} paediatric drugs — 100% offline, no network required.', style: TextStyle(color: cs.onSurfaceVariant, fontSize:12, height:1.5)),
+            Text('${cals.length} calculators across ${calculatorCategories.length} sections, plus ${drugs.length} paediatric drugs — 100% offline, no network required.', style: TextStyle(color: cs.onSurfaceVariant, fontSize:12, height:1.5)),
             const SizedBox(height:16),
             Wrap(spacing:10, runSpacing:10, children:[
               FilledButton.icon(onPressed:()=>onNavigate(1), icon: const Icon(Icons.calculate_rounded, size:18), label: const Text('Open calculators', style: TextStyle(fontWeight: FontWeight.w600))),

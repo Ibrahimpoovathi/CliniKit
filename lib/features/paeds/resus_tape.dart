@@ -6,16 +6,17 @@ class ResusTape extends StatelessWidget {
   final Function(double) onSelectWeight;
   const ResusTape({super.key, required this.weightKg, required this.onSelectWeight});
 
+  // Cuffed tube size is the tape's own printed value per colour, not an age formula.
   static const bands = [
-    {'label': "Grey", 'range': "3–5 kg", 'mid': 4.0, 'color': 0xFF9CA3AF},
-    {'label': "Pink", 'range': "6–7 kg", 'mid': 6.5, 'color': 0xFFF472B6},
-    {'label': "Red", 'range': "8–9 kg", 'mid': 8.5, 'color': 0xFFEF4444},
-    {'label': "Purple", 'range': "10–11 kg", 'mid': 10.5, 'color': 0xFF8B5CF6},
-    {'label': "Yellow", 'range': "12–14 kg", 'mid': 13.0, 'color': 0xFFEAB308},
-    {'label': "White", 'range': "15–18 kg", 'mid': 16.5, 'color': 0xFFFAFAF9},
-    {'label': "Blue", 'range': "19–23 kg", 'mid': 21.0, 'color': 0xFF3B82F6},
-    {'label': "Orange", 'range': "24–29 kg", 'mid': 26.5, 'color': 0xFFF97316},
-    {'label': "Green", 'range': "30–36 kg", 'mid': 33.0, 'color': 0xFF22C55E},
+    {'label': "Grey", 'lo': 3.0, 'ett': "3.0 mm", 'range': "3–5 kg", 'mid': 4.0, 'color': 0xFF9CA3AF},
+    {'label': "Pink", 'lo': 6.0, 'ett': "3.0 mm", 'range': "6–7 kg", 'mid': 6.5, 'color': 0xFFF472B6},
+    {'label': "Red", 'lo': 8.0, 'ett': "3.0 mm", 'range': "8–9 kg", 'mid': 8.5, 'color': 0xFFEF4444},
+    {'label': "Purple", 'lo': 10.0, 'ett': "3.5 mm", 'range': "10–11 kg", 'mid': 10.5, 'color': 0xFF8B5CF6},
+    {'label': "Yellow", 'lo': 12.0, 'ett': "4.0 mm", 'range': "12–14 kg", 'mid': 13.0, 'color': 0xFFEAB308},
+    {'label': "White", 'lo': 15.0, 'ett': "4.5 mm", 'range': "15–18 kg", 'mid': 16.5, 'color': 0xFFFAFAF9},
+    {'label': "Blue", 'lo': 19.0, 'ett': "5.0 mm", 'range': "19–23 kg", 'mid': 21.0, 'color': 0xFF3B82F6},
+    {'label': "Orange", 'lo': 24.0, 'ett': "5.5 mm", 'range': "24–29 kg", 'mid': 26.5, 'color': 0xFFF97316},
+    {'label': "Green", 'lo': 30.0, 'ett': "6.0 mm", 'range': "30–36 kg", 'mid': 33.0, 'color': 0xFF22C55E},
   ];
 
   @override
@@ -27,8 +28,8 @@ class ResusTape extends StatelessWidget {
         Icon(Icons.straighten_rounded, size:16, color: cs.primary),
         const SizedBox(width:6),
         Text("Broselow Tape 3–36 kg", style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const Spacer(),
-        Text("Tap a band to set weight", style: Theme.of(context).textTheme.labelSmall),
+        const SizedBox(width:8),
+        Expanded(child: Text("Tap a band to set weight", textAlign: TextAlign.right, style: Theme.of(context).textTheme.labelSmall)),
       ]),
       const SizedBox(height:8),
       SizedBox(height: 220, child: ListView.separated(
@@ -38,8 +39,9 @@ class ResusTape extends StatelessWidget {
         itemBuilder: (ctx, idx){
           final b = bands[idx];
           final mid = b['mid'] as double;
-          final isActive = (weightKg >= (mid-2) && weightKg <= (mid+2)) || (idx==0 && weightKg<5) || (idx==bands.length-1 && weightKg>30);
-          final res = computeResus(weightKg: mid, ageYears: mid/2);
+          final next = idx+1<bands.length ? bands[idx+1]['lo'] as double : 37.0;
+          final isActive = weightKg >= (b['lo'] as double) && weightKg < next;
+          final res = computeResus(weightKg: mid);
           final color = Color(b['color'] as int);
           return GestureDetector(
             onTap: ()=> onSelectWeight(mid),
@@ -62,7 +64,7 @@ class ResusTape extends StatelessWidget {
                 ]),
                 Text(b['range'] as String, style: TextStyle(fontSize:10, color: cs.onSurfaceVariant)),
                 const Divider(height:10),
-                Text("ETT cuffed: ${res.ett?['cuffed'] ?? '-'}", style: TextStyle(fontSize:10, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                Text("ETT cuffed: ${b['ett']}", style: TextStyle(fontSize:10, fontWeight: FontWeight.w600, color: cs.onSurface)),
                 Text("Adren IV: ${res.items.isNotEmpty ? res.items[0].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
                 Text("Adren IM: ${res.items.length>1 ? res.items[1].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
                 Text("Defib: ${res.items.length>2 ? res.items[2].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),

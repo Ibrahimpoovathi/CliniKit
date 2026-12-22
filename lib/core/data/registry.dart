@@ -404,7 +404,7 @@ List<CalculatorMeta> get calculators => [
     useCase: "Bleeding-risk assessment when starting or continuing anticoagulation in AF.",
     tags: ["bleeding", "anticoagulation", "af", "doac"],
     fields: [
-      { "kind": "checkbox", "id": "age74", "label": "Age ≥ 74 years (O — old age)", "points": 1 },
+      { "kind": "checkbox", "id": "age74", "label": "Age ≥ 75 years (O — old age)", "points": 1 },
       { "kind": "checkbox", "id": "hgb", "label": "Reduced haemoglobin / anaemia (R)", "points": 2, "helpText": "Hgb < 12 g/dL (≈ Hct < 36 %).",
       },
       { "kind": "checkbox", "id": "bleed", "label": "Bleeding history (B)", "points": 2 },
@@ -988,9 +988,9 @@ List<CalculatorMeta> get calculators => [
     fields: [
       { "kind": "select", "id": "bili", "label": "Total bilirubin",
         "options": [
-          { "value": "1", "label": "< 17 µmol/L / < 1.0 mg/dL (1)" },
-          { "value": "2", "label": "17 – 34 µmol/L / 1.0 – 2.0 mg/dL (2)" },
-          { "value": "3", "label": "> 34 µmol/L / > 2.0 mg/dL (3)" },
+          { "value": "1", "label": "< 34 µmol/L / < 2.0 mg/dL (1)" },
+          { "value": "2", "label": "34 – 50 µmol/L / 2.0 – 3.0 mg/dL (2)" },
+          { "value": "3", "label": "> 50 µmol/L / > 3.0 mg/dL (3)" },
         ],
       },
       { "kind": "select", "id": "albumin", "label": "Serum albumin",
@@ -1420,7 +1420,7 @@ List<CalculatorMeta> get calculators => [
       { "kind": "select", "id": "patient", "label": "Patient",
         "options": [
           { "value": "adult", "label": "Adult" },
-          { "value": "child", "label": "Child / infant" },
+          { "value": "child", "label": "Infant / young child" },
         ],
       },
       { "kind": "checkbox", "id": "head", "label": "Head & neck" },
@@ -1662,9 +1662,9 @@ List<CalculatorMeta> get calculators => [
     fields: [
       { "kind": "select", "id": "eyes", "label": "Eye response (E)", "options": [
         { "value": "4", "label": "4 — Eyelids open / tracking / blinking to command" },
-        { "value": "3", "label": "3 — Eyelids open to loud voice" },
-        { "value": "2", "label": "2 — Eyelids open to pain" },
-        { "value": "1", "label": "1 — Eyelids closed but open to pain (no counter-stimulation)" },
+        { "value": "3", "label": "3 — Eyelids open but not tracking" },
+        { "value": "2", "label": "2 — Eyelids closed but open to loud voice" },
+        { "value": "1", "label": "1 — Eyelids closed but open to pain" },
         { "value": "0", "label": "0 — Eyelids remain closed to pain" },
       ] },
       { "kind": "select", "id": "motor", "label": "Motor response (M)", "options": [
@@ -1966,7 +1966,7 @@ List<CalculatorMeta> get calculators => [
   CalculatorMeta(id: "pedsweight",
     name: "Paediatric Weight Estimation",
     category: CalculatorCategoryId.paediatrics,
-    description: "Estimated weight from age using APLS, Luscombe-Owens and infant formulas.",
+    description: "Estimated weight from age using the APLS formulas.",
     useCase: "Emergency weight estimation when actual weight unavailable.",
     tags: ["weight", "estimation", "apls", "resus"],
     fields: [
@@ -2141,9 +2141,9 @@ List<CalculatorMeta> get calculators => [
         { "value": "3", "label": "3 — Absent / minimal" },
       ] },
       { "kind": "select", "id": "spo2", "label": "SpO₂ in room air", "options": [
-        { "value": "0", "label": "0 — ≥ 94 %" },
-        { "value": "1", "label": "1 — 90 – 93 %" },
-        { "value": "2", "label": "2 — ≤ 89 %" },
+        { "value": "0", "label": "0 — ≥ 95 %" },
+        { "value": "1", "label": "1 — 92 – 94 %" },
+        { "value": "2", "label": "2 — < 92 %" },
       ] },
     ],
     outputLabel: "PRAM",
@@ -2204,7 +2204,7 @@ List<CalculatorMeta> get calculators => [
     name: "Neonatal Bilirubin — Phototherapy (AAP 2022)",
     searchAliases: ["jaundice", "bilirubin", "phototherapy", "tsb", "newborn jaundice", "exchange transfusion"],
     category: CalculatorCategoryId.paediatrics,
-    description: "Hour-specific phototherapy and exchange thresholds for infants ≥ 35 weeks — AAP 2022 estimates (interpolated).",
+    description: "Compares total bilirubin with the AAP 2022 phototherapy and exchange thresholds you read from the chart (infants ≥ 35 weeks).",
     useCase: "Newborn with jaundice — does the total bilirubin cross the phototherapy or exchange line?",
     tags: ["neonate", "jaundice", "bilirubin", "phototherapy"],
     fields: [
@@ -2212,6 +2212,8 @@ List<CalculatorMeta> get calculators => [
       { "kind": "number", "id": "hours", "label": "Chronological age", "unit": "hours", "min": 0, "max": 336, "placeholder": "48" },
       { "kind": "number", "id": "tsb", "label": "Total serum bilirubin (TSB)", "unit": "mg/dL", "min": 0.1, "max": 45, "step": 0.1, "placeholder": "16" },
       { "kind": "checkbox", "id": "risk", "label": "Neurotoxicity risk factor (haemolysis / G6PD, sepsis, instability, albumin < 3 g/dL)" },
+      { "kind": "number", "id": "photo", "label": "Phototherapy threshold (from AAP 2022 chart)", "unit": "mg/dL", "min": 4, "max": 25, "step": 0.1, "helpText": "Read from the AAP 2022 chart or BiliTool for this gestation, age in hours and risk status. CliniKit does not estimate it." },
+      { "kind": "number", "id": "exchange", "label": "Exchange threshold (from AAP 2022 chart)", "unit": "mg/dL", "min": 10, "max": 35, "step": 0.1 },
     ],
     outputLabel: "Bilirubin action",
     reference: "Kemper et al, Pediatrics 2022 (AAP) — approximate thresholds",
@@ -2257,7 +2259,7 @@ List<CalculatorMeta> get calculators => [
     searchAliases: ["crl", "crown rump length", "ultrasound dating", "scan dating", "robinson fleming", "first trimester dating"],
     category: CalculatorCategoryId.obg,
     description: "First-trimester gestational age from crown–rump length, with EDD projection from the scan date.",
-    useCase: "Dating a pregnancy from an early ultrasound before 9+6 weeks (CRL 10–84 mm).",
+    useCase: "Dating a pregnancy from a first-trimester ultrasound, up to about 14 weeks (CRL 10–84 mm).",
     tags: ["pregnancy", "ultrasound", "dating", "obstetrics"],
     fields: [
       { "kind": "number", "id": "crl", "label": "Crown–rump length", "unit": "mm", "min": 10, "max": 84, "step": 0.1, "placeholder": "35" },
@@ -2437,7 +2439,7 @@ List<CalculatorMeta> get calculators => [
         "label": "4 — Complete masculine pattern"
       }
     ] },
-      { "kind": "select", "id": "lowarm", "label": "Lower arms (forearms)", "options": [
+      { "kind": "select", "id": "upback", "label": "Upper back", "options": [
       { "value": "0",
         "label": "0 — No terminal hair"
       },
@@ -2471,7 +2473,7 @@ List<CalculatorMeta> get calculators => [
         "label": "4 — Complete masculine pattern"
       }
     ] },
-      { "kind": "select", "id": "lowleg", "label": "Lower legs (calves)", "options": [
+      { "kind": "select", "id": "lowback", "label": "Lower back", "options": [
       { "value": "0",
         "label": "0 — No terminal hair"
       },
@@ -2845,8 +2847,10 @@ List<CalculatorMeta> get calculators => [
       { "kind": "number", "id": "map", "label": "Mean arterial pressure (worst)", "unit": "mmHg", "min": 30, "max": 250, "placeholder": "115" },
       { "kind": "number", "id": "hr", "label": "Heart rate (worst)", "unit": "bpm", "min": 20, "max": 250, "placeholder": "120" },
       { "kind": "number", "id": "rr", "label": "Respiratory rate (worst)", "unit": "/min", "min": 0, "max": 80, "placeholder": "28" },
-      { "kind": "number", "id": "pao2", "label": "PaO₂ (only if FiO₂ ≤ 0.5)", "unit": "mmHg", "min": 20, "max": 400, "required": false, "placeholder": "80", "helpText": "Fill PaO₂ OR the A–a gradient below — whichever matches the patient's FiO₂." },
-      { "kind": "number", "id": "aado2", "label": "A–a gradient (only if FiO₂ > 0.5)", "unit": "mmHg", "min": 0, "max": 700, "required": false, "placeholder": "—" },
+      { "kind": "number", "id": "pao2", "label": "PaO₂ (only if FiO₂ < 0.5)", "unit": "mmHg", "min": 20, "max": 400, "required": false, "placeholder": "80", "helpText": "Fill PaO₂ OR the A–a gradient below — whichever matches the patient's FiO₂." },
+      { "kind": "number", "id": "aado2", "label": "A–a gradient (only if FiO₂ ≥ 0.5)", "unit": "mmHg", "min": 0, "max": 700, "required": false, "placeholder": "—" },
+      { "kind": "number", "id": "ph", "label": "Arterial pH (worst)", "min": 6.5, "max": 8.0, "step": 0.01, "required": false, "placeholder": "7.32" },
+      { "kind": "number", "id": "hco3", "label": "Serum bicarbonate (only if no arterial pH)", "unit": "mEq/L", "min": 2, "max": 60, "step": 0.1, "required": false, "placeholder": "—" },
       { "kind": "number", "id": "na", "label": "Serum sodium (worst)", "unit": "mEq/L", "min": 90, "max": 200, "placeholder": "152" },
       { "kind": "number", "id": "k", "label": "Serum potassium (worst)", "unit": "mEq/L", "min": 1, "max": 10, "step": 0.1, "placeholder": "5.6" },
       { "kind": "number", "id": "cr", "label": "Serum creatinine (worst)", "unit": "mg/dL", "min": 0.1, "max": 15, "step": 0.01, "placeholder": "2.1" },
@@ -2856,8 +2860,8 @@ List<CalculatorMeta> get calculators => [
       { "kind": "number", "id": "gcs", "label": "Glasgow Coma Scale", "unit": "3–15", "min": 3, "max": 15, "placeholder": "10" },
       { "kind": "select", "id": "chronic", "label": "Chronic health status", "options": [
         { "value": "0", "label": "None — no severe organ-system insufficiency" },
-        { "value": "2", "label": "Severe organ insufficiency — non-operative / emergency post-op (+2)" },
-        { "value": "5", "label": "Severe organ insufficiency — elective post-op (+5)" },
+        { "value": "5", "label": "Severe organ insufficiency — non-operative / emergency post-op (+5)" },
+        { "value": "2", "label": "Severe organ insufficiency — elective post-op (+2)" },
       ] },
     ],
     outputLabel: "APACHE II",
