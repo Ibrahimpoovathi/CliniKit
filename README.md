@@ -4,10 +4,10 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.22.3-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart SDK](https://img.shields.io/badge/Dart-3.4.4-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Version](https://img.shields.io/badge/version-1.5.3%2B8-emerald?label=CliniKit)](pubspec.yaml)
+[![Version](https://img.shields.io/badge/version-1.5.4%2B9-emerald?label=CliniKit)](pubspec.yaml)
 [![Calculators](https://img.shields.io/badge/calculators-100-blue)](lib/core/data/registry.dart)
 [![Drugs](https://img.shields.io/badge/drugs-59-teal)](lib/core/data/drugs.dart)
-[![Tests](https://img.shields.io/badge/tests-229%2F229-success)](test/clinical_reference_test.dart)
+[![Tests](https://img.shields.io/badge/tests-232%2F232-success)](test/clinical_reference_test.dart)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Linux-lightgrey)](android/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -45,7 +45,7 @@
 
 ## Overview
 
-**CliniKit** (`clinikit_app` `1.5.3+8` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
+**CliniKit** (`clinikit_app` `1.5.4+9` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
 
 - **100 calculators** across 10 categories, declared in `lib/core/data/registry.dart` and executed by `runCalculator()` in `lib/core/logic/engine.dart`
 - **59 paediatric drugs** across 12 categories in `lib/core/data/drugs.dart`, with weight/age-aware dosing (including fixed-dose band regimens) via `computeDose()` in `lib/core/logic/dose_engine.dart`
@@ -575,7 +575,7 @@ flutter run -d android      # Android device/emulator
 ### Verify
 
 ```bash
-flutter test                     # 229 tests
+flutter test                     # 232 tests
 flutter analyze
 ```
 
@@ -583,7 +583,7 @@ flutter analyze
 
 ## 📦 Build & Release
 
-Prebuilt: `CliniKit.apk` at repo root (1.5.3, 22.6 MB, release).
+Prebuilt: `CliniKit.apk` at repo root (1.5.4, 22.6 MB, release).
 
 ```bash
 # Release APK
@@ -605,9 +605,9 @@ flutter clean && flutter pub get
 
 Release builds need the private signing key, which is **not** in this repository. Copy `key.properties` and `clinikit-release.jks` into `android/` (both are ignored by git). Without them a release build stops with an error; debug builds work as usual.
 
-Every release must use this key, or phones will refuse the update. Its SHA-256 fingerprint is:
+Every release from 1.5.4 on must use this key, or phones will refuse the update. 1.5.3 and earlier used other keys, so they must be uninstalled before installing 1.5.4. Its SHA-256 fingerprint is:
 
-`D4:AE:CA:58:D3:B1:CF:12:8F:A7:64:66:17:BA:E7:83:F8:2F:1A:81:AF:96:ED:A4:93:4A:34:A9:F8:5A:F0:D6`
+`6E:97:6A:42:0F:8C:A9:D2:4C:CC:49:C0:BB:79:66:74:E1:F9:2F:81:07:F9:70:3E:B7:E8:CF:99:59:41:C5:9E`
 
 Check an APK with `apksigner verify --print-certs CliniKit.apk`.
 
@@ -708,7 +708,7 @@ The bilirubin calculator does not contain the AAP 2022 threshold tables: the use
 Run:
 
 ```bash
-flutter test                     # all 229
+flutter test                     # all 232
 flutter test --verbose
 flutter test --coverage          # gen lcov
 ```
