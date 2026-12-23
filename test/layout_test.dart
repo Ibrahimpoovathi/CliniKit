@@ -1,5 +1,6 @@
 // Opens every screen, calculator result and drug on phone-sized displays using
 // the real Roboto font, and fails if any text is cut off or overlaps.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:clinikit_app/core/data/registry.dart';
 import 'package:clinikit_app/core/store/app_store.dart';
 import 'package:clinikit_app/core/theme.dart';
 import 'package:clinikit_app/features/calculators/calculator_dialog.dart';
+import 'package:clinikit_app/features/history/history_page.dart';
 import 'package:clinikit_app/features/paeds/paeds_page.dart';
 import 'clinical_reference_test.dart' show cases;
 
@@ -67,11 +69,15 @@ void main() {
     for (final (size, scale) in [(const Size(360, 3200), 1.0), (const Size(360, 3200), 1.3), (const Size(412, 3200), 1.0), (const Size(1280, 3200), 1.0)]) {
       testWidgets('all tabs at ${size.width.round()} px, text ×$scale', (t) async {
         await open(t, const AppShell(), size: size, scale: scale, store: usedStore());
-        for (var i = 0; i < 4; i++) {
+        for (var i = 0; i < 3; i++) {
           await t.tap(find.byType(NavigationDestination).at(i));
           await t.pumpAndSettle();
           expect(t.takeException(), isNull, reason: 'tab $i');
         }
+        await t.tap(find.byTooltip('History'));
+        await t.pumpAndSettle();
+        expect(find.byType(HistoryPage), findsOneWidget);
+        expect(t.takeException(), isNull, reason: 'History');
       });
     }
     for (final scale in [1.0, 1.3]) {
@@ -216,6 +222,60 @@ void main() {
       await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Clear')));
       await t.pumpAndSettle();
       expect(store.history, isEmpty);
+    });
+    testWidgets('History is only in the top bar, and its number counts what is new since it was opened', (t) async {
+      final entry = usedStore().history.first, dose = usedStore().doseLog.first;
+      final store = await open(t, const AppShell());
+      final top = find.byTooltip('History');
+      Finder badge(String n) => find.descendant(of: find.byType(Badge), matching: find.text(n));
+      bool badgeShown() => t.widget<Badge>(find.byType(Badge)).isLabelVisible;
+      expect(find.byType(NavigationDestination), findsNWidgets(3));
+      expect(find.widgetWithText(NavigationDestination, 'History'), findsNothing);
+      expect(badgeShown(), isFalse);
+
+      store..addHistory({...entry})..addDoseLog({...dose});
+      await t.pumpAndSettle();
+      expect(badge('2'), findsOneWidget);
+      await t.tap(top);
+      await t.pumpAndSettle();
+      expect(find.byType(HistoryPage), findsOneWidget);
+      expect(badgeShown(), isFalse);
+      // Added while History is open, so already seen.
+      store.addHistory({...entry});
+      await t.pumpAndSettle();
+      // The bottom bar still leads back to the dashboard.
+      await t.tap(find.byType(NavigationDestination).first);
+      await t.pumpAndSettle();
+      expect(find.byType(HistoryPage), findsNothing);
+      expect(badgeShown(), isFalse);
+      expect(store.history, hasLength(2));
+      expect(store.doseLog, hasLength(1));
+
+      store.addHistory({...entry});
+      await t.pumpAndSettle();
+      expect(badge('1'), findsOneWidget);
+    });
+    test('the number of new entries survives a restart and never exceeds what is saved', () async {
+      SharedPreferences.setMockInitialValues({});
+      final entry = usedStore().history.first;
+      final a = AppStore();
+      for (var i = 0; i < 60; i++) { a.addHistory({...entry}); }
+      expect(a.newEntries, 50);
+      a..markHistorySeen()..addHistory({...entry});
+      await pumpEventQueue();
+      final b = AppStore();
+      await b.load();
+      expect(b.newEntries, 1);
+      expect(b.history, hasLength(50));
+      b.clearHistory();
+      expect(b.newEntries, 0);
+    });
+    test('entries saved by an earlier version do not count as new', () async {
+      SharedPreferences.setMockInitialValues({'history': jsonEncode(usedStore().history)});
+      final s = AppStore();
+      await s.load();
+      expect(s.history, hasLength(1));
+      expect(s.newEntries, 0);
     });
     test('history copies as readable text', () {
       final s = usedStore().historySummary();

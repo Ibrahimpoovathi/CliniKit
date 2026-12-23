@@ -12,6 +12,8 @@ import 'core/data/drugs.dart';
 
 class AppShell extends StatefulWidget { const AppShell({super.key}); @override State<AppShell> createState()=> _S(); }
 class _S extends State<AppShell> with SingleTickerProviderStateMixin {
+  // History is opened from the top bar, so it has no button in the bottom bar.
+  static const _historyTab=3;
   int tab=0;
   PaedsRequest? _paedsRequest;
   late AnimationController _ac;
@@ -42,6 +44,9 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
     final store = context.watch<AppStore>();
     final pages=[ DashboardPage(onNavigate:(i)=> _setTab(i), onEmergency: ()=> _openPaeds(PaedsRequest(emergency: true))), const CalculatorBrowserPage(), PaedsPage(request: _paedsRequest), const HistoryPage()];
     final isDark = Theme.of(context).brightness==Brightness.dark;
+    final onHistory = tab==_historyTab;
+    // Also covers a calculation run from the History page itself.
+    if(onHistory && store.newEntries>0) WidgetsBinding.instance.addPostFrameCallback((_)=> store.markHistorySeen());
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
@@ -125,7 +130,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
             final m = Theme.of(context).brightness==Brightness.dark? ThemeMode.light: ThemeMode.dark;
             context.read<AppStore>().setThemeMode(m);
           }, icon: AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Icon(isDark? Icons.light_mode_rounded: Icons.dark_mode_rounded, key: ValueKey(isDark), size:20))),
-          Padding(padding: const EdgeInsets.only(right:12), child: Badge(isLabelVisible: store.history.isNotEmpty || store.doseLog.isNotEmpty, label: Text('${store.history.length + store.doseLog.length}'), backgroundColor: const Color(0xFF007A54), child: IconButton(onPressed:()=> _setTab(3), icon: const Icon(Icons.history_rounded, size:20)))),
+          Padding(padding: const EdgeInsets.only(right:12), child: Badge(isLabelVisible: !onHistory && store.newEntries>0, label: Text('${store.newEntries}'), backgroundColor: const Color(0xFF007A54), child: IconButton(tooltip: 'History', onPressed:()=> _setTab(_historyTab), icon: Icon(Icons.history_rounded, size:20, color: onHistory ? Theme.of(context).colorScheme.primary : null)))),
         ],
         bottom: PreferredSize(preferredSize: const Size.fromHeight(1), child: Container(height:1, color: Theme.of(context).dividerColor.withOpacity(0.8))),
       ),
@@ -133,17 +138,27 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
         Expanded(child: AnimatedSwitcher(duration: const Duration(milliseconds: 300), switchInCurve: Curves.easeOut, switchOutCurve: Curves.easeIn, child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]))),
         _DisclaimerBar(),
       ]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab.clamp(0,3),
+      bottomNavigationBar: NavigationBarTheme(data: _navTheme(context, noneSelected: onHistory), child: NavigationBar(
+        selectedIndex: onHistory ? 0 : tab,
         onDestinationSelected:(i)=> _setTab(i),
         height: 56,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.dashboard_rounded, size:20), selectedIcon: Icon(Icons.dashboard_rounded, size:20), label: 'Dashboard'),
           NavigationDestination(icon: Icon(Icons.calculate_rounded, size:20), selectedIcon: Icon(Icons.calculate_rounded, size:20), label: 'Calculators'),
           NavigationDestination(icon: Icon(Icons.child_care_rounded, size:20), selectedIcon: Icon(Icons.child_care_rounded, size:20), label: 'Peds Dose'),
-          NavigationDestination(icon: Icon(Icons.history_rounded, size:20), selectedIcon: Icon(Icons.history_rounded, size:20), label: 'History'),
         ],
-      ),
+      )),
+    );
+  }
+  /// NavigationBar always needs a selected button, so on History that one is drawn like the others.
+  NavigationBarThemeData _navTheme(BuildContext context, {required bool noneSelected}){
+    final nav = NavigationBarTheme.of(context);
+    if(!noneSelected) return nav;
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return nav.copyWith(
+      indicatorColor: Colors.transparent,
+      iconTheme: WidgetStatePropertyAll(IconThemeData(size: 24, color: color)),
+      labelTextStyle: WidgetStatePropertyAll(nav.labelTextStyle?.resolve({}) ?? Theme.of(context).textTheme.labelMedium?.copyWith(color: color)),
     );
   }
 }
