@@ -4,7 +4,7 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.22.3-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart SDK](https://img.shields.io/badge/Dart-3.4.4-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Version](https://img.shields.io/badge/version-1.5.1%2B6-emerald?label=CliniKit)](pubspec.yaml)
+[![Version](https://img.shields.io/badge/version-1.5.2%2B7-emerald?label=CliniKit)](pubspec.yaml)
 [![Calculators](https://img.shields.io/badge/calculators-100-blue)](lib/core/data/registry.dart)
 [![Drugs](https://img.shields.io/badge/drugs-59-teal)](lib/core/data/drugs.dart)
 [![Tests](https://img.shields.io/badge/tests-217%2F217-success)](test/clinical_reference_test.dart)
@@ -45,7 +45,7 @@
 
 ## Overview
 
-**CliniKit** (`clinikit_app` `1.5.1+6` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
+**CliniKit** (`clinikit_app` `1.5.2+7` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
 
 - **100 calculators** across 10 categories, declared in `lib/core/data/registry.dart` and executed by `runCalculator()` in `lib/core/logic/engine.dart`
 - **59 paediatric drugs** across 12 categories in `lib/core/data/drugs.dart`, with weight/age-aware dosing (including fixed-dose band regimens) via `computeDose()` in `lib/core/logic/dose_engine.dart`
@@ -583,7 +583,7 @@ flutter analyze
 
 ## 📦 Build & Release
 
-Prebuilt: `CliniKit.apk` at repo root (1.5.1, 22.6 MB, release).
+Prebuilt: `CliniKit.apk` at repo root (1.5.2, 22.6 MB, release).
 
 ```bash
 # Release APK
@@ -600,6 +600,16 @@ flutter build linux
 # Clean
 flutter clean && flutter pub get
 ```
+
+### Signing
+
+Release builds need the private signing key, which is **not** in this repository. Copy `key.properties` and `clinikit-release.jks` into `android/` (both are ignored by git). Without them a release build stops with an error; debug builds work as usual.
+
+Every release must use this key, or phones will refuse the update. Its SHA-256 fingerprint is:
+
+`D4:AE:CA:58:D3:B1:CF:12:8F:A7:64:66:17:BA:E7:83:F8:2F:1A:81:AF:96:ED:A4:93:4A:34:A9:F8:5A:F0:D6`
+
+Check an APK with `apksigner verify --print-certs CliniKit.apk`.
 
 Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`, `MainActivity` `FlutterActivity` singleTop, `android:label="CliniKit"`, no `INTERNET` permission.
 
