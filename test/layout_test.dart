@@ -134,7 +134,8 @@ void main() {
       await t.tap(find.text('Gentamicin'));
       await t.pumpAndSettle();
       expect(find.byType(PaedsPage), findsOneWidget);
-      expect(find.text('Gentamicin'), findsOneWidget);
+      // The interaction checker further down lists the same name.
+      expect(find.descendant(of: find.byType(InputDecorator), matching: find.text('Gentamicin')), findsOneWidget);
     });
     testWidgets('the drug shown is always the drug calculated, even after filtering', (t) async {
       final store = await open(t, const Scaffold(body: PaedsPage()), size: const Size(360, 5000));
@@ -151,6 +152,58 @@ void main() {
       await t.pumpAndSettle();
       expect(store.doseLog.first['drugId'], 'amikacin');
     });
+    // Real phone heights: the button is far below the patient fields.
+    for (final size in [const Size(360, 740), const Size(412, 915)]) {
+      Future<AppStore> openPaeds(WidgetTester t) async {
+        final store = await open(t, const AppShell(), size: size);
+        await t.tap(find.byType(NavigationDestination).at(2));
+        await t.pumpAndSettle();
+        return store;
+      }
+      Future<void> scrollToAndCalculate(WidgetTester t) async {
+        final button = find.text('Calculate dose').hitTestable();
+        for (var i = 0; i < 60 && button.evaluate().isEmpty; i++) {
+          await t.dragFrom(const Offset(8, 400), const Offset(0, -80));
+          await t.pumpAndSettle();
+        }
+        await t.tap(button);
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+      final dose = find.textContaining('mg/kg actual').hitTestable();
+      final width = size.width.round();
+      testWidgets('Calculate dose shows the dose after a preset weight at $width px', (t) async {
+        final store = await openPaeds(t);
+        await t.tap(find.text('15kg'));
+        await t.pumpAndSettle();
+        await scrollToAndCalculate(t);
+        expect(dose, findsOneWidget);
+        expect(store.doseLog, hasLength(1));
+      });
+      for (final keepFocus in [true, false]) {
+        testWidgets('Calculate dose shows the dose after a typed weight at $width px, field ${keepFocus ? 'focused' : 'left'}', (t) async {
+          final store = await openPaeds(t);
+          await t.enterText(find.byType(TextFormField).at(0), '16');
+          if (!keepFocus) FocusManager.instance.primaryFocus?.unfocus();
+          await t.pumpAndSettle();
+          await scrollToAndCalculate(t);
+          expect(dose, findsOneWidget);
+          expect(store.doseLog.single['weightKg'], 16);
+        });
+      }
+      for (final (weight, age, message) in [('', '', 'Enter the weight'), ('200', '', 'Weight must be between'), ('16', '300', 'Age must be')]) {
+        testWidgets('Calculate dose explains weight "$weight", age "$age" beside the button at $width px', (t) async {
+          final store = await openPaeds(t);
+          await t.enterText(find.byType(TextFormField).at(0), weight);
+          await t.enterText(find.byType(TextFormField).at(1), age);
+          await t.pumpAndSettle();
+          await scrollToAndCalculate(t);
+          expect(find.textContaining(message).hitTestable(), findsOneWidget);
+          expect(find.text('Calculate dose').hitTestable(), findsOneWidget);
+          expect(store.doseLog, isEmpty);
+        });
+      }
+    }
     testWidgets('clearing history asks first', (t) async {
       final store = await open(t, const AppShell(), size: const Size(360, 3200), store: usedStore());
       await t.tap(find.text('Clear history'));

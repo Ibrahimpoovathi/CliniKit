@@ -27,6 +27,7 @@ class _S extends State<PaedsPage>{
   DoseResult? result;
   String? error;
   final _formKey = GlobalKey<FormState>();
+  final _errorKey = GlobalKey(), _resultKey = GlobalKey();
   @override void initState(){ super.initState(); _select(drugs.first); _apply(widget.request); }
   @override void didUpdateWidget(PaedsPage old){ super.didUpdateWidget(old); if(!identical(old.request, widget.request)) _apply(widget.request); }
   @override void dispose(){ weightCtrl.dispose(); ageCtrl.dispose(); super.dispose(); }
@@ -42,8 +43,27 @@ class _S extends State<PaedsPage>{
     final reg=selectedDrug!.dosing.regimens.firstWhere((r)=>r.id==selectedRegimen);
     return selectedDrug!.formulations.where((f)=> regimenAllowsRoute(reg, f.route)).toList();
   }
+  static String? _checkWeight(String? v){ final n=double.tryParse(v??''); if(n==null) return 'Required'; if(n<0.5||n>120) return '0.5–120 kg'; return null; }
+  static String? _checkAge(String? v){ if(v==null||v.isEmpty) return null; final n=int.tryParse(v); if(n==null) return 'Number'; if(n<0||n>216) return '0–216'; return null; }
+  /// What to correct in the patient fields, worded for display beside the button.
+  String? get _patientProblem {
+    if(_checkWeight(weightCtrl.text)!=null) return double.tryParse(weightCtrl.text)==null ? 'Enter the weight in kg at the top of this page, then calculate again.' : 'Weight must be between 0.5 and 120 kg. Correct it at the top of this page.';
+    if(_checkAge(ageCtrl.text)!=null) return 'Age must be a whole number of months from 0 to 216, or blank. Correct it at the top of this page.';
+    return null;
+  }
   void _compute(){
-    if(!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus(); // the keyboard would cover the outcome
+    _runCompute();
+    // The outcome is drawn below the button, often off screen.
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      final target=(error!=null? _errorKey : _resultKey).currentContext;
+      if(target!=null) Scrollable.ensureVisible(target, alignment: error!=null? 0.5 : 0, duration: const Duration(milliseconds:300), curve: Curves.easeOut);
+    });
+  }
+  void _runCompute(){
+    _formKey.currentState!.validate();
+    final problem=_patientProblem;
+    if(problem!=null){ setState((){ error=problem; result=null; }); return; }
     try{
       final w=double.tryParse(weightCtrl.text); if(w==null) throw Exception('Enter valid weight');
       final age=int.tryParse(ageCtrl.text);
@@ -59,7 +79,8 @@ class _S extends State<PaedsPage>{
     final cs = Theme.of(context).colorScheme;
     final weight=double.tryParse(weightCtrl.text) ?? 0;
     final age=int.tryParse(ageCtrl.text);
-    return ListView(padding: const EdgeInsets.all(16), children:[
+    // Not a ListView: that unloads the patient fields once scrolled away, and Calculate dose needs them.
+    return SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children:[
       // Patient card
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
         Row(children:[
@@ -71,15 +92,15 @@ class _S extends State<PaedsPage>{
         ]),
         const SizedBox(height:14),
         Form(key: _formKey, child: Row(children:[
-          Expanded(child: TextFormField(controller: weightCtrl, decoration: const InputDecoration(labelText:'Weight (kg)', hintText:'e.g. 16'), keyboardType: const TextInputType.numberWithOptions(decimal:true), validator:(v){ final n=double.tryParse(v??''); if(n==null) return 'Required'; if(n<0.5||n>120) return '0.5–120 kg'; return null; }, onChanged:(_)=> setState(()=> result=null))),
+          Expanded(child: TextFormField(controller: weightCtrl, decoration: const InputDecoration(labelText:'Weight (kg)', hintText:'e.g. 16'), keyboardType: const TextInputType.numberWithOptions(decimal:true), validator: _checkWeight, onChanged:(_)=> setState((){ result=null; error=null; }))),
           const SizedBox(width:12),
-          Expanded(child: TextFormField(controller: ageCtrl, decoration: const InputDecoration(labelText:'Age (months)', hintText:'optional'), keyboardType: TextInputType.number, validator:(v){ if(v==null||v.isEmpty) return null; final n=int.tryParse(v); if(n==null) return 'Number'; if(n<0||n>216) return '0–216'; return null; }, onChanged:(_)=> setState(()=> result=null))),
+          Expanded(child: TextFormField(controller: ageCtrl, decoration: const InputDecoration(labelText:'Age (months)', hintText:'optional'), keyboardType: TextInputType.number, validator: _checkAge, onChanged:(_)=> setState((){ result=null; error=null; }))),
         ])),
         const SizedBox(height:8),
         Wrap(spacing:6, runSpacing:6, children:[3,5,10,15,20,25].map((w)=> ActionChip(
           label: Text('${w}kg', style: const TextStyle(fontSize:12, fontWeight: FontWeight.w700)),
           avatar: Icon(Icons.monitor_weight_outlined, size:12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          onPressed: (){ weightCtrl.text=w.toString(); final age = const {3:0,5:2,10:12,15:42,20:60,25:72}[w] ?? 0; ageCtrl.text=age.toString(); setState(()=> result=null); },
+          onPressed: (){ weightCtrl.text=w.toString(); final age = const {3:0,5:2,10:12,15:42,20:60,25:72}[w] ?? 0; ageCtrl.text=age.toString(); setState((){ result=null; error=null; }); },
         )).toList()),
         const SizedBox(height:4),
         Text('Tap a preset to fill weight + estimated age (editable)', style: TextStyle(fontSize:12, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500)),
@@ -161,11 +182,11 @@ class _S extends State<PaedsPage>{
         ],
         const SizedBox(height:14),
         SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: _compute, icon: const Icon(Icons.calculate_rounded), label: const Text('Calculate dose'), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)))),
-        if(error!=null) Padding(padding: const EdgeInsets.only(top:12), child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isDark ? cs.error.withOpacity(0.1) : cs.error.withOpacity(0.05), borderRadius: BorderRadius.circular(12), border: Border.all(color: cs.error.withOpacity(0.2))), child: Row(children:[Icon(Icons.error_rounded, color: cs.error, size:18), const SizedBox(width:8), Expanded(child: Text(error!, style: TextStyle(color: cs.error, fontSize:12, fontWeight: FontWeight.w600)))]))),
+        if(error!=null) Padding(key: _errorKey, padding: const EdgeInsets.only(top:12), child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isDark ? cs.error.withOpacity(0.1) : cs.error.withOpacity(0.05), borderRadius: BorderRadius.circular(12), border: Border.all(color: cs.error.withOpacity(0.2))), child: Row(children:[Icon(Icons.error_rounded, color: cs.error, size:18), const SizedBox(width:8), Expanded(child: Text(error!, style: TextStyle(color: cs.error, fontSize:12, fontWeight: FontWeight.w600)))]))),
       ]))),
       if(result!=null) ...[
         const SizedBox(height:12),
-        _DoseResultCard(result: result!),
+        _DoseResultCard(key: _resultKey, result: result!),
         const SizedBox(height:12),
         Row(children:[
           Expanded(child: OutlinedButton.icon(onPressed: ()=> _showCompare(), icon: const Icon(Icons.compare_rounded, size:18), label: const Text('Compare formulations'))),
@@ -191,7 +212,7 @@ class _S extends State<PaedsPage>{
         ]))).toList())),
         if(context.watch<AppStore>().doseLog.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton(onPressed:()=> confirmClear(context, title: 'Clear dose log?', message: 'This removes all saved doses. It cannot be undone.', onConfirm: context.read<AppStore>().clearDoseLog), child: const Text('Clear'))),
       ]))),
-    ]);
+    ]));
   }
   void _showCompare(){
     final w=double.tryParse(weightCtrl.text)??16; final age=int.tryParse(ageCtrl.text);
@@ -232,7 +253,7 @@ class _S extends State<PaedsPage>{
 
 class _DoseResultCard extends StatelessWidget {
   final DoseResult result;
-  const _DoseResultCard({required this.result});
+  const _DoseResultCard({super.key, required this.result});
   @override Widget build(BuildContext context){
     final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness==Brightness.dark;
