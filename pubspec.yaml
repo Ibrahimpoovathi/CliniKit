@@ -1,7 +1,7 @@
 name: clinikit_app
 description: "CliniKit - Offline Clinical Calculators & Paediatric Dosing"
 publish_to: 'none'
-version: 1.5.3+8
+version: 1.5.4+9
 
 environment:
   sdk: '>=3.4.4 <4.0.0'
