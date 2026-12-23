@@ -494,3 +494,185 @@ In this build (Flutter 3.22.3 / Dart 3.4.4) dynamic dispatch of `.name` on the `
 - Roadmap: checked off theme toggle, fl_chart, 49 calculators, 59-drug expansion, fixed-dose support; screenshots still pending
 - License: MIT header (no LICENSE file in repo yet)
 - Removed: stale per-line code refs, 51-calc tables, 13-drug table, "3 tests" claims, unused-category notes
+
+
+---
+
+*Entries from here on use India time (IST). Each ends with its pull request (PR) and commits, so the exact change can be opened with `git show <commit>`. The APK checksums (SHA-256) identify the exact file built.*
+
+## Clinical Corrections & v1.5.0 — 2026-12-22 22:20
+
+**Problem:** an audit of the whole app found calculators and doses that ran without errors but gave wrong or misleading results. The 2026-09-22 entry above says "clinically validated" and "zero tolerance achieved for clinical use". **That was not correct:** its tests only showed that the calculators ran. Version 1.4.0 and earlier must not be used.
+
+**Calculators — `lib/core/logic/engine.dart` (formulas) + `lib/core/data/registry.dart` (form fields and labels), about 30 corrected:**
+
+| Area | What was wrong → now |
+|------|----------------------|
+| `apache2` | Raw values were added up as if they were points → Knaus 1985 point tables, with pH/bicarbonate added to the form and creatinine doubled in acute renal failure |
+| `psi`, `ichscore`, `charlson`, `fgscore`, `gdm`, `surgapgar`, `asa`, `iomgain`, `crl` | Inputs on their own form were ignored → all are now used; graded conditions in Charlson count once |
+| `sofa` | Cardiovascular and ventilation inputs mis-scored → scored; respiratory 3–4 needs respiratory support |
+| `news2` | Temperature points wrong → corrected; a single score of 3 triggers urgent review |
+| `framingham` | Scaled-up ASCVD estimate → D'Agostino 2008 equations |
+| `meldna` | → OPTN 2016: sodium only above MELD 11, capped at 40 |
+| `parkland` | Hours since the burn were ignored in the rate → the first half is now given over the time left until 8 h after the **burn** |
+| `tbsanines`, `lundbrowder` | Same body percentages at every age → child/age-specific; charts add up to 100 % |
+| `bilirubin` | **Behaviour change:** estimated thresholds removed; the user reads the AAP 2022 phototherapy and exchange thresholds from the chart and enters both |
+| `vbac` | → Flamm–Geiger published success rates; a contraindication gives no score |
+| `agap`, `deltaratio` | Albumin-corrected gap drives the result; delta ratio is refused when it does not apply |
+| `cha2ds2vasc`, `epds`, `ariscat`, `gbs`, `bode`, `pram`, `childpugh`, `fourscore`, `orbit`, `sirs`, `abw`, `edd`, `pedsweight`, `pedsett`, `pedvitals` | Cut-offs, points, labels or advice corrected |
+
+**Dosing — `lib/core/logic/dose_engine.dart`, `lib/core/data/drugs.dart`, `lib/core/models/types.dart`:**
+- A dose is never rounded up; a tablet that is too strong, or a volume too small to measure, is refused.
+- `DoseRegimen.routes` stops an IV regimen being used with an oral form (and the reverse).
+- Daily maximums reduce the dose instead of only warning; regimens can carry their own limits (`maxSingleMg`/`minSingleMg`).
+- Capsules and enteric-coated tablets are counted whole, not in halves.
+
+**Resuscitation — `computeResus()` in `dose_engine.dart`, `lib/features/paeds/resus_card.dart`, `resus_tape.dart`:** adult maximums for defibrillation (200 → 360 J), fluid (1000 mL) and dextrose (250 mL); no tube size without an age; fixed tube size per tape colour; choosing a tape colour clears the old age.
+
+**Interactions — `lib/core/logic/interactions.dart`:** rules rewritten for whole drug groups (41 in total: 29 pair, 9 class, 3 combination). "No interactions found" in green → "no rule matched, check a formulary".
+
+**Screens:**
+- `calculator_dialog.dart`, `paeds_page.dart` — an old result clears when an input changes; optional calculator fields can be blank.
+- `app_shell.dart`, `calculator_dialog.dart` — top bar, welcome dialog and results in 12 calculators fit at 360 px.
+- `paeds_page.dart`, `resus_card.dart`, `unit_converter.dart` — copy buttons now really copy (before, they only showed a message). "Share / Print card" became "Copy card".
+- "Validated" wording removed throughout.
+
+**Tests:** new `test/clinical_reference_test.dart` runs all 100 calculators through their real form fields against hand-worked values, plus dosing, resuscitation and interaction checks. The values come from knowledge of the published rules, **not** a formulary or a clinician.
+
+**Validation:** `flutter analyze` 0 errors; `flutter test` 202/202; not tested on a phone.
+**Build:** `CliniKit.apk` 1.5.0+5, 22,571,839 bytes, still debug-signed, SHA-256 `145a16255f6945e9e1b7288a76c57797b769e6aaf39fb4d2b51fa9953db68860`
+**Trace:** PR #1 — `8143f2d` (clinical), `ebb2f20` (layout, copy, version), `f9f5ce7` (APK)
+
+---
+
+## Drug Mismatch Fix & Phone UI, v1.5.1 — 2026-12-23 08:14
+
+**Safety problem 1:** filtering Peds Dose by category could show one drug while calculating another.
+**Fix:** `lib/features/paeds/paeds_page.dart` — the category filter and dropdown were replaced by a searchable drug list, new file `lib/features/paeds/drug_picker.dart`. All drug changes go through `_select()`, so the drug shown is the drug calculated.
+
+**Safety problem 2:** weight and age opened at 16 kg and 48 months, which could be mistaken for the patient's.
+**Fix:** `paeds_page.dart` — both start blank.
+
+**UI changes:**
+
+| File | Change |
+|------|--------|
+| `lib/features/dashboard/dashboard_page.dart` | "Paediatric emergency doses" button at the top; favourites moved up; favourites and recents open their calculator |
+| `lib/features/paeds/paeds_page.dart` | Emergency doses and tube size near the top, shown on request; `PaedsRequest` lets other screens open a drug or the emergency doses |
+| `lib/app_shell.dart` | Search button on phones; one-line disclaimer that opens the full text; ⌘K hint removed |
+| `lib/core/widgets/command_palette.dart` | `showCommandPalette()` opens the chosen calculator or drug directly |
+| `lib/features/calculators/calculator_browser_page.dart` | Cards size to their content, so text is not clipped |
+| `lib/features/calculators/calculator_dialog.dart` | `openCalculator()` opens a calculator from any screen; clinical text at least 12 pt |
+| `lib/core/store/app_store.dart`, `lib/features/history/history_page.dart` | History copies as readable text (`historySummary()`); JSON copy removed |
+| `lib/core/widgets/confirm_clear.dart` (new) | Clearing history or the dose log asks first |
+
+**Tests:** new `test/layout_test.dart` opens every screen, result and drug at phone widths with normal and enlarged text.
+
+**Validation:** `flutter test` 217/217; not tested on a phone.
+**Build:** `CliniKit.apk` 1.5.1+6, 22,575,429 bytes, debug-signed, SHA-256 `1a5188a5f13b723528e5286fb2bfafe0f7ff1db9e42350021103cd8ae149a6a8`
+**Trace:** PR #2 — `bc01814`
+
+---
+
+## Permanent Signing Key, v1.5.2 — 2026-12-23 08:23
+
+**Problem:** every build so far was signed with a throwaway debug key, so phones could refuse the next version as an update.
+
+**Fix (no app changes):**
+- `android/app/build.gradle` — release builds read the key from `android/key.properties`; without it they stop with an error instead of using a debug key.
+- `.gitignore` — key files can never be committed.
+- `README.md` — new "Signing" section.
+
+**Installing:** 1.5.1 and earlier had to be uninstalled first, because the key changed.
+**Validation:** `flutter test` 217/217; signature checked; a release build without the key fails as intended.
+**Build:** `CliniKit.apk` 1.5.2+7, 22,580,342 bytes, SHA-256 `19dae88e422f59ca4127bff7456b9789f6234b3439bca3aa4f79be919d74e4ce`
+**Release:** published as v1.5.2, a pre-release for clinician review only.
+**Trace:** PR #3 — `30785c6`
+
+---
+
+## Old App Backup Removed — 2026-12-23 10:19
+
+**Problem:** `CliniKit.apk.bak.20260906` (version 1.0.0, made on 2026-09-06) had the old clinical errors and could still be downloaded from `main`.
+**Fix:** file deleted. It remains in the git history and under older tags.
+**Trace:** PR #4 — `afbe0fa`
+
+---
+
+## Calculate Dose Fix — 2026-12-23 13:43 (v1.5.3, never published)
+
+**Symptom:** on a phone, **Calculate dose** in Peds Dose could seem to do nothing, even with a weight entered.
+
+**Root causes — `lib/features/paeds/paeds_page.dart`:**
+1. The page was a `ListView`, which unloads fields that are scrolled away. The button then failed on the missing form, with no message.
+2. With a blank or invalid weight, the message appeared only at the top of the page, off screen.
+3. A successful dose appeared below the button, also off screen.
+
+**Fix (same file; dose formulas and drug data unchanged):**
+- `ListView` → `SingleChildScrollView`, so the patient fields stay loaded. **Do not change this back.**
+- `_patientProblem` explains a missing or invalid weight or age beside the button.
+- `_compute()` closes the keyboard and scrolls to the dose or the message.
+
+**Tests:** 12 new tests in `test/layout_test.dart` at 360×740 and 412×915. All 12 fail on the old code and pass on the new.
+
+**Validation:** the full run gave 228 passes and 1 failure, an older test whose search was too broad. That test was corrected and passed on its own (229 tests in total). The signed 1.5.3 file then passed 9 of 9 checks on a virtual Android 14 phone and installed over 1.5.2 with its history kept.
+**Build:** `CliniKit.apk` 1.5.3+8, 22,583,131 bytes, same key as 1.5.2, SHA-256 `f075e736094a5b24af36769160e4a2fb44e4a74e9975993bede42bf695726269`
+**Not published:** 1.5.4 replaced it the same day with a new signing key.
+**Trace:** PR #5 — `9cb5b4a` (fix); PR #6, merged 20:15 — `b360e1b` (version), `720137d` (APK)
+
+---
+
+## History Button & Counter — 2026-12-23 20:39
+
+**Request:** History was in both the top and the bottom bar, and its number counted everything saved, even after it had been viewed.
+
+| File | Change |
+|------|--------|
+| `lib/app_shell.dart` | History removed from the bottom bar (now Dashboard, Calculators, Peds Dose); the top button is highlighted while History is open; `_navTheme()` shows no bottom button as selected then |
+| `lib/core/store/app_store.dart` | `newEntries` counts entries added since History was last opened; `markHistorySeen()` clears it; saved as `newHistory` and `newDoses`, so it survives a restart |
+| `test/layout_test.dart` | Tests for the bottom bar, the counter, restarts and data saved by an older version |
+
+Saved history is unchanged, and entries from an older version do not count as new.
+
+**Validation:** `flutter test` 232/232; checked in light and dark mode from rendered screens.
+**Trace:** PR #7 — `a926bd6`
+
+---
+
+## New Signing Key, v1.5.4 — 2026-12-23 21:27
+
+**Why:** the owner chose to replace the 1.5.2 key with a new permanent one. The old key is retired.
+
+**Changes:** `CliniKit.apk` rebuilt; version in `pubspec.yaml`; version, test count and key fingerprint in `README.md`. No app code changes: the app contains the 1.5.3 dose fix and the History change above.
+
+**Signing rules from here on:**
+- Every later version must use this same key, or phones will refuse the update. The fingerprint to check against is in `README.md` under "Signing".
+- The key and its password are not in this repository and must never be added.
+
+**Installing:** 1.5.3 and earlier must be uninstalled first, which deletes saved history and favourites. Later versions will install as normal updates.
+
+**Validation:** `flutter test` 232/232. On a virtual Android 14 phone the signed file passed all 10 checks with no crashes, and Android refused to install it over 1.5.2 and 1.5.3, as expected.
+**Build:** `CliniKit.apk` 1.5.4+9, 22,591,947 bytes, SHA-256 `fb59b9d69066eaa7311edc7bd838977f7f122e290a87afed76553ec6bbdc54b1`
+**Release:** published 22:07 as v1.5.4, a pre-release for clinician review only.
+**Trace:** PR #8 — `5abfdff`
+
+---
+
+## README & Worklog Brought Up to Date — 2026-12-23
+
+**Why:** the worklog stopped at 2026-09-22, and parts of the README still described older screens.
+
+- `worklog.md` — all entries from v1.5.0 to v1.5.4 added after the fact, from the commits, pull requests and test records.
+- `README.md` — added a "not yet clinically reviewed" notice and a Version History table. Corrected: Dashboard, Peds Dose and History guides, file list, unused packages, navigation bar count, roadmap, the ceftriaxone meningitis regimen, and the colistin unit (IU/kg/dose, not IU/dose). The app itself already showed both drugs' regimens as now written.
+
+---
+
+## Current Status (as of 2026-12-23)
+
+*Replaces the 2026-09-06 status near the top of this file.*
+
+- **Version:** 1.5.4+9 on `main` — 100 calculators, 59 drugs, 41 interaction rules, 232 tests.
+- **Clinician review: not done.** No clinician has reviewed any version. A review checklist has been prepared, with no results yet. Until sign-off, the app is not for patient care.
+- **Not tested on a real phone,** including fields that the on-screen keyboard may cover.
+- **Tests are run by hand;** there are no automatic checks on GitHub.
+- **Still open:** see the Roadmap in `README.md`.
