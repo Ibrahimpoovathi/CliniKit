@@ -41,3 +41,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Signing keys: never commit
+*.jks
+*.keystore
+*.p12
+key.properties
+clinikit-signing-key*
