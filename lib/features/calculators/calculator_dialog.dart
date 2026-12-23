@@ -6,6 +6,13 @@ import '../../core/utils/calc_helpers.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme.dart';
 
+/// Opens a calculator from anywhere: the browser, favourites, recents or search.
+void openCalculator(BuildContext context, String id){
+  final calc=getCalculator(id);
+  if(calc==null) return;
+  showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_)=> CalculatorDialog(calc: calc));
+}
+
 class CalculatorDialog extends StatefulWidget {
   final CalculatorMeta calc;
   const CalculatorDialog({super.key, required this.calc});
@@ -49,8 +56,8 @@ class _S extends State<CalculatorDialog>{
           Text(widget.calc.description, style: TextStyle(color: cs.onSurfaceVariant, fontSize:12, height:1.4)),
           const SizedBox(height:6),
           Wrap(spacing:6, children:[
-            Container(padding: const EdgeInsets.symmetric(horizontal:7, vertical:3), decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(20)), child: Text(widget.calc.category.toString().replaceAll('CalculatorCategoryId.', ''), style: TextStyle(fontSize:10, fontWeight: FontWeight.w800, letterSpacing:0.5, color: cs.primary))),
-            if(widget.calc.popular) Container(padding: const EdgeInsets.symmetric(horizontal:7, vertical:3), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(20)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(Icons.star_rounded, size:10, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E)), const SizedBox(width:3), Text('POPULAR', style: TextStyle(fontSize:9, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F)))])),
+            Container(padding: const EdgeInsets.symmetric(horizontal:7, vertical:3), decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(20)), child: Text(widget.calc.category.toString().replaceAll('CalculatorCategoryId.', ''), style: TextStyle(fontSize:12, fontWeight: FontWeight.w800, letterSpacing:0.5, color: cs.primary))),
+            if(widget.calc.popular) Container(padding: const EdgeInsets.symmetric(horizontal:7, vertical:3), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(20)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(Icons.star_rounded, size:10, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E)), const SizedBox(width:3), Text('POPULAR', style: TextStyle(fontSize:12, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F)))])),
           ]),
         ])),
         IconButton(onPressed:()=>Navigator.pop(context), icon: const Icon(Icons.close_rounded), style: IconButton.styleFrom(backgroundColor: cs.surfaceContainerHighest)),
@@ -58,7 +65,7 @@ class _S extends State<CalculatorDialog>{
       const SizedBox(height:14),
       Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isDark ? cs.primary.withOpacity(0.08) : const Color(0xFFEFF6FF).withOpacity(0.7), borderRadius: BorderRadius.circular(12), border: Border.all(color: isDark ? cs.primary.withOpacity(0.15) : const Color(0xFFBFDBFE))), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children:[
         Icon(Icons.info_rounded, size:16, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF2563EB)), const SizedBox(width:8),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[Text('Use case', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8), letterSpacing:0.5)), const SizedBox(height:2), Text(widget.calc.useCase, style: TextStyle(fontSize:11, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8), height:1.4))])),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[Text('Use case', style: TextStyle(fontSize:12, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8), letterSpacing:0.5)), const SizedBox(height:2), Text(widget.calc.useCase, style: TextStyle(fontSize:12, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8), height:1.4))])),
       ])),
       const SizedBox(height:16),
       Form(key: _formKey, child: Column(children: widget.calc.fields.map((f){
@@ -94,7 +101,7 @@ class _S extends State<CalculatorDialog>{
             return Container(margin: const EdgeInsets.only(bottom:8), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: values[f['id']]==true? cs.primary.withOpacity(0.3): Theme.of(context).dividerColor)), child: CheckboxListTile(
               value: values[f['id']]==true,
               title: Text(f['label'].toString(), style: const TextStyle(fontSize:13, fontWeight: FontWeight.w600)),
-              subtitle: f['helpText']!=null? Text(f['helpText'].toString(), style: TextStyle(fontSize:11, color: cs.onSurfaceVariant)): null,
+              subtitle: f['helpText']!=null? Text(f['helpText'].toString(), style: TextStyle(fontSize:12, color: cs.onSurfaceVariant)): null,
               activeColor: cs.primary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               onChanged:(v)=> setState((){ values[f['id']]=v; result=null; }),
@@ -114,12 +121,12 @@ class _S extends State<CalculatorDialog>{
       const SizedBox(height:16),
       Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.6), borderRadius: BorderRadius.circular(12)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children:[
         Icon(Icons.menu_book_rounded, size:14, color: cs.onSurfaceVariant), const SizedBox(width:8),
-        Expanded(child: Text('Reference: ${widget.calc.reference??'—'}', style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, height:1.4))),
+        Expanded(child: Text('Reference: ${widget.calc.reference??'—'}', style: TextStyle(fontSize:12, color: cs.onSurfaceVariant, height:1.4))),
       ])),
       const SizedBox(height:8),
       Row(children:[
         Icon(Icons.shield_rounded, size:12, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706)), const SizedBox(width:6),
-        Expanded(child: Text('Verify against local protocols. Not a substitute for clinical judgment.', style: TextStyle(fontSize:10, color: cs.onSurfaceVariant, fontWeight: FontWeight.w500))),
+        Expanded(child: Text('Verify against local protocols. Not a substitute for clinical judgment.', style: TextStyle(fontSize:12, color: cs.onSurfaceVariant, fontWeight: FontWeight.w500))),
       ]),
       const SizedBox(height:24),
     ])));
@@ -151,12 +158,12 @@ class _ResultCard extends StatelessWidget {
       border: Border.all(color: cs.primary.withOpacity(0.15)),
     ), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
       Row(children:[
-        Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:4), decoration: BoxDecoration(color: sevStyle.chipBg, borderRadius: BorderRadius.circular(20)), child: Row(children:[Icon(_sevIcon(result.primary['severity']), size:12, color: sevStyle.chipText), const SizedBox(width:4), Text(_sevLabel(result.primary['severity']), style: TextStyle(fontSize:10, fontWeight: FontWeight.w800, letterSpacing:0.6, color: sevStyle.chipText))])),
+        Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:4), decoration: BoxDecoration(color: sevStyle.chipBg, borderRadius: BorderRadius.circular(20)), child: Row(children:[Icon(_sevIcon(result.primary['severity']), size:12, color: sevStyle.chipText), const SizedBox(width:4), Text(_sevLabel(result.primary['severity']), style: TextStyle(fontSize:12, fontWeight: FontWeight.w800, letterSpacing:0.6, color: sevStyle.chipText))])),
         const Spacer(),
         Icon(Icons.verified_rounded, size:14, color: cs.primary.withOpacity(0.7)),
       ]),
       const SizedBox(height:10),
-      Text(result.primary['label'], style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, letterSpacing:0.6, color: cs.onSurfaceVariant)),
+      Text(result.primary['label'], style: TextStyle(fontSize:12, fontWeight: FontWeight.w700, letterSpacing:0.6, color: cs.onSurfaceVariant)),
       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children:[
         // Word-style results ("Bishop ≥ …", vital ranges) wrap instead of running off a phone screen.
         Flexible(child: Text('${result.primary['value']}', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: '${result.primary['value']}'.length>12?-0.3:-1, height:1.1, fontSize: '${result.primary['value']}'.length>12?20:null))),
@@ -165,44 +172,44 @@ class _ResultCard extends StatelessWidget {
       ]),
       const SizedBox(height:8),
       Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(12)), child: Text(result.interpretation, style: const TextStyle(fontSize:12.5, height:1.5, fontWeight: FontWeight.w500))),
-      if(result.formula.isNotEmpty) Padding(padding: const EdgeInsets.only(top:8), child: Container(padding: const EdgeInsets.symmetric(horizontal:10, vertical:7), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.5), borderRadius: BorderRadius.circular(20)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(Icons.functions_rounded, size:12, color: cs.onSurfaceVariant), const SizedBox(width:6), Flexible(child: Text('Formula: ${result.formula}', style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)))]))),
+      if(result.formula.isNotEmpty) Padding(padding: const EdgeInsets.only(top:8), child: Container(padding: const EdgeInsets.symmetric(horizontal:10, vertical:7), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.5), borderRadius: BorderRadius.circular(20)), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(Icons.functions_rounded, size:12, color: cs.onSurfaceVariant), const SizedBox(width:6), Flexible(child: Text('Formula: ${result.formula}', style: TextStyle(fontSize:12, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)))]))),
       if(result.secondary.isNotEmpty) ...[
         const SizedBox(height:14),
-        Text('Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize:11, letterSpacing:0.6)),
+        Text('Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize:12, letterSpacing:0.6)),
         const SizedBox(height:6),
-        ...result.secondary.map((s)=> Container(margin: const EdgeInsets.only(bottom:6), padding: const EdgeInsets.symmetric(horizontal:12, vertical:9), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children:[Flexible(flex:2, child: Text(s['label'], style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600))), const SizedBox(width:10), Flexible(flex:3, child: Text('${s['value']} ${s['unit']??''}', textAlign: TextAlign.right, style: const TextStyle(fontSize:11, fontWeight: FontWeight.w800)))]))),
+        ...result.secondary.map((s)=> Container(margin: const EdgeInsets.only(bottom:6), padding: const EdgeInsets.symmetric(horizontal:12, vertical:9), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(10)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children:[Flexible(flex:2, child: Text(s['label'], style: TextStyle(fontSize:12, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600))), const SizedBox(width:10), Flexible(flex:3, child: Text('${s['value']} ${s['unit']??''}', textAlign: TextAlign.right, style: const TextStyle(fontSize:12, fontWeight: FontWeight.w800)))]))),
       ],
       if(result.bands!=null) ...[
         const SizedBox(height:14),
-        Text('Interpretation bands', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize:11, letterSpacing:0.6)),
+        Text('Interpretation bands', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontSize:12, letterSpacing:0.6)),
         const SizedBox(height:8),
         ...result.bands!.map((b){
           final active = b.active;
           final bc = _sevColor(b.severity, context);
           final bStyle = severityFor(context, b.severity.name);
           return Container(margin: const EdgeInsets.only(bottom:6), padding: const EdgeInsets.symmetric(horizontal:12, vertical:10), decoration: BoxDecoration(color: active? bStyle.chipBg: cs.surface, border: Border.all(color: active? bStyle.border: Theme.of(context).dividerColor), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children:[
-            Flexible(flex:3, child: Row(mainAxisSize: MainAxisSize.min, children:[if(active) Icon(Icons.check_circle_rounded, size:14, color: bc), if(active) const SizedBox(width:6), Flexible(child: Text(b.label, style: TextStyle(fontWeight: active? FontWeight.w800: FontWeight.w600, fontSize:11.5, color: active? bc: cs.onSurface)))])),
+            Flexible(flex:3, child: Row(mainAxisSize: MainAxisSize.min, children:[if(active) Icon(Icons.check_circle_rounded, size:14, color: bc), if(active) const SizedBox(width:6), Flexible(child: Text(b.label, style: TextStyle(fontWeight: active? FontWeight.w800: FontWeight.w600, fontSize:12, color: active? bc: cs.onSurface)))])),
             const SizedBox(width:10),
-            Flexible(flex:2, child: Text(b.range, textAlign: TextAlign.right, style: TextStyle(fontSize:10.5, color: active? bc.withOpacity(0.85): cs.onSurfaceVariant, fontWeight: FontWeight.w600))),
+            Flexible(flex:2, child: Text(b.range, textAlign: TextAlign.right, style: TextStyle(fontSize:12, color: active? bc.withOpacity(0.85): cs.onSurfaceVariant, fontWeight: FontWeight.w600))),
           ]));
         }),
       ],
       if(result.notes.isNotEmpty) ...[
         const SizedBox(height:14),
         Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(12), border: Border.all(color: isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-          Row(children:[Icon(Icons.lightbulb_rounded, size:14, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E)), const SizedBox(width:6), Text('Clinical notes', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F), letterSpacing:0.5))]),
+          Row(children:[Icon(Icons.lightbulb_rounded, size:14, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E)), const SizedBox(width:6), Text('Clinical notes', style: TextStyle(fontSize:12, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F), letterSpacing:0.5))]),
           const SizedBox(height:6),
-          ...result.notes.map((n)=> Padding(padding: const EdgeInsets.only(bottom:4), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children:[Text('• ', style: TextStyle(color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E), fontWeight: FontWeight.w800)), Expanded(child: Text(n, style: TextStyle(fontSize:11.5, color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F), height:1.4)))]))),
+          ...result.notes.map((n)=> Padding(padding: const EdgeInsets.only(bottom:4), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children:[Text('• ', style: TextStyle(color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E), fontWeight: FontWeight.w800)), Expanded(child: Text(n, style: TextStyle(fontSize:12, color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F), height:1.4)))]))),
         ])),
       ],
       if(result.followUp!=null && result.followUp!.isNotEmpty) ...[
         const SizedBox(height:10),
         Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: isDark ? const Color(0xFF052E16) : const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(12), border: Border.all(color: isDark ? const Color(0xFF166534) : const Color(0xFF86EFAC))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-          Row(children:[Icon(Icons.task_alt_rounded, size:14, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF166534)), const SizedBox(width:6), Text('Follow-up', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFBBF7D0) : const Color(0xFF14532D), letterSpacing:0.5))]),
+          Row(children:[Icon(Icons.task_alt_rounded, size:14, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF166534)), const SizedBox(width:6), Text('Follow-up', style: TextStyle(fontSize:12, fontWeight: FontWeight.w800, color: isDark ? const Color(0xFFBBF7D0) : const Color(0xFF14532D), letterSpacing:0.5))]),
           const SizedBox(height:6),
           ...result.followUp!.map((f){
             final fColor = isDark ? const Color(0xFF86EFAC) : const Color(0xFF16A34A);
-            final fTextStyle = TextStyle(fontSize:11.5, color: isDark ? const Color(0xFFBBF7D0) : const Color(0xFF14532D));
+            final fTextStyle = TextStyle(fontSize:12, color: isDark ? const Color(0xFFBBF7D0) : const Color(0xFF14532D));
             return Padding(padding: const EdgeInsets.only(bottom:3), child: Row(children:[Icon(Icons.arrow_right_rounded, size:16, color: fColor), const SizedBox(width:4), Expanded(child: Text(f, style: fTextStyle))]));
           }),
         ])),

@@ -3,19 +3,9 @@ import '../../core/data/registry.dart';
 import '../../core/data/drugs.dart';
 import '../../core/utils/calc_helpers.dart';
 
-class CommandPalette extends StatelessWidget {
-  final Function(int) onNavigate;
-  final Function(String) onOpenCalculator;
-  final Function(String) onOpenDrug;
-  const CommandPalette({super.key, required this.onNavigate, required this.onOpenCalculator, required this.onOpenDrug});
-
-  @override
-  Widget build(BuildContext context){
-    return IconButton(
-      icon: const Icon(Icons.search_rounded),
-      onPressed: ()=> showDialog(context: context, builder: (ctx)=> _Dialog(onNavigate: onNavigate, onOpenCalculator: onOpenCalculator, onOpenDrug: onOpenDrug)),
-    );
-  }
+/// Search over calculators, drugs and tabs. Used by the top bar on every screen size.
+void showCommandPalette(BuildContext context, {required Function(int) onNavigate, required Function(String) onOpenCalculator, required Function(String) onOpenDrug}){
+  showDialog(context: context, builder: (_)=> _Dialog(onNavigate: onNavigate, onOpenCalculator: onOpenCalculator, onOpenDrug: onOpenDrug));
 }
 
 class _Dialog extends StatefulWidget {
@@ -45,7 +35,7 @@ class _S extends State<_Dialog> {
       insetPadding: const EdgeInsets.all(16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: SizedBox(height: MediaQuery.of(context).size.height*0.7, width: 600, child: Column(children:[
-        Padding(padding: const EdgeInsets.all(12), child: TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(hintText: "Search calculators, drugs, or jump to tab…", prefixIcon: const Icon(Icons.search_rounded), suffixIcon: IconButton(icon: const Icon(Icons.close_rounded), onPressed: ()=> Navigator.pop(context)), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))), onChanged: (v)=> setState(()=> query=v))),
+        Padding(padding: const EdgeInsets.all(12), child: TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(hintText: "Search calculators and drugs…", prefixIcon: const Icon(Icons.search_rounded), suffixIcon: IconButton(icon: const Icon(Icons.close_rounded), onPressed: ()=> Navigator.pop(context)), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))), onChanged: (v)=> setState(()=> query=v))),
         const Divider(height:1),
         Expanded(child: ListView(children:[
           if(q.isEmpty) ...[
@@ -64,17 +54,6 @@ class _S extends State<_Dialog> {
           ],
           if(q.isNotEmpty && calcs.isEmpty && drugsFiltered.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text("No results — try a different term (e.g. 'vasc', 'bili', 'asthma')", style: TextStyle(color: cs.onSurfaceVariant))),
         ])),
-        Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.5), borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16))), child: Row(children:[
-          Container(padding: const EdgeInsets.symmetric(horizontal:6,vertical:2), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(6), border: Border.all(color: Theme.of(context).dividerColor)), child: const Text("↑↓", style: TextStyle(fontSize:10, fontWeight: FontWeight.w700))),
-          const SizedBox(width:4),
-          Text("navigate", style: TextStyle(fontSize:10, color: cs.onSurfaceVariant)),
-          const SizedBox(width:8),
-          Container(padding: const EdgeInsets.symmetric(horizontal:6,vertical:2), decoration: BoxDecoration(color: cs.surface, borderRadius: BorderRadius.circular(6), border: Border.all(color: Theme.of(context).dividerColor)), child: const Text("↵", style: TextStyle(fontSize:10, fontWeight: FontWeight.w700))),
-          const SizedBox(width:4),
-          Text("select", style: TextStyle(fontSize:10, color: cs.onSurfaceVariant)),
-          const Spacer(),
-          Text("⌘K", style: TextStyle(fontSize:10, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)),
-        ]))
       ])),
     );
   }

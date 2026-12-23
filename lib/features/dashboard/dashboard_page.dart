@@ -5,11 +5,14 @@ import '../../core/data/registry.dart';
 import '../../core/data/drugs.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/confirm_clear.dart';
+import '../calculators/calculator_dialog.dart';
 import '../tools/unit_converter.dart';
 
 class DashboardPage extends StatelessWidget {
   final void Function(int) onNavigate;
-  const DashboardPage({super.key, required this.onNavigate});
+  final VoidCallback? onEmergency;
+  const DashboardPage({super.key, required this.onNavigate, this.onEmergency});
   @override
   Widget build(BuildContext context){
     final store=context.watch<AppStore>();
@@ -20,6 +23,25 @@ class DashboardPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness==Brightness.dark;
     final cs = Theme.of(context).colorScheme;
     return ListView(padding: const EdgeInsets.symmetric(horizontal:16, vertical:16), children: [
+      // Emergency doses: one tap from launch
+      SizedBox(width: double.infinity, child: FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(48)),
+        onPressed: onEmergency ?? ()=> onNavigate(2), icon: const Icon(Icons.sos_rounded, size:20), label: const Text('Paediatric emergency doses'))),
+      const SizedBox(height:16),
+      // Favorites
+      Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
+        Row(children:[Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(8)), child: Icon(Icons.star_rounded, size:16, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E))), const SizedBox(width:8), Text('Favorites', style: Theme.of(context).textTheme.titleSmall), const Spacer(), Text('${favs.length} pinned', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))]),
+        const SizedBox(height:10),
+        favs.isEmpty ? Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03).withOpacity(0.6) : const Color(0xFFFEF3C7).withOpacity(0.6), borderRadius: BorderRadius.circular(12), border: Border.all(color: isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D))), child: Row(children:[Icon(Icons.star_border_rounded, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFFCD34D)), const SizedBox(width:10), Expanded(child: Text('No favorites yet — star calculators to pin them here for one-tap access.', style: TextStyle(fontSize:12, color: Theme.of(context).colorScheme.onSurfaceVariant)))]))
+        : Wrap(spacing:8, runSpacing:8, children: favs.map((c)=> ActionChip(
+            avatar: Icon(_catIcon(c.category), size:14, color: cs.primary),
+            label: Text(c.abbr??c.name, style: const TextStyle(fontSize:12, fontWeight: FontWeight.w700)),
+            onPressed:()=> openCalculator(context, c.id),
+            backgroundColor: cs.primaryContainer.withOpacity(0.7),
+            side: BorderSide(color: cs.primary.withOpacity(0.15)),
+          )).toList()),
+      ]))),
+      const SizedBox(height:16),
       // Hero panel §5.3
       Container(
         padding: const EdgeInsets.all(24),
@@ -31,10 +53,9 @@ class DashboardPage extends StatelessWidget {
         child: Stack(children:[
           Positioned.fill(child: Opacity(opacity: 0.4, child: CustomPaint(painter: _DotGridPainter(isDark: isDark)))),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-            Row(children:[
-              Container(padding: const EdgeInsets.symmetric(horizontal:10, vertical:5), decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(999), border: Border.all(color: cs.primary.withOpacity(0.2))), child: Row(children:[Container(width:6,height:6, decoration: BoxDecoration(color: cs.primary, shape: BoxShape.circle)), const SizedBox(width:6), Text('OFFLINE • 100% LOCAL', style: TextStyle(fontSize:10, fontWeight: FontWeight.w800, letterSpacing:0.8, color: cs.primary, fontFeatures: const [FontFeature.tabularFigures()]))])),
-              const Spacer(),
-              Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:4), decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(999), border: Border.all(color: cs.primary.withOpacity(0.2))), child: Row(children:[Icon(Icons.verified_rounded, size:12, color: cs.primary), const SizedBox(width:4), Text('${cals.length} calculators', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, color: cs.primary))]))]),
+            Wrap(spacing:8, runSpacing:6, children:[
+              Container(padding: const EdgeInsets.symmetric(horizontal:10, vertical:5), decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(999), border: Border.all(color: cs.primary.withOpacity(0.2))), child: Row(mainAxisSize: MainAxisSize.min, children:[Container(width:6,height:6, decoration: BoxDecoration(color: cs.primary, shape: BoxShape.circle)), const SizedBox(width:6), Text('OFFLINE • 100% LOCAL', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, letterSpacing:0.8, color: cs.primary, fontFeatures: const [FontFeature.tabularFigures()]))])),
+              Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:4), decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(999), border: Border.all(color: cs.primary.withOpacity(0.2))), child: Row(mainAxisSize: MainAxisSize.min, children:[Icon(Icons.verified_rounded, size:12, color: cs.primary), const SizedBox(width:4), Text('${cals.length} calculators', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, color: cs.primary))]))]),
             const SizedBox(height:14),
             Text('CliniKit', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.8)),
             const SizedBox(height:6),
@@ -80,22 +101,8 @@ class DashboardPage extends StatelessWidget {
           ),
         )),
         const SizedBox(height:8),
-        Wrap(spacing:6, children: historyCounts.entries.take(4).map((e)=> Chip(label: Text('${e.key.replaceAll('CalculatorCategoryId.', '')}: ${e.value}', style: const TextStyle(fontSize:10)), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap, backgroundColor: cs.surfaceContainerHighest)).toList()),
+        Wrap(spacing:6, children: historyCounts.entries.take(4).map((e)=> Chip(label: Text('${e.key.replaceAll('CalculatorCategoryId.', '')}: ${e.value}', style: const TextStyle(fontSize:11)), visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, materialTapTargetSize: MaterialTapTargetSize.shrinkWrap, backgroundColor: cs.surfaceContainerHighest)).toList()),
         if(historyCounts.isEmpty) Text('Run calculators to see your activity trend.', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      ]))),
-      const SizedBox(height:16),
-      // Favorites
-      Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
-        Row(children:[Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(8)), child: Icon(Icons.star_rounded, size:16, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E))), const SizedBox(width:8), Text('Favorites', style: Theme.of(context).textTheme.titleSmall), const Spacer(), Text('${favs.length} pinned', style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600))]),
-        const SizedBox(height:10),
-        favs.isEmpty ? Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03).withOpacity(0.6) : const Color(0xFFFEF3C7).withOpacity(0.6), borderRadius: BorderRadius.circular(12), border: Border.all(color: isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D))), child: Row(children:[Icon(Icons.star_border_rounded, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFFCD34D)), const SizedBox(width:10), Expanded(child: Text('No favorites yet — star calculators to pin them here for one-tap access.', style: TextStyle(fontSize:12, color: Theme.of(context).colorScheme.onSurfaceVariant)))]))
-        : Wrap(spacing:8, runSpacing:8, children: favs.map((c)=> ActionChip(
-            avatar: Icon(_catIcon(c.category), size:14, color: cs.primary),
-            label: Text(c.abbr??c.name, style: const TextStyle(fontSize:12, fontWeight: FontWeight.w700)),
-            onPressed:()=>onNavigate(1),
-            backgroundColor: cs.primaryContainer.withOpacity(0.7),
-            side: BorderSide(color: cs.primary.withOpacity(0.15)),
-          )).toList()),
       ]))),
       const SizedBox(height:16),
       // Recent calculations
@@ -103,13 +110,13 @@ class DashboardPage extends StatelessWidget {
         Row(children:[Text('Recent calculations', style: Theme.of(context).textTheme.titleSmall), const Spacer(), if(store.history.isNotEmpty) TextButton(onPressed:()=> onNavigate(3), child: const Text('View all'))]),
         const SizedBox(height:8),
         if(store.history.isEmpty) Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.5), borderRadius: BorderRadius.circular(12)), child: Row(children:[Icon(Icons.history_toggle_off_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant), const SizedBox(width:10), Text('No calculations yet.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize:12))])),
-        if(store.history.isNotEmpty) ...store.history.take(5).map((e)=> Container(margin: const EdgeInsets.only(bottom:8), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.55), borderRadius: BorderRadius.circular(12), border: Border.all(color: Theme.of(context).dividerColor)), child: Row(children:[
+        if(store.history.isNotEmpty) ...store.history.take(5).map((e)=> Padding(padding: const EdgeInsets.only(bottom:8), child: Material(color: cs.surfaceContainerHighest.withOpacity(0.55), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Theme.of(context).dividerColor)), clipBehavior: Clip.antiAlias, child: InkWell(onTap: ()=> openCalculator(context, '${e['calculatorId']}'), child: Padding(padding: const EdgeInsets.all(12), child: Row(children:[
           Container(padding: const EdgeInsets.all(7), decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(9)), child: Icon(_catIcon(_parseCat(e['category'])), size:14, color: cs.primary)),
           const SizedBox(width:10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[Text(e['calculatorName']??'', style: const TextStyle(fontSize:12, fontWeight: FontWeight.w700), maxLines:1, overflow: TextOverflow.ellipsis), Text('${e['primaryValue']??''} ${e['primaryUnit']??''}', style: TextStyle(fontSize:11, color: cs.primary, fontWeight: FontWeight.w700))])),
           Text(_time(e['createdAt']), style: TextStyle(fontSize:11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
-        ]))),
-        if(store.history.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed:(){ context.read<AppStore>().clearHistory(); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('History cleared'))); }, icon: const Icon(Icons.clear_all_rounded, size:16), label: const Text('Clear history'))),
+        ])))))),
+        if(store.history.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed:()=> confirmClear(context, title: 'Clear calculation history?', message: 'This removes all saved calculations. It cannot be undone.', onConfirm: store.clearHistory), icon: const Icon(Icons.clear_all_rounded, size:16), label: const Text('Clear history'))),
       ]))),
       const SizedBox(height:16),
       // Quick actions

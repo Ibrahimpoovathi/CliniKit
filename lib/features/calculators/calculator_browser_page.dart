@@ -43,7 +43,7 @@ class _State extends State<CalculatorBrowserPage> {
             Text('Clinical calculators', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize:16)),
             Text('${cals.length} tools • ${filtered.length} shown', style: TextStyle(color: cs.onSurfaceVariant, fontSize:11, fontWeight: FontWeight.w600)),
           ])),
-          Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:5), decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Row(children:[Icon(Icons.verified_rounded, size:12, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF16A34A)), const SizedBox(width:4), Text('${cals.where((c)=>c.popular).length} popular', style: TextStyle(fontSize:10, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF15803D)))])),
+          Container(padding: const EdgeInsets.symmetric(horizontal:8, vertical:5), decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Row(children:[Icon(Icons.verified_rounded, size:12, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF16A34A)), const SizedBox(width:4), Text('${cals.where((c)=>c.popular).length} popular', style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF15803D)))])),
         ]),
         const SizedBox(height:12),
         // Search
@@ -65,9 +65,16 @@ class _State extends State<CalculatorBrowserPage> {
           TextButton(onPressed:(){ _searchCtrl.clear(); setState(()=>query='');}, child: const Text('Clear', style: TextStyle(fontSize:11))),
         ])),
       ])),
-      Expanded(child: filtered.isEmpty? _EmptyState(query: query, onClear: (){ _searchCtrl.clear(); setState((){ query=''; selectedCat=null;});}) : GridView.builder(padding: const EdgeInsets.all(12), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.1, crossAxisSpacing:12, mainAxisSpacing:12), itemCount: filtered.length, itemBuilder: (ctx,i){
-        final c=filtered[i]; final isFav=store.favorites.contains(c.id);
-        return _CalcCard(c: c, isFav: isFav, onFav: ()=> store.toggleFavorite(c.id), onTap: ()=> _open(c));
+      Expanded(child: filtered.isEmpty? _EmptyState(query: query, onClear: (){ _searchCtrl.clear(); setState((){ query=''; selectedCat=null;});}) : ListView.builder(padding: const EdgeInsets.all(12), itemCount: (filtered.length+1)~/2, itemBuilder: (ctx,row){
+        // Rows size to their content, so cards never clip whatever the screen width or font size.
+        Widget card(int i){
+          if(i>=filtered.length) return const SizedBox();
+          final c=filtered[i];
+          return _CalcCard(c: c, isFav: store.favorites.contains(c.id), onFav: ()=> store.toggleFavorite(c.id), onTap: ()=> openCalculator(context, c.id));
+        }
+        return Padding(padding: const EdgeInsets.only(bottom:12), child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children:[
+          Expanded(child: card(row*2)), const SizedBox(width:12), Expanded(child: card(row*2+1)),
+        ])));
       })),
     ]);
   }
@@ -83,7 +90,6 @@ class _State extends State<CalculatorBrowserPage> {
       default: return Icons.calculate_rounded;
     }
   }
-  void _open(CalculatorMeta c){ showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_)=> CalculatorDialog(calc: c)); }
 }
 
 class _CalcCard extends StatelessWidget {
@@ -100,16 +106,16 @@ class _CalcCard extends StatelessWidget {
         InkWell(onTap: onFav, borderRadius: BorderRadius.circular(20), child: Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: isFav? (isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7)): Colors.transparent, shape: BoxShape.circle, border: Border.all(color: isFav? (isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D)): Theme.of(context).dividerColor)), child: Icon(isFav? Icons.star_rounded: Icons.star_border_rounded, size:16, color: isFav? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706)): cs.onSurfaceVariant))),
       ]),
       const SizedBox(height:8),
-      Row(children:[
-        if(c.popular) Container(margin: const EdgeInsets.only(right:6), padding: const EdgeInsets.symmetric(horizontal:6, vertical:2), decoration: BoxDecoration(color: isDark ? const Color(0xFF052E16) : const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(20), border: Border.all(color: isDark ? const Color(0xFF166534) : const Color(0xFF86EFAC))), child: Text('POPULAR', style: TextStyle(fontSize:8, fontWeight: FontWeight.w800, letterSpacing:0.6, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF15803D)))),
-        if(c.abbr!=null) Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:2), decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Text(c.abbr!, style: TextStyle(fontSize:8, fontWeight: FontWeight.w800, color: cs.onSurfaceVariant, letterSpacing:0.5))),
+      Wrap(spacing:6, runSpacing:4, children:[
+        if(c.popular) Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:2), decoration: BoxDecoration(color: isDark ? const Color(0xFF052E16) : const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(20), border: Border.all(color: isDark ? const Color(0xFF166534) : const Color(0xFF86EFAC))), child: Text('POPULAR', style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, letterSpacing:0.6, color: isDark ? const Color(0xFF86EFAC) : const Color(0xFF15803D)))),
+        if(c.abbr!=null) Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:2), decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(20)), child: Text(c.abbr!, style: TextStyle(fontSize:11, fontWeight: FontWeight.w800, color: cs.onSurfaceVariant, letterSpacing:0.5))),
       ]),
       const SizedBox(height:4),
       Text(c.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize:12, height:1.25, letterSpacing:-0.2), maxLines:2, overflow: TextOverflow.ellipsis),
       const SizedBox(height:3),
-      Text(c.description, style: TextStyle(fontSize:10.5, color: cs.onSurfaceVariant, height:1.35), maxLines:2, overflow: TextOverflow.ellipsis),
+      Text(c.description, style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, height:1.35), maxLines:2, overflow: TextOverflow.ellipsis),
       const SizedBox(height:6),
-      Wrap(spacing:4, children: c.tags.take(2).map((t)=> Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:2.5), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.9), borderRadius: BorderRadius.circular(20)), child: Text(t, style: TextStyle(fontSize:9, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)))).toList()),
+      Wrap(spacing:4, runSpacing:4, children: c.tags.take(2).map((t)=> Container(padding: const EdgeInsets.symmetric(horizontal:6, vertical:2.5), decoration: BoxDecoration(color: cs.surfaceContainerHighest.withOpacity(0.9), borderRadius: BorderRadius.circular(20)), child: Text(t, style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, color: cs.onSurfaceVariant)))).toList()),
     ]))));
   }
   IconData _icon(CalculatorCategoryId id){

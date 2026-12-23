@@ -139,6 +139,9 @@ void main() {
   });
 
   testWidgets('Dashboard shows gradient header and stats', (t) async {
+    t.view.physicalSize = const Size(1200, 4000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     final store = AppStore();
     await t.pumpWidget(ChangeNotifierProvider.value(value: store, child: MaterialApp(theme: ThemeData(useMaterial3:true, colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF059669))), home: Scaffold(body: DashboardPage(onNavigate: (_){})))));
     expect(find.text('Fast, reliable answers at the point of care'), findsOneWidget);
