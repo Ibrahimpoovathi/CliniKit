@@ -4,10 +4,10 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.22.3-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart SDK](https://img.shields.io/badge/Dart-3.4.4-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Version](https://img.shields.io/badge/version-1.5.2%2B7-emerald?label=CliniKit)](pubspec.yaml)
+[![Version](https://img.shields.io/badge/version-1.5.3%2B8-emerald?label=CliniKit)](pubspec.yaml)
 [![Calculators](https://img.shields.io/badge/calculators-100-blue)](lib/core/data/registry.dart)
 [![Drugs](https://img.shields.io/badge/drugs-59-teal)](lib/core/data/drugs.dart)
-[![Tests](https://img.shields.io/badge/tests-217%2F217-success)](test/clinical_reference_test.dart)
+[![Tests](https://img.shields.io/badge/tests-229%2F229-success)](test/clinical_reference_test.dart)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Linux-lightgrey)](android/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -45,7 +45,7 @@
 
 ## Overview
 
-**CliniKit** (`clinikit_app` `1.5.2+7` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
+**CliniKit** (`clinikit_app` `1.5.3+8` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
 
 - **100 calculators** across 10 categories, declared in `lib/core/data/registry.dart` and executed by `runCalculator()` in `lib/core/logic/engine.dart`
 - **59 paediatric drugs** across 12 categories in `lib/core/data/drugs.dart`, with weight/age-aware dosing (including fixed-dose band regimens) via `computeDose()` in `lib/core/logic/dose_engine.dart`
@@ -575,7 +575,7 @@ flutter run -d android      # Android device/emulator
 ### Verify
 
 ```bash
-flutter test                     # 217 tests
+flutter test                     # 229 tests
 flutter analyze
 ```
 
@@ -583,7 +583,7 @@ flutter analyze
 
 ## 📦 Build & Release
 
-Prebuilt: `CliniKit.apk` at repo root (1.5.2, 22.6 MB, release).
+Prebuilt: `CliniKit.apk` at repo root (1.5.3, 22.6 MB, release).
 
 ```bash
 # Release APK
@@ -707,7 +707,7 @@ The bilirubin calculator does not contain the AAP 2022 threshold tables: the use
 Run:
 
 ```bash
-flutter test                     # all 217
+flutter test                     # all 229
 flutter test --verbose
 flutter test --coverage          # gen lcov
 ```
