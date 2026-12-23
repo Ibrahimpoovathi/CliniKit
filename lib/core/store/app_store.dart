@@ -56,6 +56,17 @@ class AppStore extends ChangeNotifier {
     for(final h in history){ final c=(h['category']??'').toString(); map[c]=(map[c]??0)+1; }
     return map;
   }
-  String exportHistoryJson()=> jsonEncode(history);
-  String exportDoseLogJson()=> jsonEncode(doseLog);
+  /// Plain-text history for pasting into a message or notes.
+  String historySummary(){
+    String when(dynamic iso){
+      final d=DateTime.tryParse('$iso'); if(d==null) return '';
+      String two(int n)=> n.toString().padLeft(2,'0');
+      return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
+    }
+    return [
+      'CliniKit history',
+      if(history.isNotEmpty) ...['', 'Calculations', for(final e in history) '${when(e['createdAt'])}  ${e['calculatorName']}: ${e['primaryValue']} ${e['primaryUnit']??''}'.trimRight()],
+      if(doseLog.isNotEmpty) ...['', 'Paediatric doses', for(final e in doseLog) '${when(e['createdAt'])}  ${e['drugName']} (${e['formulation']}): ${e['doseMg']} mg${e['volumeMl']!=null?' = ${e['volumeMl']} mL':''}, ${e['weightKg']} kg'],
+    ].join('\n');
+  }
 }

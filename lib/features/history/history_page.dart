@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/store/app_store.dart';
+import '../../core/widgets/confirm_clear.dart';
+import '../calculators/calculator_dialog.dart';
 
 class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});
   @override Widget build(BuildContext context){
     final store = context.watch<AppStore>();
+    final empty = store.history.isEmpty && store.doseLog.isEmpty;
     final cs = Theme.of(context).colorScheme;
     return ListView(padding: const EdgeInsets.all(16), children:[
       Row(children:[
@@ -16,27 +19,21 @@ class HistoryPage extends StatelessWidget {
           Text('History & Logs', style: Theme.of(context).textTheme.titleLarge),
           Text('${store.history.length} calculations • ${store.doseLog.length} doses • 100% offline', style: Theme.of(context).textTheme.bodyMedium),
         ])),
-        Row(children:[
-          OutlinedButton.icon(onPressed: (){
-            final txt = context.read<AppStore>().exportHistoryJson();
-            Clipboard.setData(ClipboardData(text: txt.isEmpty?'[]':txt));
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('History JSON copied to clipboard')));
-          }, icon: const Icon(Icons.copy_rounded, size:14), label: const Text('Copy JSON', style: TextStyle(fontSize:11))),
-          const SizedBox(width:8),
-          IconButton(onPressed: (){
-            showDialog(context: context, builder: (c)=> AlertDialog(title: const Text('Clear all history?'), content: const Text('This will remove all calculation and dose logs.'), actions:[TextButton(onPressed: ()=> Navigator.pop(c), child: const Text('Cancel')), FilledButton(onPressed: (){ context.read<AppStore>().clearHistory(); context.read<AppStore>().clearDoseLog(); Navigator.pop(c); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('History cleared'))); }, child: const Text('Clear'))]));
-          }, icon: const Icon(Icons.delete_sweep_rounded)),
-        ]),
+        if(!empty) IconButton(tooltip: 'Clear all history', icon: const Icon(Icons.delete_sweep_rounded), onPressed: ()=> confirmClear(context, title: 'Clear all history?', message: 'This removes all calculations and dose logs. It cannot be undone.', onConfirm: (){ store.clearHistory(); store.clearDoseLog(); })),
       ]),
+      if(!empty) Padding(padding: const EdgeInsets.only(top:12), child: OutlinedButton.icon(onPressed: () async {
+        await Clipboard.setData(ClipboardData(text: store.historySummary()));
+        if(context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('History copied as text')));
+      }, icon: const Icon(Icons.copy_rounded, size:16), label: const Text('Copy summary'))),
       const SizedBox(height:16),
-      _Section(title: 'Calculations', count: store.history.length, emptyText: 'No calculations yet — run a calculator to see history here.', children: store.history.map((e)=> _HistoryTile(icon: Icons.calculate_rounded, title: e['calculatorName']??'', subtitle: '${e['primaryValue']??''} ${e['primaryUnit']??''} • ${e['category']??''}'.replaceAll('CalculatorCategoryId.', ''), time: _fmt(e['createdAt']))).toList()),
+      _Section(title: 'Calculations', count: store.history.length, emptyText: 'No calculations yet — run a calculator to see history here.', children: store.history.map((e)=> _HistoryTile(icon: Icons.calculate_rounded, title: e['calculatorName']??'', subtitle: '${e['primaryValue']??''} ${e['primaryUnit']??''} • ${e['category']??''}'.replaceAll('CalculatorCategoryId.', ''), time: _fmt(e['createdAt']), onTap: ()=> openCalculator(context, '${e['calculatorId']}'))).toList()),
       const SizedBox(height:16),
       _Section(title: 'Paediatric Doses', count: store.doseLog.length, emptyText: 'No doses logged yet.', children: store.doseLog.map((e)=> _HistoryTile(icon: Icons.medication_rounded, title: e['drugName']??'', subtitle: '${e['doseMg']??''} mg • ${e['volumeMl']!=null?'${e['volumeMl']} mL • ':''}${e['formulation']??''}', time: _fmt(e['createdAt']))).toList()),
       const SizedBox(height:16),
       Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[
         Row(children:[Icon(Icons.cloud_off_rounded, size:18, color: cs.primary), const SizedBox(width:8), Text('Offline & Private', style: Theme.of(context).textTheme.titleSmall)]),
         const SizedBox(height:6),
-        Text('All history is stored locally on device via SharedPreferences. No sync, no cloud. Clearing data is irreversible.', style: TextStyle(fontSize:12, color: cs.onSurfaceVariant)),
+        Text('All history is stored only on this device. No sync, no cloud. Clearing data is irreversible.', style: TextStyle(fontSize:12, color: cs.onSurfaceVariant)),
       ]))),
     ]);
   }
@@ -60,15 +57,15 @@ class _Section extends StatelessWidget {
 }
 
 class _HistoryTile extends StatelessWidget {
-  final IconData icon; final String title, subtitle, time;
-  const _HistoryTile({required this.icon, required this.title, required this.subtitle, required this.time});
+  final IconData icon; final String title, subtitle, time; final VoidCallback? onTap;
+  const _HistoryTile({this.onTap, required this.icon, required this.title, required this.subtitle, required this.time});
   @override Widget build(BuildContext context){
     final cs = Theme.of(context).colorScheme;
-    return Padding(padding: const EdgeInsets.only(bottom:10), child: Row(children:[
+    return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(10), child: Padding(padding: const EdgeInsets.symmetric(vertical:6), child: Row(children:[
       Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: cs.primaryContainer.withOpacity(0.6), borderRadius: BorderRadius.circular(10)), child: Icon(icon, size:16, color: cs.primary)),
       const SizedBox(width:10),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children:[Text(title, style: const TextStyle(fontSize:13, fontWeight: FontWeight.w700), maxLines:1, overflow: TextOverflow.ellipsis), Text(subtitle, style: TextStyle(fontSize:11, color: cs.onSurfaceVariant), maxLines:1, overflow: TextOverflow.ellipsis)])),
       Text(time, style: TextStyle(fontSize:11, color: cs.onSurfaceVariant, fontWeight: FontWeight.w600)),
-    ]));
+    ])));
   }
 }

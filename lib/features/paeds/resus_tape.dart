@@ -32,7 +32,7 @@ class ResusTape extends StatelessWidget {
         Expanded(child: Text("Tap a band to set weight", textAlign: TextAlign.right, style: Theme.of(context).textTheme.labelSmall)),
       ]),
       const SizedBox(height:8),
-      SizedBox(height: 220, child: ListView.separated(
+      SizedBox(height: 205 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0) + 15, child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: bands.length,
         separatorBuilder: (_,__)=> const SizedBox(width:8),
@@ -46,7 +46,7 @@ class ResusTape extends StatelessWidget {
           return GestureDetector(
             onTap: ()=> onSelectWeight(mid),
             child: Container(
-              width: 160,
+              width: 176,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: isActive ? color.withOpacity(isDark?0.2:0.15) : cs.surface,
@@ -60,24 +60,24 @@ class ResusTape extends StatelessWidget {
                   const SizedBox(width:6),
                   Text(b['label'] as String, style: TextStyle(fontWeight: FontWeight.w800, fontSize:12, color: cs.onSurface)),
                   const Spacer(),
-                  if(isActive) Container(padding: const EdgeInsets.symmetric(horizontal:6,vertical:2), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)), child: Text("▸ patient", style: TextStyle(color: Colors.white, fontSize:9, fontWeight: FontWeight.w700))),
+                  if(isActive) Container(padding: const EdgeInsets.symmetric(horizontal:6,vertical:2), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)), child: Text("▸ patient", style: TextStyle(color: Colors.white, fontSize:12, fontWeight: FontWeight.w700))),
                 ]),
-                Text(b['range'] as String, style: TextStyle(fontSize:10, color: cs.onSurfaceVariant)),
+                Text(b['range'] as String, style: TextStyle(fontSize:12, color: cs.onSurfaceVariant)),
                 const Divider(height:10),
-                Text("ETT cuffed: ${b['ett']}", style: TextStyle(fontSize:10, fontWeight: FontWeight.w600, color: cs.onSurface)),
-                Text("Adren IV: ${res.items.isNotEmpty ? res.items[0].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
-                Text("Adren IM: ${res.items.length>1 ? res.items[1].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
-                Text("Defib: ${res.items.length>2 ? res.items[2].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
-                Text("Fluid: ${res.items.length>3 ? res.items[3].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
-                Text("Amio: ${res.items.length>4 ? res.items[4].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
-                Text("Atropine: ${res.items.length>6 ? res.items[6].value : '-'}", style: TextStyle(fontSize:10, color: cs.onSurface)),
+                Text("ETT cuffed: ${b['ett']}", style: TextStyle(fontSize:12, fontWeight: FontWeight.w600, color: cs.onSurface)),
+                Text("Adren IV: ${res.items.isNotEmpty ? res.items[0].value : '-'}", style: TextStyle(fontSize:12, color: cs.onSurface)),
+                Text("Adren IM: ${res.items.length>1 ? res.items[1].value : '-'}", style: TextStyle(fontSize:12, color: cs.onSurface)),
+                Text("Defib: ${res.items.length>2 ? res.items[2].value : '-'}", style: TextStyle(fontSize:12, color: cs.onSurface)),
+                Text("Fluid: ${res.items.length>3 ? res.items[3].value : '-'}", style: TextStyle(fontSize:12, color: cs.onSurface)),
+                Text("Amio: ${res.items.length>4 ? res.items[4].value : '-'}", style: TextStyle(fontSize:12, color: cs.onSurface)),
+                Text("Atropine: ${res.items.length>6 ? res.items[6].value : '-'}", style: TextStyle(fontSize:12, color: cs.onSurface)),
               ]),
             ),
           );
         },
       )),
-      if(weightKg<3) Padding(padding: const EdgeInsets.only(top:6), child: Text("Weight <3 kg: neonatal — use neonatal formulary", style: TextStyle(fontSize:10, color: isDark ? const Color(0xFFFBBF24) : Colors.orange.shade700))),
-      if(weightKg>36) Padding(padding: const EdgeInsets.only(top:6), child: Text("Weight >36 kg: adult — use adult protocol", style: TextStyle(fontSize:10, color: isDark ? const Color(0xFFFBBF24) : Colors.orange.shade700))),
+      if(weightKg>0 && weightKg<3) Padding(padding: const EdgeInsets.only(top:6), child: Text("Weight <3 kg: neonatal — use neonatal formulary", style: TextStyle(fontSize:12, color: isDark ? const Color(0xFFFBBF24) : Colors.orange.shade700))),
+      if(weightKg>36) Padding(padding: const EdgeInsets.only(top:6), child: Text("Weight >36 kg: adult — use adult protocol", style: TextStyle(fontSize:12, color: isDark ? const Color(0xFFFBBF24) : Colors.orange.shade700))),
     ]);
   }
 }

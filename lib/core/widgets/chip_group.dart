@@ -22,7 +22,7 @@ class ChipGroup extends StatelessWidget {
           h = 24; radius = BorderRadius.circular(6);
           if(isActive){ bg = Theme.of(context).colorScheme.primary.withOpacity(0.1); fg = Theme.of(context).colorScheme.primary; border = Theme.of(context).colorScheme.primary.withOpacity(0.6); }
           else { bg = Colors.transparent; fg = Theme.of(context).colorScheme.onSurfaceVariant; border = Theme.of(context).dividerColor.withOpacity(0.7); }
-          ts = TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: fg, fontFeatures: const [FontFeature.tabularFigures()]);
+          ts = TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg, fontFeatures: const [FontFeature.tabularFigures()]);
           break;
         case ChipVariant.severity:
           h = 24; radius = BorderRadius.circular(999);
@@ -46,7 +46,7 @@ class ChipGroup extends StatelessWidget {
             bg = isActive ? Theme.of(context).colorScheme.primary.withOpacity(0.1) : Colors.transparent;
             fg = Theme.of(context).colorScheme.primary; border = Theme.of(context).colorScheme.primary.withOpacity(0.6);
           }
-          ts = TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: isActive? fg : Theme.of(context).colorScheme.onSurfaceVariant);
+          ts = TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: isActive? fg : Theme.of(context).colorScheme.onSurfaceVariant);
           break;
         case ChipVariant.category:
           h = 30; radius = BorderRadius.circular(999);

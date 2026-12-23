@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/store/app_store.dart';
@@ -7,12 +6,14 @@ import 'features/calculators/calculator_browser_page.dart';
 import 'features/paeds/paeds_page.dart';
 import 'features/history/history_page.dart';
 import 'core/widgets/command_palette.dart';
+import 'features/calculators/calculator_dialog.dart';
 import 'core/data/registry.dart';
 import 'core/data/drugs.dart';
 
 class AppShell extends StatefulWidget { const AppShell({super.key}); @override State<AppShell> createState()=> _S(); }
 class _S extends State<AppShell> with SingleTickerProviderStateMixin {
   int tab=0;
+  PaedsRequest? _paedsRequest;
   late AnimationController _ac;
   bool _shownOnboard=false;
   @override void initState(){ super.initState(); _ac=AnimationController(vsync:this, duration: const Duration(milliseconds: 280)); _ac.forward(); WidgetsBinding.instance.addPostFrameCallback((_)=> _maybeOnboard()); }
@@ -34,10 +35,12 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
       actions:[ FilledButton(onPressed:(){ s.setPatient({'onboarded':true}); Navigator.pop(c); }, child: const Text('Get started'))],
     ));
   }
-  void _setTab(int i){ if(i==tab) return; setState(()=> tab=i); _ac.forward(from:0); }
+  void _openPaeds(PaedsRequest r){ setState((){ tab=2; _paedsRequest=r; }); }
+  void _search()=> showCommandPalette(context, onNavigate: _setTab, onOpenCalculator: (id)=> openCalculator(context, id), onOpenDrug: (id)=> _openPaeds(PaedsRequest(drugId: id)));
+  void _setTab(int i){ if(i==tab) return; _paedsRequest=null; setState(()=> tab=i); _ac.forward(from:0); }
   @override Widget build(BuildContext context){
     final store = context.watch<AppStore>();
-    final pages=[ DashboardPage(onNavigate:(i)=> _setTab(i)), const CalculatorBrowserPage(), const PaedsPage(), const HistoryPage()];
+    final pages=[ DashboardPage(onNavigate:(i)=> _setTab(i), onEmergency: ()=> _openPaeds(PaedsRequest(emergency: true))), const CalculatorBrowserPage(), PaedsPage(request: _paedsRequest), const HistoryPage()];
     final isDark = Theme.of(context).brightness==Brightness.dark;
     return Scaffold(
       appBar: AppBar(
@@ -70,7 +73,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
                       const Text('Clini', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
                       Text('Kit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: Theme.of(context).colorScheme.primary)),
                     ]),
-                    Text('The Clinician\'s Toolkit', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
+                    if(MediaQuery.of(context).size.width>=400) Text('The Clinician\'s Toolkit', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2)),
                   ])),
                 ]),
               ),
@@ -81,11 +84,7 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
             Expanded(child: Align(alignment: Alignment.center, child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 320),
               child: InkWell(
-                onTap: ()=> showDialog(context: context, builder: (_)=> Dialog(
-                  insetPadding: const EdgeInsets.all(16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: SizedBox(height: 400, child: CommandPalette(onNavigate: (i)=> _setTab(i), onOpenCalculator: (id){ _setTab(1); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Open $id"))); }, onOpenDrug: (id){ _setTab(2); })),
-                )),
+                onTap: _search,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
                   height: 36,
@@ -100,16 +99,6 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
                     const SizedBox(width:8),
                     Flexible(child: Text('Search calculators, drugs…', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant), overflow: TextOverflow.ellipsis)),
                     const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal:6, vertical:2),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: Theme.of(context).dividerColor),
-                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), offset: const Offset(0,1), blurRadius: 2)],
-                      ),
-                      child: const Text('⌘K', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
-                    ),
                   ]),
                 ),
               ),
@@ -126,17 +115,17 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
               child: Row(mainAxisSize: MainAxisSize.min, children:[
                 const Icon(Icons.shield_rounded, size:12, color: Color(0xFF007A54)),
                 const SizedBox(width:4),
-                const Text('Decision support · not a prescription', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF007A54))),
+                const Text('Decision support · not a prescription', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF007A54))),
               ]),
             ),
           ]),
         actions:[
+          if (MediaQuery.of(context).size.width <= 700) IconButton(tooltip: 'Search calculators and drugs', onPressed: _search, icon: const Icon(Icons.search_rounded, size:22)),
           IconButton(tooltip: isDark? 'Switch to light mode' : 'Switch to dark mode', onPressed:(){
             final m = Theme.of(context).brightness==Brightness.dark? ThemeMode.light: ThemeMode.dark;
             context.read<AppStore>().setThemeMode(m);
           }, icon: AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Icon(isDark? Icons.light_mode_rounded: Icons.dark_mode_rounded, key: ValueKey(isDark), size:20))),
-          const SizedBox(width:4),
-          Padding(padding: const EdgeInsets.only(right:12), child: Badge(label: Text('${store.history.length + store.doseLog.length}'), backgroundColor: const Color(0xFF007A54), child: IconButton(onPressed:()=> _setTab(3), icon: const Icon(Icons.history_rounded, size:20)))),
+          Padding(padding: const EdgeInsets.only(right:12), child: Badge(isLabelVisible: store.history.isNotEmpty || store.doseLog.isNotEmpty, label: Text('${store.history.length + store.doseLog.length}'), backgroundColor: const Color(0xFF007A54), child: IconButton(onPressed:()=> _setTab(3), icon: const Icon(Icons.history_rounded, size:20)))),
         ],
         bottom: PreferredSize(preferredSize: const Size.fromHeight(1), child: Container(height:1, color: Theme.of(context).dividerColor.withOpacity(0.8))),
       ),
@@ -161,23 +150,22 @@ class _S extends State<AppShell> with SingleTickerProviderStateMixin {
 
 class _DisclaimerBar extends StatelessWidget {
   @override Widget build(BuildContext context){
+    final cs = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness==Brightness.dark;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal:16, vertical:12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.6),
-        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1280),
-          child: Row(children:[
-            Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(color: isDark ? const Color(0xFF451A03) : const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(6)), child: Icon(Icons.shield_rounded, size:13, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E))),
-            const SizedBox(width:8),
-            Expanded(child: Text('Clinical decision support only — verify against local protocols. Not a substitute for clinical judgment. • CliniKit • ${calculators.length} calculators • ${drugs.length} paediatric drugs', style: TextStyle(fontSize:11, fontWeight: FontWeight.w500, height:1.3, fontFeatures: const [FontFeature.tabularFigures()]))),
-          ]),
-        ),
+    return Material(
+      color: cs.surfaceContainerHighest,
+      child: InkWell(
+        onTap: ()=> showDialog(context: context, builder: (c)=> AlertDialog(
+          title: const Text('Clinical decision support only'),
+          content: const Text('Verify every result and dose against local protocols and a formulary before acting. CliniKit is not a substitute for clinical judgment. Never delay definitive care.'),
+          actions:[TextButton(onPressed: ()=> Navigator.pop(c), child: const Text('Close'))],
+        )),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal:16, vertical:7), child: Row(children:[
+          Icon(Icons.shield_rounded, size:14, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E)),
+          const SizedBox(width:8),
+          Expanded(child: Text('Decision support only. Verify every dose.', maxLines:1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize:12, fontWeight: FontWeight.w600, color: cs.onSurface))),
+          Icon(Icons.info_outline_rounded, size:16, color: cs.onSurfaceVariant),
+        ])),
       ),
     );
   }

@@ -69,8 +69,8 @@ ThemeData get lightTheme {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
       hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-      helperStyle: const TextStyle(fontSize: 10, color: Color(0xFF576B60)),
-      errorStyle: const TextStyle(fontSize: 11, color: Color(0xFFE7000B), fontWeight: FontWeight.w600),
+      helperStyle: const TextStyle(fontSize: 12, color: Color(0xFF576B60)),
+      errorStyle: const TextStyle(fontSize: 12, color: Color(0xFFE7000B), fontWeight: FontWeight.w600),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
@@ -144,8 +144,8 @@ ThemeData get darkTheme {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white70),
       hintStyle: const TextStyle(fontSize: 12, color: Colors.white38),
-      helperStyle: const TextStyle(fontSize: 10, color: Color(0xFF9BA99F)),
-      errorStyle: const TextStyle(fontSize: 11, color: Color(0xFFFF6467), fontWeight: FontWeight.w600),
+      helperStyle: const TextStyle(fontSize: 12, color: Color(0xFF9BA99F)),
+      errorStyle: const TextStyle(fontSize: 12, color: Color(0xFFFF6467), fontWeight: FontWeight.w600),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: const Color(0xFF101B16),
@@ -175,7 +175,7 @@ TextTheme _textTheme(Brightness b){
     bodySmall: TextStyle(fontSize: 12, color: muted, height: 1.5),
     labelLarge: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: muted, fontFeatures: const [FontFeature.tabularFigures()]),
     labelMedium: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: muted),
-    labelSmall: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: muted, fontFeatures: const [FontFeature.tabularFigures()]),
+    labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: muted, fontFeatures: const [FontFeature.tabularFigures()]),
     displayLarge: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, letterSpacing: -1.2, fontFeatures: [FontFeature.tabularFigures()]),
   ).apply(bodyColor: base, displayColor: base);
 }

@@ -4,10 +4,10 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.22.3-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart SDK](https://img.shields.io/badge/Dart-3.4.4-0175C2?logo=dart&logoColor=white)](https://dart.dev)
-[![Version](https://img.shields.io/badge/version-1.5.0%2B5-emerald?label=CliniKit)](pubspec.yaml)
+[![Version](https://img.shields.io/badge/version-1.5.1%2B6-emerald?label=CliniKit)](pubspec.yaml)
 [![Calculators](https://img.shields.io/badge/calculators-100-blue)](lib/core/data/registry.dart)
 [![Drugs](https://img.shields.io/badge/drugs-59-teal)](lib/core/data/drugs.dart)
-[![Tests](https://img.shields.io/badge/tests-202%2F202-success)](test/clinical_reference_test.dart)
+[![Tests](https://img.shields.io/badge/tests-217%2F217-success)](test/clinical_reference_test.dart)
 [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Linux-lightgrey)](android/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -45,13 +45,13 @@
 
 ## Overview
 
-**CliniKit** (`clinikit_app` `1.5.0+5` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
+**CliniKit** (`clinikit_app` `1.5.1+6` in `pubspec.yaml`) is an offline-first Flutter toolkit for clinicians.
 
 - **100 calculators** across 10 categories, declared in `lib/core/data/registry.dart` and executed by `runCalculator()` in `lib/core/logic/engine.dart`
 - **59 paediatric drugs** across 12 categories in `lib/core/data/drugs.dart`, with weight/age-aware dosing (including fixed-dose band regimens) via `computeDose()` in `lib/core/logic/dose_engine.dart`
 - **41-rule interaction checker** (`lib/core/logic/interactions.dart`) — pair, class and combo rules with severity chips
 - **9-band Broselow tape** (`lib/features/paeds/resus_tape.dart`, 3–36 kg) + **9-item resuscitation card** with ETT sizing via `computeResus()`
-- **10-pair unit converter** and **⌘K command palette** (fuzzy search across calculators, drugs, tabs)
+- **10-pair unit converter** and **search in the top bar** (fuzzy search across calculators, drugs, tabs)
 - **100% offline** — all formulas, drug tables and thresholds are in-code Dart constants; no API, no sync, no `INTERNET` permission in `AndroidManifest.xml`
 - **4-tab shell** (`lib/app_shell.dart`): Dashboard · Calculators · Peds Dose · History, with theme toggle, search trigger, history badge and disclaimer bar
 
@@ -74,10 +74,10 @@ CliniKit - Offline Clinical Calculators & Paediatric Dosing
 | **Broselow Tape** | 9 bands 3–36 kg, tap-to-set weight, per-band ETT/adrenaline/defib/fluid/amio/atropine | `lib/features/paeds/resus_tape.dart` |
 | **Resus Card** | Weight-based arrest/anaphylaxis/defib/fluid/antiarrhythmic dosing + ETT for age | `lib/core/logic/dose_engine.dart:computeResus`, `lib/features/paeds/resus_card.dart` |
 | **Unit Converter** | 10 clinical pairs with two-way live conversion | `lib/features/tools/unit_converter.dart` |
-| **Command Palette** | ⌘K fuzzy search across calculators, drugs and tabs | `lib/core/widgets/command_palette.dart` |
+| **Command Palette** | Search across calculators, drugs and tabs | `lib/core/widgets/command_palette.dart` |
 | **Compare** | _Compare all formulations_ bottom sheet that re-runs `computeDose` per formulation | `lib/features/paeds/paeds_page.dart` |
 | **Dashboard** | Hero panel, CountUp stats (calculators/drugs/history), activity sparkline, favorites, recent history, unit converter | `lib/features/dashboard/dashboard_page.dart` |
-| **History** | Last 50 calculations + 50 dose logs, favorites set, copy JSON, clear | `lib/core/store/app_store.dart`, `lib/features/history/history_page.dart` |
+| **History** | Last 50 calculations + 50 dose logs, favorites set, copy summary, clear | `lib/core/store/app_store.dart`, `lib/features/history/history_page.dart` |
 | **Offline** | No network permission in `android/app/src/main/AndroidManifest.xml` | `android/` |
 | **Theming** | Material 3, emerald seed, light + dark, reduced-motion respect, tabular numerals | `lib/core/theme.dart` |
 
@@ -423,7 +423,7 @@ Engine: `computeDose({drugId, formulationId, regimenId, weightKg, ageMonths, mgP
 
 ## ⌘ Command Palette
 
-`lib/core/widgets/command_palette.dart` — ⌘K fuzzy search (`normalizeSearchTerm`) across all 100 calculators, 59 drugs and 4 tabs, with quick-jump actions and keyboard hints.
+`lib/core/widgets/command_palette.dart` — search from the top bar on every screen size (`normalizeSearchTerm`) across all 100 calculators, 59 drugs and 4 tabs, with quick-jump actions.
 
 ---
 
@@ -457,12 +457,12 @@ MaterialApp (lib/main.dart)
          │   │     ├─ ResusCard → computeResus()
          │   │     ├─ ResusTape → onSelectWeight
          │   │     └─ InteractionChecker → checkInteractions()
-         │   └─ [3] HistoryPage (calculations + doses, copy JSON, clear)
+         │   └─ [3] HistoryPage (calculations + doses, copy summary, clear)
          ├─ _DisclaimerBar (dynamic calculator/drug counts)
          └─ NavigationBar (M3) 4 destinations
 ```
 
-**Navigation:** `go_router` is declared but unused — all navigation is local `setState(tab)` + `showModalBottomSheet`/`DraggableScrollableSheet` + ⌘K palette.
+**Navigation:** `go_router` is declared but unused — all navigation is local `setState(tab)` + `showModalBottomSheet`/`DraggableScrollableSheet` + search dialog.
 
 **State:** Single `AppStore extends ChangeNotifier` — favorites/history/doseLog/patient + theme/search-sort prefs, persisted via `SharedPreferences`, consumed via `watch`/`read`.
 
@@ -491,7 +491,7 @@ CliniKit/
 │   │   ├── store/app_store.dart           # AppStore ChangeNotifier + SharedPreferences (caps 50)
 │   │   └── widgets/
 │   │       ├── chip_group.dart            # ChipVariant family (5 recipes)
-│   │       └── command_palette.dart       # ⌘K search dialog
+│   │       └── command_palette.dart       # search dialog
 │   └── features/
 │       ├── dashboard/dashboard_page.dart  # hero, CountUp stats, sparkline, favorites, recent, converter
 │       ├── calculators/
@@ -503,10 +503,11 @@ CliniKit/
 │       │   ├── resus_tape.dart            # 9-band Broselow tape
 │       │   └── interaction_checker.dart   # multi-select interaction checker
 │       ├── tools/unit_converter.dart      # 10-pair bedside converter
-│       └── history/history_page.dart      # calculations + doses, copy JSON, clear
+│       └── history/history_page.dart      # calculations + doses, copy summary, clear
 ├── android/                               # Gradle 7.6.3, namespace com.clinikit.clinikit_app, no INTERNET permission
 ├── linux/                                 # CMake/GTK flutter_linux
 ├── test/widget_test.dart                  # engines, dose, resus, dialog, formulary, store, shell
+├── test/layout_test.dart                  # every screen, result and drug at phone sizes with large text; navigation and search
 ├── test/clinical_reference_test.dart      # reference values for all 100 calculators, dosing, interactions
 ├── pubspec.yaml                           # flutter, provider, shared_preferences, hive, fl_chart, go_router…
 ├── analysis_options.yaml                  # flutter_lints
@@ -574,7 +575,7 @@ flutter run -d android      # Android device/emulator
 ### Verify
 
 ```bash
-flutter test                     # 202 tests
+flutter test                     # 217 tests
 flutter analyze
 ```
 
@@ -582,7 +583,7 @@ flutter analyze
 
 ## 📦 Build & Release
 
-Prebuilt: `CliniKit.apk` at repo root (1.5.0, 22.6 MB, release).
+Prebuilt: `CliniKit.apk` at repo root (1.5.1, 22.6 MB, release).
 
 ```bash
 # Release APK
@@ -611,7 +612,7 @@ Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`
 1. Hero panel with live counts (`${calculators.length} calculators … ${drugs.length} paediatric drugs`).
 2. CountUp stat cards: Calculators / Drugs / History.
 3. 7-day activity sparkline from history buckets + top-category chips.
-4. Favorites card (star calculators to pin), recent 5 calculations with `View all` / `Clear history`.
+4. Favorites card (star calculators to pin), recent 5 calculations; tapping either opens the calculator.
 5. Quick actions (`Browse Calculators` / `Peds Dosing`), embedded unit converter, safety disclaimer card.
 
 ### Calculators
@@ -619,7 +620,7 @@ Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`
 1. Header with tool count + verified pill.
 2. **Search** `TextField` → `normalizeSearchTerm()` against name/description/useCase/abbr/tags/aliases; sort menu (popular / A–Z / category).
 3. Horizontal category chips (All + 10 categories with counts); result count + clear.
-4. 2-column grid cards: tinted category icon, ★ favorite toggle, POPULAR/abbr pills, name, description, tag chips. Empty state when no match.
+4. 2-column cards sized to their content: tinted category icon, ★ favorite toggle, POPULAR/abbr pills, name, description, tag chips. Empty state when no match.
 5. Tap → bottom-sheet `CalculatorDialog` (sticky header, category icon, use-case box):
    - Dynamic `number` / `select` / `checkbox` fields with min/max validation.
    - **Calculate** → `runCalculator()` → `addHistory()` + result card: severity pill, value + unit, interpretation, formula chip, secondary rows, interpretation bands, clinical notes, follow-up, reference.
@@ -627,14 +628,14 @@ Android config: `android/app/build.gradle` `namespace com.clinikit.clinikit_app`
 ### Peds Dose
 
 1. **Patient card:** weight (0.5–120 kg) + age (months) with validation, weight presets, category filter chips.
-2. **Drug card:** searchable drug dropdown (category tint badge), regimen radios (mg/kg or `Fixed X mg` for band doses), formulation radios, indications + cautions boxes.
+2. **Drug card:** tap to open a searchable drug list with category filters, regimen radios (mg/kg or `Fixed X mg` for band doses), formulation radios, indications + cautions boxes.
 3. **Calculate** → `computeDose()` → `addDoseLog()` + result card: READY/REVIEW badge, dose pill, display amount, measuring advice, mg/kg actual, safeguards (`ok`/`warn`/`danger`), warnings, daily total. Actions: compare formulations, copy dose.
 4. **Compare sheet:** all formulations recalculated for the weight, `SELECTED` badge, one-tap switch.
 5. Embedded `ResusCard` (live from weight), `ResusTape` (tap band to set weight), `InteractionChecker` (tap-to-select drugs, findings with recommendations), recent dose log with clear.
 
 ### History
 
-Calculations + paediatric dose logs with timestamps, `Copy JSON` export, clear-all with confirm, offline-and-private note.
+Calculations + paediatric dose logs with timestamps, `Copy summary` (plain text), clear-all with confirm, offline-and-private note.
 
 ### Theming
 
@@ -696,7 +697,7 @@ The bilirubin calculator does not contain the AAP 2022 threshold tables: the use
 Run:
 
 ```bash
-flutter test                     # all 202
+flutter test                     # all 217
 flutter test --verbose
 flutter test --coverage          # gen lcov
 ```

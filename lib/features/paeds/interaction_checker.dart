@@ -26,13 +26,13 @@ class _S extends State<InteractionChecker> {
           const SizedBox(width:8),
           Text("Interaction Checker", style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
           const Spacer(),
-          if(report!=null) Container(padding: const EdgeInsets.symmetric(horizontal:8,vertical:4), decoration: BoxDecoration(color: report.findings.isEmpty? cs.surfaceContainerHighest : (isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2)), borderRadius: BorderRadius.circular(20)), child: Text("${report.findings.length} findings", style: TextStyle(fontSize:11, fontWeight: FontWeight.w700, color: report.findings.isEmpty? cs.onSurfaceVariant : cs.error))),
+          if(report!=null) Container(padding: const EdgeInsets.symmetric(horizontal:8,vertical:4), decoration: BoxDecoration(color: report.findings.isEmpty? cs.surfaceContainerHighest : (isDark ? const Color(0xFF450A0A) : const Color(0xFFFEF2F2)), borderRadius: BorderRadius.circular(20)), child: Text("${report.findings.length} findings", style: TextStyle(fontSize:12, fontWeight: FontWeight.w700, color: report.findings.isEmpty? cs.onSurfaceVariant : cs.error))),
         ]),
         const SizedBox(height:8),
         Wrap(spacing:6, runSpacing:6, children: drugs.map((d){
           final sel = selected.contains(d.id);
           return FilterChip(
-            label: Text(d.genericName, style: const TextStyle(fontSize:11)),
+            label: Text(d.genericName, style: const TextStyle(fontSize:12)),
             selected: sel,
             onSelected: (v){ setState(()=> v? selected.add(d.id): selected.remove(d.id)); },
             avatar: CircleAvatar(radius:6, backgroundColor: drugTintColor(context, d.category.name)),
@@ -44,7 +44,7 @@ class _S extends State<InteractionChecker> {
             final store = context.read<AppStore>();
             final recentIds = store.doseLog.take(12).map((e)=> e['drugId']?.toString() ?? '').where((id)=> id.isNotEmpty).toSet().toList();
             setState(()=> selected.addAll(recentIds));
-          }, child: const Text("Load from dose log", style: TextStyle(fontSize:11))),
+          }, child: const Text("Load from dose log", style: TextStyle(fontSize:12))),
           const Spacer(),
           TextButton(onPressed: ()=> setState(()=> selected.clear()), child: const Text("Clear")),
         ]),
@@ -66,15 +66,15 @@ class _S extends State<InteractionChecker> {
                   Row(children:[
                     Icon(f.severity==InteractionSeverity.severe? Icons.warning_rounded : f.severity==InteractionSeverity.moderate? Icons.error_outline_rounded : Icons.info_outline_rounded, size:14, color: fStyle.chipText),
                     const SizedBox(width:6),
-                    Expanded(child: Text(f.title, style: TextStyle(fontWeight: FontWeight.w800, fontSize:11, color: fStyle.chipText))),
-                    Container(padding: const EdgeInsets.symmetric(horizontal:6,vertical:2), decoration: BoxDecoration(color: fStyle.text, borderRadius: BorderRadius.circular(6)), child: Text(f.severity.name.toUpperCase(), style: TextStyle(color: fStyle.chipBg, fontSize:9, fontWeight: FontWeight.w700))),
+                    Expanded(child: Text(f.title, style: TextStyle(fontWeight: FontWeight.w800, fontSize:12, color: fStyle.chipText))),
+                    Container(padding: const EdgeInsets.symmetric(horizontal:6,vertical:2), decoration: BoxDecoration(color: fStyle.text, borderRadius: BorderRadius.circular(6)), child: Text(f.severity.name.toUpperCase(), style: TextStyle(color: fStyle.chipBg, fontSize:12, fontWeight: FontWeight.w700))),
                   ]),
                   const SizedBox(height:4),
-                  Text(f.drugsDisplay, style: TextStyle(fontSize:11, fontWeight: FontWeight.w600, color: fStyle.text)),
-                  Text(f.detail, style: TextStyle(fontSize:11, height:1.3, color: Theme.of(ctx).colorScheme.onSurface)),
+                  Text(f.drugsDisplay, style: TextStyle(fontSize:12, fontWeight: FontWeight.w600, color: fStyle.text)),
+                  Text(f.detail, style: TextStyle(fontSize:12, height:1.3, color: Theme.of(ctx).colorScheme.onSurface)),
                   const SizedBox(height:4),
-                  Text("Recommendation: ${f.recommendation}", style: TextStyle(fontSize:11, fontWeight: FontWeight.w600, color: Theme.of(ctx).colorScheme.onSurfaceVariant)),
-                  if(f.monitoring.isNotEmpty) Text("Monitoring: ${f.monitoring}", style: TextStyle(fontSize:10, color: Theme.of(ctx).colorScheme.onSurfaceVariant)),
+                  Text("Recommendation: ${f.recommendation}", style: TextStyle(fontSize:12, fontWeight: FontWeight.w600, color: Theme.of(ctx).colorScheme.onSurfaceVariant)),
+                  if(f.monitoring.isNotEmpty) Text("Monitoring: ${f.monitoring}", style: TextStyle(fontSize:12, color: Theme.of(ctx).colorScheme.onSurfaceVariant)),
                 ]),
               );
             }),

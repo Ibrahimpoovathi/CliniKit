@@ -433,7 +433,10 @@ void main() {
     });
 
     testWidgets('choosing a tape colour clears the previous age, so no wrong tube size is shown', (t) async {
-      await show(t, const PaedsPage());
+      await show(t, PaedsPage(request: PaedsRequest(emergency: true)));
+      await t.enterText(find.byType(TextFormField).at(0), '16');
+      await t.enterText(find.byType(TextFormField).at(1), '48');
+      await t.pumpAndSettle();
       expect(find.text('Enter age to see the tube size.'), findsNothing);
       await t.tap(find.text('Grey'));
       await t.pumpAndSettle();
