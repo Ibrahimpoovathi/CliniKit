@@ -7,6 +7,9 @@ class AppStore extends ChangeNotifier {
   Map<String,dynamic> patient = {};
   List<Map<String,dynamic>> history = [];
   List<Map<String,dynamic>> doseLog = [];
+  // Entries added since the History page was last open.
+  int _newHistory = 0, _newDoses = 0;
+  int get newEntries => _newHistory + _newDoses;
   ThemeMode themeMode = ThemeMode.system;
   String searchSort = 'popular'; // popular | name | category
 
@@ -26,6 +29,8 @@ class AppStore extends ChangeNotifier {
       final dec = jsonDecode(dlog);
       if(dec is List) doseLog = dec.map((e)=> Map<String,dynamic>.from(e as Map)).toList();
     }catch(_){}
+    _newHistory = (p.getInt('newHistory') ?? 0).clamp(0, history.length);
+    _newDoses = (p.getInt('newDoses') ?? 0).clamp(0, doseLog.length);
     final tm = p.getString('themeMode');
     if(tm=='light') themeMode=ThemeMode.light;
     else if(tm=='dark') themeMode=ThemeMode.dark;
@@ -40,15 +45,18 @@ class AppStore extends ChangeNotifier {
     p.setString('patient', jsonEncode(patient));
     p.setString('history', jsonEncode(history.take(50).toList()));
     p.setString('doseLog', jsonEncode(doseLog.take(50).toList()));
+    p.setInt('newHistory', _newHistory);
+    p.setInt('newDoses', _newDoses);
     p.setString('themeMode', themeMode==ThemeMode.dark?'dark': themeMode==ThemeMode.light?'light':'system');
     p.setString('searchSort', searchSort);
   }
   void toggleFavorite(String id){ if(favorites.contains(id)) favorites.remove(id); else favorites.add(id); _save(); notifyListeners(); }
   void setPatient(Map<String,dynamic> v){ patient.addAll(v); _save(); notifyListeners(); }
-  void addHistory(Map<String,dynamic> e){ history.insert(0,e); if(history.length>50) history=history.sublist(0,50); _save(); notifyListeners(); }
-  void addDoseLog(Map<String,dynamic> e){ doseLog.insert(0,e); if(doseLog.length>50) doseLog=doseLog.sublist(0,50); _save(); notifyListeners(); }
-  void clearHistory(){ history.clear(); _save(); notifyListeners(); }
-  void clearDoseLog(){ doseLog.clear(); _save(); notifyListeners(); }
+  void addHistory(Map<String,dynamic> e){ history.insert(0,e); if(history.length>50) history=history.sublist(0,50); _newHistory=(_newHistory+1).clamp(0,history.length); _save(); notifyListeners(); }
+  void addDoseLog(Map<String,dynamic> e){ doseLog.insert(0,e); if(doseLog.length>50) doseLog=doseLog.sublist(0,50); _newDoses=(_newDoses+1).clamp(0,doseLog.length); _save(); notifyListeners(); }
+  void clearHistory(){ history.clear(); _newHistory=0; _save(); notifyListeners(); }
+  void clearDoseLog(){ doseLog.clear(); _newDoses=0; _save(); notifyListeners(); }
+  void markHistorySeen(){ if(newEntries==0) return; _newHistory=0; _newDoses=0; _save(); notifyListeners(); }
   void setThemeMode(ThemeMode m){ themeMode=m; _save(); notifyListeners(); }
   void setSearchSort(String v){ searchSort=v; _save(); notifyListeners(); }
   Map<String,int> historyCountByCategory(){

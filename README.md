@@ -53,7 +53,7 @@
 - **9-band Broselow tape** (`lib/features/paeds/resus_tape.dart`, 3–36 kg) + **9-item resuscitation card** with ETT sizing via `computeResus()`
 - **10-pair unit converter** and **search in the top bar** (fuzzy search across calculators, drugs, tabs)
 - **100% offline** — all formulas, drug tables and thresholds are in-code Dart constants; no API, no sync, no `INTERNET` permission in `AndroidManifest.xml`
-- **4-tab shell** (`lib/app_shell.dart`): Dashboard · Calculators · Peds Dose · History, with theme toggle, search trigger, history badge and disclaimer bar
+- **3-tab shell** (`lib/app_shell.dart`): Dashboard · Calculators · Peds Dose, with theme toggle, search trigger, History button (its badge counts entries added since History was last opened) and disclaimer bar
 
 Description from `pubspec.yaml`:
 
@@ -423,7 +423,7 @@ Engine: `computeDose({drugId, formulationId, regimenId, weightKg, ageMonths, mgP
 
 ## ⌘ Command Palette
 
-`lib/core/widgets/command_palette.dart` — search from the top bar on every screen size (`normalizeSearchTerm`) across all 100 calculators, 59 drugs and 4 tabs, with quick-jump actions.
+`lib/core/widgets/command_palette.dart` — search from the top bar on every screen size (`normalizeSearchTerm`) across all 100 calculators, 59 drugs and 3 tabs, with quick-jump actions.
 
 ---
 
@@ -446,7 +446,7 @@ Placeholder paths: `screenshots/dashboard.png`, `screenshots/calculators.png`, `
 MaterialApp (lib/main.dart)
  └─ ChangeNotifierProvider<AppStore> (provider)
      └─ AppShell StatefulWidget (lib/app_shell.dart)  tab=0..3
-         ├─ AppBar: brand + search trigger + safety pill + theme toggle + history badge
+         ├─ AppBar: brand + search trigger + safety pill + theme toggle + History button + new-entries badge
          ├─ Body: pages[tab]
          │   ├─ [0] DashboardPage(onNavigate)
          │   │     └─ hero + stats + sparkline + favorites + recent + UnitConverterPage
@@ -457,9 +457,9 @@ MaterialApp (lib/main.dart)
          │   │     ├─ ResusCard → computeResus()
          │   │     ├─ ResusTape → onSelectWeight
          │   │     └─ InteractionChecker → checkInteractions()
-         │   └─ [3] HistoryPage (calculations + doses, copy summary, clear)
+         │   └─ [3] HistoryPage, from the AppBar (calculations + doses, copy summary, clear)
          ├─ _DisclaimerBar (dynamic calculator/drug counts)
-         └─ NavigationBar (M3) 4 destinations
+         └─ NavigationBar (M3) 3 destinations
 ```
 
 **Navigation:** `go_router` is declared but unused — all navigation is local `setState(tab)` + `showModalBottomSheet`/`DraggableScrollableSheet` + search dialog.
@@ -476,7 +476,7 @@ MaterialApp (lib/main.dart)
 CliniKit/
 ├── lib/
 │   ├── main.dart                          # AppStore.load() + Provider root + themeMode
-│   ├── app_shell.dart                     # 4-tab shell, brand, search trigger, disclaimer
+│   ├── app_shell.dart                     # 3-tab shell, brand, search trigger, disclaimer
 │   ├── core/
 │   │   ├── theme.dart                     # light/dark M3 themes, severity + category tints, CountUp, DotGrid
 │   │   ├── models/types.dart              # Severity, CategoryIds, CalculatorMeta, Band, CalcOutput, Drug*, DoseResult, Resus*, Interaction*
@@ -662,6 +662,7 @@ Calculations + paediatric dose logs with timestamps, `Copy summary` (plain text)
 | `patient` | `String` | — | `jsonEncode` |
 | `history` | `String` | 50 | `jsonEncode(history.take(50))` |
 | `doseLog` | `String` | 50 | `jsonEncode(doseLog.take(50))` |
+| `newHistory` / `newDoses` | `int` | 50 | entries added since History was last opened |
 | `themeMode` / `searchSort` | `String` | — | plain |
 
 - Restored on launch via `SharedPreferences` + `jsonDecode`; saved on every mutation + `notifyListeners()`.
